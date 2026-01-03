@@ -81,7 +81,7 @@ export default function PracticePage() {
                     <h2 className="text-3xl font-bold text-slate-800">All caught up!</h2>
                     <p className="text-slate-500 mt-2">You've reviewed all your due words for today.</p>
                 </div>
-                <Button onClick={() => router.push("/")} className="bg-indigo-600 hover:bg-indigo-700">Back to Dashboard</Button>
+                <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700">Back to Dashboard</Button>
             </div>
         )
     }
@@ -94,7 +94,7 @@ export default function PracticePage() {
                     <h2 className="text-2xl font-bold text-slate-800">No reviews due</h2>
                     <p className="text-slate-500 mt-2">Great job! Check back later or add new words.</p>
                 </div>
-                <Button onClick={() => router.push("/vocab/add")} className="bg-slate-900 text-white">Add New Words</Button>
+                <Button onClick={() => router.push("/dashboard/vocab/add")} className="bg-slate-900 text-white">Add New Words</Button>
             </div>
         )
     }

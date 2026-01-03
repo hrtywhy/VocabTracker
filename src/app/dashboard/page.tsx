@@ -197,7 +197,7 @@ export default function Dashboard() {
               {vocabs.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
                   <p>No words added yet.</p>
-                  <Link href="/vocab/add" className="mt-4"><Button>Add Your First Word</Button></Link>
+                  <Link href="/dashboard/vocab/add" className="mt-4"><Button>Add Your First Word</Button></Link>
                 </div>
               ) : (
                 <VocabDataTable data={vocabs} />

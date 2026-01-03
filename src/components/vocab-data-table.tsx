@@ -276,7 +276,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                     }
                     className="max-w-sm bg-background"
                 />
-                <Link href="/vocab/add">
+                <Link href="/dashboard/vocab/add">
                     <Button variant="default" className="ml-auto">
                         <Plus className="mr-2 h-4 w-4" /> Add New Word
                     </Button>

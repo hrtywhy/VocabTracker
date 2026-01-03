@@ -38,7 +38,7 @@ export function LoginForm({
             } else {
                 await createUserWithEmailAndPassword(auth, email, password)
             }
-            router.push("/")
+            router.push("/dashboard")
         } catch (err: any) {
             const msg = err.message
                 .replace("Firebase: ", "")
@@ -57,7 +57,7 @@ export function LoginForm({
         try {
             const provider = new GoogleAuthProvider()
             await signInWithPopup(auth, provider)
-            router.push("/")
+            router.push("/dashboard")
         } catch (err: any) {
             setError(err.message)
         } finally {

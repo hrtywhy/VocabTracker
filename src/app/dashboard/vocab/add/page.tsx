@@ -155,7 +155,7 @@ export default function AddVocabPage() {
                 createdBy: user.uid,
                 mastery: "new",
             });
-            router.push("/");
+            router.push("/dashboard");
         } catch (error) {
             console.error(error);
         } finally {
@@ -174,7 +174,7 @@ export default function AddVocabPage() {
                     <CardTitle className="text-2xl font-bold text-slate-800">
                         Add New Vocabulary
                     </CardTitle>
-                    <Button variant="ghost" size="icon" onClick={() => router.push("/bank")} className="h-8 w-8 text-slate-500 hover:text-slate-900">
+                    <Button variant="ghost" size="icon" onClick={() => router.push("/dashboard/bank")} className="h-8 w-8 text-slate-500 hover:text-slate-900">
                         <X className="h-4 w-4" />
                     </Button>
                 </CardHeader>

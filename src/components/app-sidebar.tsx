@@ -46,32 +46,32 @@ const data = {
     navMain: [
         {
             title: "Dashboard",
-            url: "/",
+            url: "/dashboard",
             icon: SquareTerminal,
             isActive: true,
             items: [
                 {
                     title: "Overview",
-                    url: "/",
+                    url: "/dashboard",
                 },
             ],
         },
         {
             title: "Vocabulary",
-            url: "/bank",
+            url: "/dashboard/bank",
             icon: BookOpen,
             items: [
                 {
                     title: "Vocabulary Library",
-                    url: "/bank",
+                    url: "/dashboard/bank",
                 },
                 {
                     title: "Add New Word",
-                    url: "/vocab/add",
+                    url: "/dashboard/vocab/add",
                 },
                 {
                     title: "Practice Mode",
-                    url: "/practice",
+                    url: "/dashboard/practice",
                 }
             ],
         },
