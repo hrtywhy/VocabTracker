@@ -12,15 +12,115 @@ import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle } from "lucide-rea
 import { cn } from "@/lib/utils";
 
 export default function PracticePage() {
-    const { user } = useAuth();
-    const router = useRouter();
-    const [reviews, setReviews] = useState<Vocabulary[]>([]);
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [showAnswer, setShowAnswer] = useState(false);
-    const [loading, setLoading] = useState(true);
-    const [finished, setFinished] = useState(false);
+    const [quizMode, setQuizMode] = useState(false);
+    const [quizStep, setQuizStep] = useState(0); // 0: MC, 1: Fill, 2: TF
+    const [quizData, setQuizData] = useState<any>(null);
+    const [quizSelection, setQuizSelection] = useState<string | null>(null);
+    const [quizFeedback, setQuizFeedback] = useState<"correct" | "wrong" | null>(null);
+    const [fillInput, setFillInput] = useState("");
 
-    const [bgImage, setBgImage] = useState("/images/batik-pattern.png");
+    // Background image management
+    const getRandomBg = () => {
+        const images = [
+            "/images/batik-pattern.png",
+            "/images/batik-pattern-2.png",
+            "/images/batik-pattern-3.png",
+            "/images/batik-gen-1.png",
+            "/images/batik-gen-2.png"
+        ];
+        return images[Math.floor(Math.random() * images.length)];
+    }
+
+    const nextCard = () => {
+        if (currentIndex < reviews.length - 1) {
+            setCurrentIndex(prev => prev + 1);
+            setShowAnswer(false);
+            setQuizMode(false);
+            setQuizStep(0);
+            setQuizSelection(null);
+            setQuizFeedback(null);
+            setFillInput("");
+            setBgImage(getRandomBg());
+        } else {
+            setFinished(true);
+        }
+    };
+
+    const handleRate = async (rating: "fail" | "hard" | "easy") => {
+        const currentWord = reviews[currentIndex];
+
+        // Optimistic update logic could go here, but SRS requires calc
+        const { nextDate, mastery } = determineNextReview(rating, currentWord);
+        await updateMastery(currentWord.id, mastery, currentWord.reviewCount + 1, nextDate);
+
+        // Start Quiz
+        startQuiz(currentWord);
+    };
+
+    const startQuiz = (word: Vocabulary) => {
+        // Generate Quiz Data
+        const otherWords = reviews.filter(w => w.id !== word.id);
+        const distractors = otherWords.sort(() => 0.5 - Math.random()).slice(0, 3).map(w => w.meaning);
+
+        // Fill distractors if not enough words
+        while (distractors.length < 3) {
+            distractors.push("Another definition not related to this word.");
+        }
+
+        const q1Options = [word.meaning, ...distractors].sort(() => 0.5 - Math.random());
+
+        const isTrue = Math.random() > 0.5;
+        const q3Meaning = isTrue ? word.meaning : (distractors[0] || "Incorrect meaning");
+
+        setQuizData({
+            q1: { question: `What is the meaning of "${word.word}"?`, options: q1Options, answer: word.meaning },
+            q2: { question: word.contextUse.replace(new RegExp(word.word, 'gi'), "_______"), answer: word.word },
+            q3: { statement: `"${word.word}" means "${q3Meaning}"`, isTrue: isTrue }
+        });
+        setQuizMode(true);
+        setQuizStep(0);
+    };
+
+    const handleQuizOption = (option: string) => {
+        if (quizFeedback) return; // Prevent double click
+
+        setQuizSelection(option);
+        const isCorrect = option === quizData.q1.answer;
+        setQuizFeedback(isCorrect ? "correct" : "wrong");
+
+        setTimeout(() => {
+            setQuizStep(1);
+            setQuizSelection(null);
+            setQuizFeedback(null);
+        }, 1500);
+    };
+
+    const handleFillSubmit = (e?: React.FormEvent) => {
+        e?.preventDefault();
+        if (quizFeedback) return;
+
+        const isCorrect = fillInput.toLowerCase().trim() === quizData.q2.answer.toLowerCase().trim();
+        setQuizFeedback(isCorrect ? "correct" : "wrong");
+
+        setTimeout(() => {
+            setQuizStep(2);
+            setQuizSelection(null);
+            setQuizFeedback(null);
+            setFillInput("");
+        }, 1500);
+    };
+
+    const handleTF = (choice: boolean) => {
+        if (quizFeedback) return;
+
+        setQuizSelection(choice ? "true" : "false");
+        const isCorrect = choice === quizData.q3.isTrue;
+        setQuizFeedback(isCorrect ? "correct" : "wrong");
+
+        setTimeout(() => {
+            nextCard();
+        }, 1500);
+    };
 
     useEffect(() => {
         if (user) {
@@ -29,47 +129,8 @@ export default function PracticePage() {
                 setLoading(false);
             });
         }
-        // Set random background image
-        const images = [
-            "/images/batik-pattern.png",
-            "/images/batik-pattern-2.png",
-            "/images/batik-pattern-3.png",
-            "/images/batik-gen-1.png",
-            "/images/batik-gen-2.png"
-        ];
-        // Ensure random selection is different if possible or just random
-        setBgImage(images[Math.floor(Math.random() * images.length)]);
+        setBgImage(getRandomBg());
     }, [user]);
-
-    const handleRate = async (rating: "fail" | "hard" | "easy") => {
-        const currentWord = reviews[currentIndex];
-        const { nextDate, mastery } = determineNextReview(rating, currentWord);
-
-        await updateMastery(currentWord.id, mastery, currentWord.reviewCount + 1, nextDate);
-
-        if (currentIndex < reviews.length - 1) {
-            setCurrentIndex(prev => prev + 1);
-            setShowAnswer(false);
-            // Randomize background again for next card
-            const images = [
-                "/images/batik-pattern.png",
-                "/images/batik-pattern-2.png",
-                "/images/batik-pattern-3.png",
-                "/images/batik-gen-1.png",
-                "/images/batik-gen-2.png"
-            ];
-            // Pick a random image ensuring it changes? Or just random is fine
-            let newImg = images[Math.floor(Math.random() * images.length)];
-            // Simple logic to try to get a different one
-            if (newImg === bgImage && images.length > 1) {
-                const otherImages = images.filter(i => i !== bgImage);
-                newImg = otherImages[Math.floor(Math.random() * otherImages.length)];
-            }
-            setBgImage(newImg);
-        } else {
-            setFinished(true);
-        }
-    };
 
     if (loading) return <div className="flex justify-center mt-20"><Loader2 className="animate-spin text-indigo-600" /></div>;
 
@@ -104,56 +165,169 @@ export default function PracticePage() {
 
     return (
         <div className="max-w-xl mx-auto space-y-8 mt-10">
-            <div className="space-y-2">
-                <div className="flex justify-between text-sm text-slate-500 font-medium">
-                    <span>Daily Progress</span>
-                    <span>{currentIndex + 1} / {reviews.length}</span>
+            {/* Progress Bar */}
+            {!quizMode && (
+                <div className="space-y-2">
+                    <div className="flex justify-between text-sm text-slate-500 font-medium">
+                        <span>Daily Progress</span>
+                        <span>{currentIndex + 1} / {reviews.length}</span>
+                    </div>
+                    <Progress value={progress} className="h-2 bg-slate-100" />
                 </div>
-                <Progress value={progress} className="h-2 bg-slate-100" />
-            </div>
+            )}
 
-            <div className="perspective-1000 h-[400px]">
-                <Card className={cn("w-full h-full flex items-center justify-center cursor-pointer transition-all duration-500 border-slate-200 shadow-xl bg-white relative overflow-hidden", showAnswer ? "" : "hover:border-indigo-300 hover:shadow-2xl")}
-                    onClick={() => !showAnswer && setShowAnswer(true)}
-                >
-                    {/* Batik Background */}
-                    <div
-                        className="absolute inset-0 pointer-events-none opacity-10 bg-center transition-all duration-500"
-                        style={{ backgroundImage: `url("${bgImage}")`, backgroundSize: 'cover' }}
-                    />
-                    <CardContent className="text-center p-8 space-y-6 w-full relative z-10 h-full flex flex-col justify-center">
-                        <div className="w-full">
-                            {/* Front */}
-                            {!showAnswer && (
-                                <div className="space-y-4 animate-in fade-in zoom-in duration-300">
-                                    <div className="uppercase tracking-widest text-xs font-bold text-slate-400">{currentWord.partOfSpeech}</div>
-                                    <h2 className="text-5xl font-bold text-slate-800">{currentWord.word}</h2>
-                                    <p className="text-slate-400 text-sm mt-4 font-medium animate-pulse">Tap to reveal</p>
+            {/* Quiz Mode UI */}
+            {quizMode && quizData ? (
+                <div className="perspective-1000 min-h-[400px]">
+                    <Card className="w-full min-h-[400px] flex flex-col items-center justify-center border-slate-200 shadow-xl bg-white relative overflow-hidden animate-in zoom-in duration-300">
+                        <div className="absolute inset-0 pointer-events-none opacity-5 bg-center" style={{ backgroundImage: `url("${bgImage}")`, backgroundSize: 'cover' }} />
+                        <CardContent className="w-full p-8 space-y-8 relative z-10">
+
+                            {/* Quiz Header */}
+                            <div className="text-center space-y-2">
+                                <span className="uppercase text-xs font-bold text-indigo-500 tracking-widest">
+                                    Mini Quiz ({quizStep + 1}/3)
+                                </span>
+                                <h3 className="text-xl font-bold text-slate-800">
+                                    {quizStep === 0 && "Choose the correct meaning"}
+                                    {quizStep === 1 && "Complete the sentence"}
+                                    {quizStep === 2 && "True or False?"}
+                                </h3>
+                            </div>
+
+                            {/* Q1: Multiple Choice */}
+                            {quizStep === 0 && (
+                                <div className="space-y-4">
+                                    <div className="text-center text-lg font-bold text-slate-700 py-4 bg-slate-50 rounded-xl border border-slate-100">
+                                        "{currentWord.word}"
+                                    </div>
+                                    <div className="grid gap-3">
+                                        {quizData.q1.options.map((option: string, i: number) => (
+                                            <Button
+                                                key={i}
+                                                variant="outline"
+                                                className={cn(
+                                                    "w-full h-auto py-4 text-left justify-start whitespace-normal font-normal",
+                                                    quizSelection === option && quizFeedback === "correct" && "bg-emerald-100 border-emerald-500 text-emerald-900 hover:bg-emerald-100",
+                                                    quizSelection === option && quizFeedback === "wrong" && "bg-red-100 border-red-500 text-red-900 hover:bg-red-100"
+                                                )}
+                                                onClick={() => handleQuizOption(option)}
+                                            >
+                                                {option}
+                                            </Button>
+                                        ))}
+                                    </div>
                                 </div>
                             )}
 
-                            {/* Back */}
-                            {showAnswer && (
-                                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300 w-full">
-                                    <h2 className="text-3xl font-bold text-slate-800 mb-2">{currentWord.word}</h2>
-                                    <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100 text-left">
-                                        <p className="text-indigo-900 font-medium leading-relaxed">{currentWord.meaning}</p>
+                            {/* Q2: Fill In Blank */}
+                            {quizStep === 1 && (
+                                <form onSubmit={handleFillSubmit} className="space-y-6">
+                                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 text-lg text-slate-700 leading-relaxed text-center font-medium">
+                                        {quizData.q2.question}
                                     </div>
-                                    <div className="text-left space-y-3 text-sm text-slate-600 mt-4">
-                                        <div className="border-l-2 border-slate-300 pl-3">
-                                            <p className="italic">"{currentWord.contextUse}"</p>
+                                    <div className="space-y-4">
+                                        <input
+                                            autoFocus
+                                            type="text"
+                                            value={fillInput}
+                                            onChange={(e) => setFillInput(e.target.value)}
+                                            placeholder="Type the missing word..."
+                                            className={cn(
+                                                "w-full p-4 rounded-lg border-2 border-slate-200 outline-none focus:border-indigo-500 transition-all font-bold text-center text-lg",
+                                                quizFeedback === "correct" && "border-emerald-500 bg-emerald-50 text-emerald-700",
+                                                quizFeedback === "wrong" && "border-red-500 bg-red-50 text-red-700"
+                                            )}
+                                        />
+                                        <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-12">
+                                            Check Answer
+                                        </Button>
+                                    </div>
+                                    {quizFeedback === "wrong" && <p className="text-center text-red-500 text-sm font-bold">Correct answer: {quizData.q2.answer}</p>}
+                                </form>
+                            )}
+
+                            {/* Q3: True or False */}
+                            {quizStep === 2 && (
+                                <div className="space-y-6">
+                                    <div className="bg-slate-50 p-8 rounded-xl border border-slate-100 text-center space-y-4">
+                                        <p className="text-lg text-slate-600 italic">
+                                            {quizData.q3.statement}
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <Button
+                                            className={cn(
+                                                "h-16 text-lg font-bold bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50",
+                                                quizSelection === "true" && quizFeedback === "correct" && "border-emerald-500 bg-emerald-50 text-emerald-700",
+                                                quizSelection === "true" && quizFeedback === "wrong" && "border-red-500 bg-red-50 text-red-700"
+                                            )}
+                                            onClick={() => handleTF(true)}
+                                        >
+                                            True
+                                        </Button>
+                                        <Button
+                                            className={cn(
+                                                "h-16 text-lg font-bold bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50",
+                                                quizSelection === "false" && quizFeedback === "correct" && "border-emerald-500 bg-emerald-50 text-emerald-700",
+                                                quizSelection === "false" && quizFeedback === "wrong" && "border-red-500 bg-red-50 text-red-700"
+                                            )}
+                                            onClick={() => handleTF(false)}
+                                        >
+                                            False
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+
+                        </CardContent>
+                    </Card>
+                </div>
+            ) : (
+                /* Original Card UI (Only shown when not in quiz mode) */
+                <div className="perspective-1000 h-[400px]">
+                    <Card className={cn("w-full h-full flex items-center justify-center cursor-pointer transition-all duration-500 border-slate-200 shadow-xl bg-white relative overflow-hidden", showAnswer ? "" : "hover:border-indigo-300 hover:shadow-2xl")}
+                        onClick={() => !showAnswer && setShowAnswer(true)}
+                    >
+                        {/* Batik Background */}
+                        <div
+                            className="absolute inset-0 pointer-events-none opacity-10 bg-center transition-all duration-500"
+                            style={{ backgroundImage: `url("${bgImage}")`, backgroundSize: 'cover' }}
+                        />
+                        <CardContent className="text-center p-8 space-y-6 w-full relative z-10 h-full flex flex-col justify-center">
+                            <div className="w-full">
+                                {/* Front */}
+                                {!showAnswer && (
+                                    <div className="space-y-4 animate-in fade-in zoom-in duration-300">
+                                        <div className="uppercase tracking-widest text-xs font-bold text-slate-400">{currentWord.partOfSpeech}</div>
+                                        <h2 className="text-5xl font-bold text-slate-800">{currentWord.word}</h2>
+                                        <p className="text-slate-400 text-sm mt-4 font-medium animate-pulse">Tap to reveal</p>
+                                    </div>
+                                )}
+
+                                {/* Back */}
+                                {showAnswer && (
+                                    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300 w-full">
+                                        <h2 className="text-3xl font-bold text-slate-800 mb-2">{currentWord.word}</h2>
+                                        <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100 text-left">
+                                            <p className="text-indigo-900 font-medium leading-relaxed">{currentWord.meaning}</p>
                                         </div>
-                                        <p><span className="font-bold text-slate-800 uppercase text-xs tracking-wider">Synonyms:</span> {currentWord.synonyms.join(", ")}</p>
+                                        <div className="text-left space-y-3 text-sm text-slate-600 mt-4">
+                                            <div className="border-l-2 border-slate-300 pl-3">
+                                                <p className="italic">"{currentWord.contextUse}"</p>
+                                            </div>
+                                            <p><span className="font-bold text-slate-800 uppercase text-xs tracking-wider">Synonyms:</span> {currentWord.synonyms.join(", ")}</p>
+                                        </div>
                                     </div>
-                                </div>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
 
-            {
-                showAnswer && (
+            {/* Rating Buttons (Only show if answer revealed AND not in quiz mode) */
+                showAnswer && !quizMode && (
                     <div className="grid grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
                         <Button variant="outline" className="border-red-200 bg-red-50/50 hover:bg-red-100 hover:border-red-300 hover:text-red-700 flex flex-col h-24 gap-2 transition-all" onClick={() => handleRate('fail')}>
                             <XCircle className="h-6 w-6 text-red-500" />
