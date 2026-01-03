@@ -12,6 +12,18 @@ import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle } from "lucide-rea
 import { cn } from "@/lib/utils";
 
 export default function PracticePage() {
+    const { user } = useAuth();
+    const router = useRouter();
+
+    // Original State
+    const [reviews, setReviews] = useState<Vocabulary[]>([]);
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [showAnswer, setShowAnswer] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [finished, setFinished] = useState(false);
+    const [bgImage, setBgImage] = useState("/images/batik-pattern.png");
+
+    // Quiz State
     const [quizMode, setQuizMode] = useState(false);
     const [quizStep, setQuizStep] = useState(0); // 0: MC, 1: Fill, 2: TF
     const [quizData, setQuizData] = useState<any>(null);
@@ -19,7 +31,7 @@ export default function PracticePage() {
     const [quizFeedback, setQuizFeedback] = useState<"correct" | "wrong" | null>(null);
     const [fillInput, setFillInput] = useState("");
 
-    // Background image management
+    // Helpers
     const getRandomBg = () => {
         const images = [
             "/images/batik-pattern.png",
@@ -31,44 +43,62 @@ export default function PracticePage() {
         return images[Math.floor(Math.random() * images.length)];
     }
 
+    // Effect: Load Data
+    useEffect(() => {
+        if (user) {
+            getDueReviews(user.uid).then(data => {
+                setReviews(data);
+                setLoading(false);
+            });
+        }
+        setBgImage(getRandomBg());
+    }, [user]);
+
+    // Navigation Logic
     const nextCard = () => {
         if (currentIndex < reviews.length - 1) {
             setCurrentIndex(prev => prev + 1);
             setShowAnswer(false);
+
+            // Reset Quiz State
             setQuizMode(false);
             setQuizStep(0);
+            setQuizData(null);
             setQuizSelection(null);
             setQuizFeedback(null);
             setFillInput("");
+
             setBgImage(getRandomBg());
         } else {
             setFinished(true);
         }
     };
 
+    // Rating Logic -> Triggers Quiz
     const handleRate = async (rating: "fail" | "hard" | "easy") => {
         const currentWord = reviews[currentIndex];
 
-        // Optimistic update logic could go here, but SRS requires calc
+        // Update SRS
         const { nextDate, mastery } = determineNextReview(rating, currentWord);
         await updateMastery(currentWord.id, mastery, currentWord.reviewCount + 1, nextDate);
 
-        // Start Quiz
+        // Start Mini Quiz
         startQuiz(currentWord);
     };
 
+    // Quiz Logic
     const startQuiz = (word: Vocabulary) => {
-        // Generate Quiz Data
+        // 1. Distractors for MC
         const otherWords = reviews.filter(w => w.id !== word.id);
         const distractors = otherWords.sort(() => 0.5 - Math.random()).slice(0, 3).map(w => w.meaning);
 
-        // Fill distractors if not enough words
         while (distractors.length < 3) {
             distractors.push("Another definition not related to this word.");
         }
 
         const q1Options = [word.meaning, ...distractors].sort(() => 0.5 - Math.random());
 
+        // 2. Logic for True/False
         const isTrue = Math.random() > 0.5;
         const q3Meaning = isTrue ? word.meaning : (distractors[0] || "Incorrect meaning");
 
@@ -77,12 +107,13 @@ export default function PracticePage() {
             q2: { question: word.contextUse.replace(new RegExp(word.word, 'gi'), "_______"), answer: word.word },
             q3: { statement: `"${word.word}" means "${q3Meaning}"`, isTrue: isTrue }
         });
+
         setQuizMode(true);
         setQuizStep(0);
     };
 
     const handleQuizOption = (option: string) => {
-        if (quizFeedback) return; // Prevent double click
+        if (quizFeedback) return;
 
         setQuizSelection(option);
         const isCorrect = option === quizData.q1.answer;
@@ -122,16 +153,8 @@ export default function PracticePage() {
         }, 1500);
     };
 
-    useEffect(() => {
-        if (user) {
-            getDueReviews(user.uid).then(data => {
-                setReviews(data);
-                setLoading(false);
-            });
-        }
-        setBgImage(getRandomBg());
-    }, [user]);
 
+    // Render States
     if (loading) return <div className="flex justify-center mt-20"><Loader2 className="animate-spin text-indigo-600" /></div>;
 
     if (finished) {
