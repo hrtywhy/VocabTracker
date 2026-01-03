@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VocabTracker
+
+VocabTracker is an advanced vocabulary tracking application designed to help users master new words, specifically tailored for IELTS Academic preparation and general language enhancement. It leverages Spaced Repetition Systems (SRS) and Artificial Intelligence to streamline the learning process.
+
+## Features
+
+-   **Dashboard Overview**: Visualize your progress with statistics on words learned, mastery levels, and upcoming reviews.
+-   **AI-Powered Auto-Fill**: Automatically generate meanings, contextual usage examples, synonyms, antonyms, CEFR levels, and topics for new words using integrated AI (Claude 3.5 Sonnet / GPT via Puter.js and Google Gemini).
+-   **Spaced Repetition System (SRS)**: Smart practice mode that schedules reviews based on your performance (Easy, Hard, Fail) to ensure long-term retention.
+-   **Practice Mode**: Interactive flashcards with a beautiful Batik-themed interface for engaging review sessions.
+-   **Vocabulary Bank**: A comprehensive table view to manage, search, filter, and edit your vocabulary collection.
+-   **Secure Authentication**: User accounts managed via Firebase Authentication (Google Sign-In & Email/Password).
+
+## Tech Stack
+
+-   **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+-   **Language**: [TypeScript](https://www.typescriptlang.org/)
+-   **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+-   **UI Components**: [Shadcn UI](https://ui.shadcn.com/) & [Lucide React](https://lucide.dev/)
+-   **Backend & Auth**: [Firebase](https://firebase.google.com/) (Auth, Firestore)
+-   **AI Integration**:
+    -   **Client-side**: [Puter.js](https://puter.com/) (Claude 3.5 Sonnet, GPT-4o)
+    -   **Server-side**: Google Gemini API (Flash models)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+-   Node.js (v18 or higher)
+-   npm or yarn
+-   A Firebase project with Authentication and Firestore enabled.
+-   (Optional) A Google Gemini API Key if using server-side generation features.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1.  **Clone the repository:**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+    ```bash
+    git clone https://github.com/hrtywhy/VocabTracker.git
+    cd VocabTracker
+    ```
 
-## Learn More
+2.  **Install dependencies:**
 
-To learn more about Next.js, take a look at the following resources:
+    ```bash
+    npm install
+    ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3.  **Configure Environment Variables:**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+    Create a `.env.local` file in the root directory and add your Firebase and API credentials:
 
-## Deploy on Vercel
+    ```env
+    NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
+    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+    NEXT_PUBLIC_FIREBASE_DATABASE_URL=https://your_project_id.firebaseio.com
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+    NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
+    NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+    NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+    NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=your_measurement_id
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    # Server-side AI (Optional)
+    GEMINI_API_KEY=your_gemini_api_key
+    ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4.  **Run the development server:**
+
+    ```bash
+    npm run dev
+    ```
+
+5.  **Open the app:**
+
+    Visit [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Project Structure
+
+-   `src/app`: Next.js App Router pages and layouts.
+-   `src/components`: Reusable UI components (Shadcn) and feature-specific components (`login-form`, `vocab-data-table`).
+-   `src/lib`: Utility functions (`firebase.ts`, `srs.ts`, `utils.ts`).
+-   `src/services`: Service layer for Firestore operations (`vocabService.ts`).
+-   `src/types`: TypeScript type definitions.
+-   `scripts`: Utility scripts for maintenance and data import/export.
+
+## License
+
+This project is open-source and available under the [MIT License](LICENSE).
