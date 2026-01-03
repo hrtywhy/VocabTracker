@@ -17,12 +17,8 @@ export default function LandingPage() {
                     <div className="hidden md:flex gap-8 text-sm font-semibold text-slate-600">
                         <Link href="#features" className="hover:text-indigo-600 transition-colors">Features</Link>
                         <Link href="#testimonials" className="hover:text-indigo-600 transition-colors">Stories</Link>
-                        <Link href="#pricing" className="hover:text-indigo-600 transition-colors">Pricing</Link>
                     </div>
                     <div className="flex gap-4">
-                        <Link href="/login">
-                            <Button variant="ghost" className="text-slate-600 hover:text-indigo-600 font-bold">Log In</Button>
-                        </Link>
                         <Link href="/login">
                             <Button className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 font-bold shadow-lg shadow-indigo-300 transition-all hover:scale-105 active:scale-95">
                                 Get Started
