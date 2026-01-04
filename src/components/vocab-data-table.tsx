@@ -226,11 +226,11 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                                 e.stopPropagation();
                                 setSelectedWord(vocab);
                                 setDetailsOpen(true);
-                            }}>Details Word</DropdownMenuItem>
+                            }}>Details</DropdownMenuItem>
                             <DropdownMenuItem onClick={(e) => {
                                 e.stopPropagation();
                                 handleEdit(vocab);
-                            }}>Edit Word</DropdownMenuItem>
+                            }}>Edit</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                                 className="text-red-600"
@@ -337,12 +337,12 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                     </TableBody>
                 </Table>
             </div>
-            <div className="flex items-center justify-end space-x-2 py-4">
-                <div className="text-muted-foreground flex-1 text-sm">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4 py-4">
+                <div className="text-muted-foreground text-sm text-center sm:text-left">
                     {table.getFilteredSelectedRowModel().rows.length} of{" "}
                     {table.getFilteredRowModel().rows.length} row(s) selected.
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center justify-center space-x-2">
                     <Button
                         variant="outline"
                         size="sm"

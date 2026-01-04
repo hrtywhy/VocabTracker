@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GENERIC_DISTRACTORS } from "@/data/genericDistractors";
 
 export default function PracticePage() {
     const { user } = useAuth();
@@ -30,6 +31,7 @@ export default function PracticePage() {
     const [quizSelection, setQuizSelection] = useState<string | null>(null);
     const [quizFeedback, setQuizFeedback] = useState<"correct" | "wrong" | null>(null);
     const [fillInput, setFillInput] = useState("");
+    const [shake, setShake] = useState(false);
 
     // Helpers
     const getRandomBg = () => {
@@ -88,69 +90,154 @@ export default function PracticePage() {
 
     // Quiz Logic
     const startQuiz = (word: Vocabulary) => {
-        // 1. Distractors for MC
-        const otherWords = reviews.filter(w => w.id !== word.id);
-        const distractors = otherWords.sort(() => 0.5 - Math.random()).slice(0, 3).map(w => w.meaning);
+        // 1. Distractors for MC - Filter by Same Part of Speech for relevance
+        const samePosWords = reviews.filter(w => w.partOfSpeech === word.partOfSpeech && w.id !== word.id);
+        const fallbackWords = reviews.filter(w => w.id !== word.id);
 
-        while (distractors.length < 3) {
-            distractors.push("Another definition not related to this word.");
+        // Prefer same POS, fallback if not enough
+        let pool = samePosWords.length >= 3 ? samePosWords : fallbackWords;
+        const initialDistractors = pool.sort(() => 0.5 - Math.random()).slice(0, 3).map(w => w.meaning);
+
+        // Fill remaining slots with Generic Distractors based on length matching
+        const distractors = [...initialDistractors];
+
+        if (distractors.length < 3) {
+            const targetLength = word.meaning.length;
+
+            // Filter generics to match length complexity (Short < 30, Long > 80, Medium in-between)
+            const matchedGenerics = GENERIC_DISTRACTORS.filter(d => {
+                if (targetLength < 30) return d.length < 40; // Strict short
+                if (targetLength > 80) return d.length > 50; // Strict long
+                return d.length >= 20 && d.length <= 100; // Medium
+            });
+
+            // Fallback to all if match is too small
+            const genericPool = matchedGenerics.length > 10 ? matchedGenerics : GENERIC_DISTRACTORS;
+
+            while (distractors.length < 3) {
+                const randomGeneric = genericPool[Math.floor(Math.random() * genericPool.length)];
+                // Avoid duplicates
+                if (!distractors.includes(randomGeneric) && randomGeneric !== word.meaning) {
+                    distractors.push(randomGeneric);
+                }
+            }
         }
 
         const q1Options = [word.meaning, ...distractors].sort(() => 0.5 - Math.random());
 
         // 2. Logic for True/False
         const isTrue = Math.random() > 0.5;
-        const q3Meaning = isTrue ? word.meaning : (distractors[0] || "Incorrect meaning");
+        const randomOtherWord = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : null;
+
+        // For False statement, pick a similar-length generic or other word definition
+        let falseMeaning = randomOtherWord?.meaning;
+        if (!falseMeaning) {
+            const targetLength = word.meaning.length;
+            const matchedGenerics = GENERIC_DISTRACTORS.filter(d => {
+                if (targetLength < 30) return d.length < 40;
+                if (targetLength > 80) return d.length > 50;
+                return d.length >= 20 && d.length <= 100;
+            });
+            const genericPool = matchedGenerics.length > 5 ? matchedGenerics : GENERIC_DISTRACTORS;
+            falseMeaning = genericPool[Math.floor(Math.random() * genericPool.length)];
+        }
+
+        const q3Meaning = isTrue ? word.meaning : (falseMeaning || "Incorrect meaning");
+
+        // SMART MASKING for Q2
+        // Try to match word + suffix (e.g. Run -> Running)
+        const maskRegex = new RegExp(`\\b${word.word}\\w*\\b`, 'gi');
+        const match = word.contextUse.match(maskRegex);
+        const correctForm = match ? match[0] : word.word; // The actual word from sentence (e.g. "Running")
 
         setQuizData({
             q1: { question: `What is the meaning of "${word.word}"?`, options: q1Options, answer: word.meaning },
-            q2: { question: word.contextUse.replace(new RegExp(word.word, 'gi'), "_______"), answer: word.word },
+            q2: {
+                question: word.contextUse.replace(maskRegex, "_______"),
+                answer: correctForm,
+                baseAnswer: word.word
+            },
             q3: { statement: `"${word.word}" means "${q3Meaning}"`, isTrue: isTrue }
         });
 
         setQuizMode(true);
         setQuizStep(0);
+        setQuizFeedback(null);
     };
 
     const handleQuizOption = (option: string) => {
-        if (quizFeedback) return;
+        if (quizFeedback === "correct") return;
 
         setQuizSelection(option);
         const isCorrect = option === quizData.q1.answer;
-        setQuizFeedback(isCorrect ? "correct" : "wrong");
 
-        setTimeout(() => {
-            setQuizStep(1);
-            setQuizSelection(null);
-            setQuizFeedback(null);
-        }, 1500);
+        if (isCorrect) {
+            setQuizFeedback("correct");
+            setTimeout(() => {
+                setQuizStep(1);
+                setQuizSelection(null);
+                setQuizFeedback(null);
+            }, 1000);
+        } else {
+            setQuizFeedback("wrong");
+            setShake(true);
+            setTimeout(() => {
+                setShake(false); // Stop shaking
+                setQuizFeedback(null); // Allow retry
+                setQuizSelection(null);
+            }, 800);
+        }
     };
 
     const handleFillSubmit = (e?: React.FormEvent) => {
         e?.preventDefault();
-        if (quizFeedback) return;
+        if (quizFeedback === "correct") return;
 
-        const isCorrect = fillInput.toLowerCase().trim() === quizData.q2.answer.toLowerCase().trim();
-        setQuizFeedback(isCorrect ? "correct" : "wrong");
+        const input = fillInput.toLowerCase().trim();
+        const correct = quizData.q2.answer.toLowerCase().trim();
+        const base = quizData.q2.baseAnswer.toLowerCase().trim();
 
-        setTimeout(() => {
-            setQuizStep(2);
-            setQuizSelection(null);
-            setQuizFeedback(null);
-            setFillInput("");
-        }, 1500);
+        // Allow BOTH exact match (e.g. "Running") OR base match (e.g. "Run")
+        const isCorrect = input === correct || input === base;
+
+        if (isCorrect) {
+            setQuizFeedback("correct");
+            setTimeout(() => {
+                setQuizStep(2);
+                setQuizSelection(null);
+                setQuizFeedback(null);
+                setFillInput("");
+            }, 1000);
+        } else {
+            setQuizFeedback("wrong");
+            setShake(true);
+            setTimeout(() => {
+                setShake(false);
+                setQuizFeedback(null);
+            }, 800);
+        }
     };
 
     const handleTF = (choice: boolean) => {
-        if (quizFeedback) return;
+        if (quizFeedback === "correct") return;
 
         setQuizSelection(choice ? "true" : "false");
         const isCorrect = choice === quizData.q3.isTrue;
-        setQuizFeedback(isCorrect ? "correct" : "wrong");
 
-        setTimeout(() => {
-            nextCard();
-        }, 1500);
+        if (isCorrect) {
+            setQuizFeedback("correct");
+            setTimeout(() => {
+                nextCard();
+            }, 1000);
+        } else {
+            setQuizFeedback("wrong");
+            setShake(true);
+            setTimeout(() => {
+                setShake(false);
+                setQuizFeedback(null);
+                setQuizSelection(null);
+            }, 800);
+        }
     };
 
 
@@ -201,10 +288,20 @@ export default function PracticePage() {
 
             {/* Quiz Mode UI */}
             {quizMode && quizData ? (
-                <div className="perspective-1000 min-h-[400px]">
-                    <Card className="w-full min-h-[400px] flex flex-col items-center justify-center border-slate-200 shadow-xl bg-white relative overflow-hidden animate-in zoom-in duration-300">
+                <div className="perspective-1000 h-[500px]">
+                    <Card className={cn(
+                        "w-full h-full flex flex-col items-center justify-center border-slate-200 shadow-xl bg-white relative overflow-hidden animate-in zoom-in duration-300",
+                        shake && "animate-shake border-red-500"
+                    )}>
                         <div className="absolute inset-0 pointer-events-none opacity-5 bg-center" style={{ backgroundImage: `url("${bgImage}")`, backgroundSize: 'cover' }} />
                         <CardContent className="w-full p-8 space-y-8 relative z-10">
+
+                            {/* Wrong Answer Overlay */}
+                            {shake && (
+                                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/50 backdrop-blur-sm animate-in fade-in zoom-in duration-200">
+                                    <XCircle className="w-32 h-32 text-red-500 drop-shadow-2xl" />
+                                </div>
+                            )}
 
                             {/* Quiz Header */}
                             <div className="text-center space-y-2">
@@ -308,7 +405,7 @@ export default function PracticePage() {
                 </div>
             ) : (
                 /* Original Card UI (Only shown when not in quiz mode) */
-                <div className="perspective-1000 h-[400px]">
+                <div className="perspective-1000 h-[500px]">
                     <Card className={cn("w-full h-full flex items-center justify-center cursor-pointer transition-all duration-500 border-slate-200 shadow-xl bg-white relative overflow-hidden", showAnswer ? "" : "hover:border-indigo-300 hover:shadow-2xl")}
                         onClick={() => !showAnswer && setShowAnswer(true)}
                     >
