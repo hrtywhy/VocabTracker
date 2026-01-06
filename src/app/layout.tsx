@@ -30,7 +30,7 @@ export default function RootLayout({
         <AuthProvider>
           {children}
         </AuthProvider>
-        <Script src="https://js.puter.com/v2/" />
+
       </body>
     </html>
   );

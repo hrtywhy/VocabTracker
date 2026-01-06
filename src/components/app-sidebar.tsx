@@ -34,7 +34,7 @@ const data = {
     user: {
         name: "User",
         email: "user@vocabtracker.com",
-        avatar: "/avatars/shadcn.jpg",
+        avatar: "https://github.com/shadcn.png",
     },
     teams: [
         {
@@ -57,22 +57,30 @@ const data = {
             ],
         },
         {
-            title: "Vocabulary",
-            url: "/dashboard/bank",
+            title: "Features",
+            url: "#",
             icon: BookOpen,
             items: [
-                {
-                    title: "Vocabulary Library",
-                    url: "/dashboard/bank",
-                },
                 {
                     title: "Add New Word",
                     url: "/dashboard/vocab/add",
                 },
                 {
-                    title: "Practice Mode",
+                    title: "Word List",
+                    url: "/dashboard/bank",
+                },
+                {
+                    title: "Flashcards",
                     url: "/dashboard/practice",
-                }
+                },
+                {
+                    title: "Matching",
+                    url: "/dashboard/gamification/matching",
+                },
+                {
+                    title: "Fill Blanks",
+                    url: "/dashboard/gamification/fill-blanks",
+                },
             ],
         },
         {
@@ -94,7 +102,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const userData = {
         name: user?.displayName || user?.email?.split('@')[0] || "User",
         email: user?.email || "user@example.com",
-        avatar: "",
+        avatar: "https://github.com/shadcn.png",
     }
 
     return (

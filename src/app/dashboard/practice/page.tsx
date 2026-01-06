@@ -32,6 +32,7 @@ export default function PracticePage() {
     const [quizFeedback, setQuizFeedback] = useState<"correct" | "wrong" | null>(null);
     const [fillInput, setFillInput] = useState("");
     const [shake, setShake] = useState(false);
+    const [failCount, setFailCount] = useState(0);
 
     // Helpers
     const getRandomBg = () => {
@@ -69,6 +70,7 @@ export default function PracticePage() {
             setQuizSelection(null);
             setQuizFeedback(null);
             setFillInput("");
+            setFailCount(0);
 
             setBgImage(getRandomBg());
         } else {
@@ -163,6 +165,7 @@ export default function PracticePage() {
         setQuizMode(true);
         setQuizStep(0);
         setQuizFeedback(null);
+        setFailCount(0);
     };
 
     const handleQuizOption = (option: string) => {
@@ -177,15 +180,30 @@ export default function PracticePage() {
                 setQuizStep(1);
                 setQuizSelection(null);
                 setQuizFeedback(null);
+                setFailCount(0);
             }, 1000);
         } else {
-            setQuizFeedback("wrong");
-            setShake(true);
-            setTimeout(() => {
-                setShake(false); // Stop shaking
-                setQuizFeedback(null); // Allow retry
-                setQuizSelection(null);
-            }, 800);
+            const newFailCount = failCount + 1;
+            setFailCount(newFailCount);
+
+            if (newFailCount >= 3) {
+                setQuizSelection(quizData.q1.answer);
+                setQuizFeedback("correct");
+                setTimeout(() => {
+                    setQuizStep(1);
+                    setQuizSelection(null);
+                    setQuizFeedback(null);
+                    setFailCount(0);
+                }, 2000);
+            } else {
+                setQuizFeedback("wrong");
+                setShake(true);
+                setTimeout(() => {
+                    setShake(false); // Stop shaking
+                    setQuizFeedback(null); // Allow retry
+                    setQuizSelection(null);
+                }, 800);
+            }
         }
     };
 
@@ -207,14 +225,30 @@ export default function PracticePage() {
                 setQuizSelection(null);
                 setQuizFeedback(null);
                 setFillInput("");
+                setFailCount(0);
             }, 1000);
         } else {
-            setQuizFeedback("wrong");
-            setShake(true);
-            setTimeout(() => {
-                setShake(false);
-                setQuizFeedback(null);
-            }, 800);
+            const newFailCount = failCount + 1;
+            setFailCount(newFailCount);
+
+            if (newFailCount >= 3) {
+                setFillInput(quizData.q2.answer);
+                setQuizFeedback("correct");
+                setTimeout(() => {
+                    setQuizStep(2);
+                    setQuizSelection(null);
+                    setQuizFeedback(null);
+                    setFillInput("");
+                    setFailCount(0);
+                }, 2000);
+            } else {
+                setQuizFeedback("wrong");
+                setShake(true);
+                setTimeout(() => {
+                    setShake(false);
+                    setQuizFeedback(null);
+                }, 800);
+            }
         }
     };
 
@@ -230,13 +264,24 @@ export default function PracticePage() {
                 nextCard();
             }, 1000);
         } else {
-            setQuizFeedback("wrong");
-            setShake(true);
-            setTimeout(() => {
-                setShake(false);
-                setQuizFeedback(null);
-                setQuizSelection(null);
-            }, 800);
+            const newFailCount = failCount + 1;
+            setFailCount(newFailCount);
+
+            if (newFailCount >= 3) {
+                setQuizSelection(quizData.q3.isTrue ? "true" : "false");
+                setQuizFeedback("correct");
+                setTimeout(() => {
+                    nextCard();
+                }, 2000);
+            } else {
+                setQuizFeedback("wrong");
+                setShake(true);
+                setTimeout(() => {
+                    setShake(false);
+                    setQuizFeedback(null);
+                    setQuizSelection(null);
+                }, 800);
+            }
         }
     };
 

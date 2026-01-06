@@ -1,0 +1,98 @@
+"use client";
+
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { RefreshCw, Clock, Volume2, VolumeX } from "lucide-react";
+
+interface GameHeaderProps {
+    level: number;
+    setLevel: (l: number) => void;
+    difficulty: string;
+    topic: string;
+    score: number;
+    total: number;
+    timeLeft: number;
+    audioEnabled: boolean;
+    setAudioEnabled: (v: boolean) => void;
+    onReset: () => void;
+}
+
+export function GameHeader({
+    level,
+    difficulty,
+    topic,
+    score,
+    total,
+    timeLeft,
+    audioEnabled,
+    setAudioEnabled,
+    onReset,
+}: GameHeaderProps) {
+
+    const formatTime = (seconds: number) => {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${m}:${s < 10 ? "0" : ""}${s}`;
+    };
+
+    return (
+        <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-indigo-50 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+
+            {/* Decor Background */}
+            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
+
+            {/* Left: Title & Info */}
+            <div className="text-center md:text-left z-10 w-full md:w-auto">
+                <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+                    <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                        Level {level}
+                    </span>
+                    {/* Audio Toggle inline with level or below? Inline helps access. */}
+                    <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-100 ml-2">
+                        {audioEnabled ? <Volume2 className="h-3 w-3 text-indigo-500" /> : <VolumeX className="h-3 w-3 text-slate-400" />}
+                        <Switch
+                            checked={audioEnabled}
+                            onCheckedChange={setAudioEnabled}
+                            className="scale-75 origin-left"
+                        />
+                    </div>
+                </div>
+
+                <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">
+                    Difficult {difficulty} <span className="text-indigo-400">:</span> {topic}
+                </h1>
+                <p className="text-slate-500 mt-1 font-medium text-sm">Match items to clear the board.</p>
+            </div>
+
+            {/* Right: Controls & Stats */}
+            <div className="flex flex-wrap items-center justify-center gap-4 z-10">
+
+                {/* Timer */}
+                <div className={`flex flex-col items-center justify-center w-16 h-16 rounded-2xl border-2 ${timeLeft < 10 ? 'bg-red-50 border-red-200 text-red-600' : 'bg-white border-slate-100 text-slate-600'}`}>
+                    <Clock className="h-4 w-4 mb-1 opacity-50" />
+                    <span className="font-mono font-bold text-sm leading-none">{formatTime(timeLeft)}</span>
+                </div>
+
+                {/* Score Circle */}
+                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-indigo-50 border-2 border-indigo-100 relative">
+                    <div className="flex flex-col items-center">
+                        <span className="text-xs font-bold text-indigo-300 uppercase leading-none">Score</span>
+                        <span className="text-xl font-black text-indigo-600 leading-none">{score}/{total}</span>
+                    </div>
+                </div>
+
+                {/* Reset */}
+                <Button
+                    variant="outline"
+                    size="icon"
+                    className="rounded-full h-12 w-12 border-2 hover:bg-white hover:text-indigo-600 hover:border-indigo-200 transition-all ml-2"
+                    onClick={onReset}
+                    title="Reset Level"
+                >
+                    <RefreshCw className="h-5 w-5" />
+                </Button>
+            </div>
+        </div>
+    );
+}

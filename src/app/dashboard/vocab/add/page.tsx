@@ -39,78 +39,22 @@ export default function AddVocabPage() {
     const generateDetails = async () => {
         if (!formData.word) return;
 
-        // Check if puter is loaded
-        if (!(window as any).puter) {
-            alert("Puter.js not loaded. Please refresh or check connection.");
-            return;
-        }
-
         setGenerating(true);
         try {
-            const prompt = `Analyze the English word "${formData.word}". 
-            Return ONLY a valid JSON object (no markdown formatting) with the following fields:
-            - partOfSpeech: string (one of: "noun", "verb", "adj", "adv", "phrase")
-            - meaning: string (Indonesian translation of the meaning)
-            - contextUse: string (A simple English example sentence using the word naturally)
-            - synonyms: array of strings (max 3)
-            - antonyms: array of strings (max 3)
-            - topic: string (Best fit: "General", "Education", "Technology", "Environment", "Health", "Society")
-            - level: string (Best fit CEFR level: "A1", "A2", "B1", "B2", "C1", "C2")
-            
-            Example format:
-            {
-              "partOfSpeech": "noun",
-              "meaning": "Penjelasan dalam bahasa Indonesia...",
-              "contextUse": "Sentence...",
-              "synonyms": ["a", "b"],
-              "antonyms": ["c"],
-              "topic": "General",
-              "level": "B2"
-            }`;
+            const response = await fetch('/api/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ word: formData.word }),
+            });
 
-            const models = [
-                'claude-3-7-sonnet-latest',
-                'gpt-5.2-chat-latest',
-                'gemini-2.5-flash',
-                'claude-3-5-sonnet-latest',
-                'gpt-4o'
-            ];
-
-            let text = "";
-            let generated = false;
-            let lastError;
-
-            for (const model of models) {
-                try {
-                    console.log(`Attempting Puter AI with model: ${model}`);
-                    const response = await (window as any).puter.ai.chat(prompt, { model });
-                    text = response?.message?.content?.[0]?.text || "";
-                    if (text) {
-                        generated = true;
-                        console.log(`✅ Success with ${model}`);
-                        break;
-                    }
-                } catch (e) {
-                    console.warn(`❌ Failed with ${model}`, e);
-                    lastError = e;
-                }
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.details || errorData.error || "Failed to generate data");
             }
 
-            if (!generated) {
-                throw lastError || new Error("All models failed");
-            }
-
-            console.log("Puter Response:", text);
-
-            // Clean up markdown code blocks if present
-            let cleanText = text.replace(/```json/g, "").replace(/```/g, "").trim();
-            const firstBrace = cleanText.indexOf("{");
-            const lastBrace = cleanText.lastIndexOf("}");
-            if (firstBrace !== -1 && lastBrace !== -1) {
-                cleanText = cleanText.substring(firstBrace, lastBrace + 1);
-            }
-
-            const data = JSON.parse(cleanText);
+            const data = await response.json();
 
             setFormData(prev => ({
                 ...prev,
@@ -130,6 +74,8 @@ export default function AddVocabPage() {
         } finally {
             setGenerating(false);
         }
+
+
     };
 
     const handleSubmit = async (e: React.FormEvent) => {

@@ -1,0 +1,396 @@
+"use client";
+
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { DragStartEvent, DragEndEvent } from "@dnd-kit/core";
+import confetti from "canvas-confetti";
+import { GameHeader } from "@/components/gamification/match-game/GameHeader";
+import { MatchingBoard } from "@/components/gamification/match-game/MatchingBoard";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Loader2, ArrowRight, Trophy, Play } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, limit, query } from "firebase/firestore";
+import { cn } from "@/lib/utils";
+
+type WordPair = {
+    id: string;
+    en: string;
+    targetVal: string;
+    type: "text" | "emoji";
+    visual?: string;
+};
+
+const LEVEL_CONFIG = {
+    1: { diff: "Easy", topic: "IELTS General", mode: "beginner" },
+    2: { diff: "Medium", topic: "IELTS Visuals", mode: "visual" },
+    3: { diff: "Hard", topic: "IELTS Abstract", mode: "ielts" },
+};
+
+export default function MatchingGamePage() {
+    const { user } = useAuth();
+
+    const [level, setLevel] = useState(1);
+    const [words, setWords] = useState<WordPair[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    // Game State
+    const [isReady, setIsReady] = useState(false);
+    const [gameActive, setGameActive] = useState(false);
+
+    const [itemsLeft, setItemsLeft] = useState<WordPair[]>([]);
+    const [itemsRight, setItemsRight] = useState<WordPair[]>([]);
+    const [matchedIds, setMatchedIds] = useState<string[]>([]);
+    const [shakeId, setShakeId] = useState<string | null>(null);
+    const [wrongTargetId, setWrongTargetId] = useState<string | null>(null);
+    const [dragActiveId, setDragActiveId] = useState<string | null>(null);
+
+    // Settings
+    const [audioEnabled, setAudioEnabled] = useState(true);
+    const [timeLeft, setTimeLeft] = useState(60);
+
+    // Audio Context Ref
+    const audioCtxRef = useRef<AudioContext | null>(null);
+
+    const initAudio = () => {
+        if (!audioCtxRef.current) {
+            audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        }
+        if (audioCtxRef.current.state === 'suspended') {
+            audioCtxRef.current.resume();
+        }
+    };
+
+    const playTick = () => {
+        if (!audioEnabled) return;
+        initAudio();
+        const ctx = audioCtxRef.current!;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(800, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.05);
+
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+    };
+
+    const playAlarm = () => {
+        if (!audioEnabled) return;
+        initAudio();
+        const ctx = audioCtxRef.current!;
+        const t = ctx.currentTime;
+
+        // Create a ringing effect (Kringgg)
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const lfo = ctx.createOscillator(); // Modulation
+        const lfoGain = ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(600, t);
+
+        lfo.type = "square";
+        lfo.frequency.setValueAtTime(15, t); // Hz ringing
+
+        lfoGain.gain.setValueAtTime(500, t); // Depth
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        gain.gain.setValueAtTime(0.3, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 1.5);
+
+        osc.start(t);
+        lfo.start(t);
+        osc.stop(t + 1.5);
+        lfo.stop(t + 1.5);
+    };
+
+    // Fetch Logic
+    const fetchLevelData = useCallback(async (lvl: number, forceRefresh = false) => {
+        setLoading(true);
+        setGameActive(false);
+        setIsReady(false);
+        setMatchedIds([]);
+
+        try {
+            let newWords: WordPair[] = [];
+
+            // Level 1: User Bank (Only if not forcing refresh logic explicitly to skip bank? 
+            // Actually Reset should refresh words. If Bank has many, we shuffle locally or pick random? 
+            // Current implementation fetches limit(12). Firestore doesn't support random.
+            // If user wants NEW words on reset, and we use Bank, we might be stuck with same 12.
+            // But for now, let's assume Bank is stable. If fallback to API, we use refresh=true).
+
+            let usedAPI = false;
+
+            if (lvl === 1 && user?.uid && !forceRefresh) { // If refreshing, maybe try API? Or just re-shuffle bank?
+                // For simplicity, reset on Lvl1 re-fetches bank (maybe same words) but API below handles fallback.
+                try {
+                    const q = query(collection(db, "users", user.uid, "vocab"), limit(12));
+                    const snapshot = await getDocs(q);
+                    if (!snapshot.empty && snapshot.docs.length >= 5) {
+                        newWords = snapshot.docs.map(doc => {
+                            const d = doc.data();
+                            return {
+                                id: doc.id,
+                                en: d.word || d.en,
+                                targetVal: d.meaning || d.id_text || d.targetVal,
+                                type: 'text'
+                            };
+                        });
+                    }
+                } catch (err) { console.warn(err); }
+            }
+
+            // If needed, use API
+            if (newWords.length < 5 || (lvl > 1) || (lvl === 1 && forceRefresh)) { // If forceRefresh on Lvl 1, use API to get fresh words? Or keep bank? Matches "Reset changes words".
+                const config = LEVEL_CONFIG[lvl as keyof typeof LEVEL_CONFIG];
+                let url = `/api/generate-daily?mode=${config.mode}`;
+                if (forceRefresh) url += '&refresh=true';
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.words && Array.isArray(data.words)) {
+                    newWords = data.words.map((w: any) => ({
+                        id: w.id || w.en,
+                        en: w.en,
+                        targetVal: w.targetVal || w.id_text || w.meaning,
+                        type: (config.mode === 'beginner' || (lvl === 1)) ? 'text' : 'emoji', // Ensure text type for Lvl 1
+                        visual: w.visual || w.emoji
+                    }));
+                    // Force types
+                    if (lvl > 1) {
+                        newWords.forEach(w => w.type = 'emoji');
+                    } else {
+                        newWords.forEach(w => w.type = 'text');
+                    }
+                }
+            }
+
+            setWords(newWords.slice(0, 12));
+            setItemsLeft([...newWords.slice(0, 12)].sort(() => Math.random() - 0.5));
+            setItemsRight([...newWords.slice(0, 12)].sort(() => Math.random() - 0.5));
+
+        } catch (e) {
+            console.error("Failed to load level", e);
+        } finally {
+            setLoading(false);
+        }
+    }, [user]);
+
+    useEffect(() => {
+        fetchLevelData(level);
+    }, [level, fetchLevelData]);
+
+    // Timer
+    useEffect(() => {
+        if (!gameActive || timeLeft <= 0) return;
+
+        // Play tick
+        if (timeLeft <= 10 && timeLeft > 0) {
+            playTick();
+        }
+
+        const timer = setInterval(() => {
+            setTimeLeft((prev) => {
+                if (prev <= 1) {
+                    playAlarm();
+                    setGameActive(false);
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+        return () => clearInterval(timer);
+    }, [gameActive, timeLeft]);
+
+    const startGame = () => {
+        // Init audio context on user interaction
+        initAudio();
+        setIsReady(true);
+        setGameActive(true);
+        setTimeLeft(60);
+        setMatchedIds([]);
+        setItemsLeft([...words].sort(() => Math.random() - 0.5));
+        setItemsRight([...words].sort(() => Math.random() - 0.5));
+    };
+
+    const speak = (text: string) => {
+        if (!audioEnabled) return;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        window.speechSynthesis.speak(utterance);
+    };
+
+    const handleDragStart = (e: DragStartEvent) => {
+        setDragActiveId(e.active.id as string);
+        setShakeId(null);
+        setWrongTargetId(null);
+        speak(e.active.data.current?.text);
+    };
+
+    const handleDragEnd = (e: DragEndEvent) => {
+        const { active, over } = e;
+        setDragActiveId(null);
+
+        if (!over) return;
+
+        if (active.id === over.id) {
+            const newMatched = [...matchedIds, active.id as string];
+            setMatchedIds(newMatched);
+
+            if (newMatched.length === words.length) {
+                setGameActive(false);
+                confetti({ particleCount: 150, spread: 80, colors: ['#4ade80', '#60a5fa'] });
+                if (audioEnabled) {
+                    const msg = new SpeechSynthesisUtterance("Good Job!");
+                    window.speechSynthesis.speak(msg);
+                }
+            }
+        } else {
+            setShakeId(active.id as string);
+            setWrongTargetId(over.id as string);
+            setTimeout(() => {
+                setShakeId(null);
+                setWrongTargetId(null);
+            }, 500);
+        }
+    };
+
+    const config = LEVEL_CONFIG[level as keyof typeof LEVEL_CONFIG];
+    const isComplete = matchedIds.length > 0 && matchedIds.length === words.length;
+
+    return (
+        <div className="min-h-screen bg-[#f0f4f8] p-4 md:p-8 font-sans">
+            <div className="max-w-5xl mx-auto space-y-6 relative">
+
+                <GameHeader
+                    level={level}
+                    setLevel={setLevel}
+                    difficulty={config.diff}
+                    topic={config.topic}
+                    score={matchedIds.length}
+                    total={words.length}
+                    timeLeft={timeLeft}
+                    audioEnabled={audioEnabled}
+                    setAudioEnabled={setAudioEnabled}
+                    onReset={() => fetchLevelData(level, true)} // Force Refresh
+                />
+
+                {/* ... (Rest is same, just need to update usage of fetchLevelData in Retry buttons if needed) */}
+
+                <div className="relative min-h-[500px] border-2 border-transparent rounded-3xl">
+                    {(loading) ? (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-white/80 rounded-3xl">
+                            <Loader2 className="h-10 w-10 animate-spin text-indigo-500 mb-2" />
+                            <p className="text-slate-500 font-bold">Getting New Words...</p>
+                        </div>
+                    ) : (
+                        <>
+                            <div className={cn("transition-all duration-500", (!isReady || isComplete || timeLeft === 0) ? "blur-sm opacity-50 pointer-events-none" : "opacity-100")}>
+                                <MatchingBoard
+                                    itemsLeft={itemsLeft}
+                                    itemsRight={itemsRight}
+                                    matchedIds={matchedIds}
+                                    shakeId={shakeId}
+                                    wrongTargetId={wrongTargetId}
+                                    dragActiveId={dragActiveId}
+                                    onDragStart={handleDragStart}
+                                    onDragEnd={handleDragEnd}
+                                    audioEnabled={audioEnabled}
+                                    onPlayAudio={speak}
+                                />
+                            </div>
+
+                            {!isReady && !loading && (
+                                <div className="absolute inset-0 z-30 flex items-center justify-center">
+                                    <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl animate-in zoom-in-95 bg-white border-2 border-indigo-50">
+                                        <div className="mx-auto w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-4 ring-8 ring-indigo-50">
+                                            <Play className="h-8 w-8 text-indigo-600 ml-1 fill-indigo-600" />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <h2 className="text-3xl font-black text-slate-800 tracking-tight">Level {level}</h2>
+                                            <p className="text-slate-500 font-medium">Topic: {config.topic}</p>
+                                            <p className="text-indigo-600 font-bold text-sm bg-indigo-50 inline-block px-3 py-1 rounded-full">
+                                                {words.length} Words • 60 Seconds
+                                            </p>
+                                        </div>
+                                        <Button
+                                            size="lg"
+                                            className="w-full text-lg font-bold bg-indigo-600 hover:bg-indigo-700 h-14 rounded-xl shadow-lg shadow-indigo-200 transition-transform active:scale-95"
+                                            onClick={startGame}
+                                        >
+                                            Start Game
+                                        </Button>
+                                    </Card>
+                                </div>
+                            )}
+
+                            {timeLeft === 0 && !isComplete && (
+                                <div className="absolute inset-0 z-30 flex items-center justify-center">
+                                    <Card className="max-w-sm w-full p-8 text-center space-y-6 shadow-xl border-red-100 bg-white">
+                                        <div className="text-5xl animate-bounce">⏰</div>
+                                        <div className="space-y-2">
+                                            <h2 className="text-2xl font-black text-slate-800">Time's Up!</h2>
+                                            <p className="text-slate-500">Don't give up! Try a new set.</p>
+                                        </div>
+                                        <Button onClick={() => fetchLevelData(level, true)} className="w-full bg-indigo-600 hover:bg-indigo-700 h-12 rounded-xl">Try Again (New Words)</Button>
+                                    </Card>
+                                </div>
+                            )}
+
+                            {isComplete && (
+                                <div className="absolute inset-0 z-30 flex items-center justify-center">
+                                    <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl border-none bg-white">
+                                        <div className="mx-auto w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mb-6 animate-bounce ring-8 ring-yellow-50">
+                                            <Trophy className="h-10 w-10 text-yellow-600 fill-yellow-600" />
+                                        </div>
+                                        <div>
+                                            <h2 className="text-3xl font-black text-slate-800">Awesome! 🎉</h2>
+                                            <p className="text-slate-500">You matched all items correctly!</p>
+                                        </div>
+                                        <div className="space-y-3 pt-4">
+                                            {level < 3 && (
+                                                <Button
+                                                    className="w-full h-12 text-lg font-bold bg-indigo-600 hover:bg-indigo-700 rounded-xl"
+                                                    onClick={() => setLevel(level + 1)}
+                                                >
+                                                    Next Level <ArrowRight className="ml-2 h-5 w-5" />
+                                                </Button>
+                                            )}
+                                            <Button variant="ghost" className="w-full rounded-xl" onClick={() => fetchLevelData(level, true)}>
+                                                Replay (New Words)
+                                            </Button>
+                                        </div>
+                                    </Card>
+                                </div>
+                            )}
+                        </>
+                    )}
+                </div>
+
+            </div>
+            <style jsx global>{`
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-5px); }
+          75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+      `}</style>
+        </div>
+    );
+}

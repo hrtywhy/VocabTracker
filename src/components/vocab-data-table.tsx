@@ -13,8 +13,9 @@ import {
     getSortedRowModel,
     useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, MoreHorizontal, Plus, Loader2 } from "lucide-react"
+import { ArrowUpDown, MoreHorizontal, Plus, Loader2, Trash2, Volume2 } from "lucide-react"
 import Link from "next/link"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -70,6 +71,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
     const [deleteOpen, setDeleteOpen] = React.useState(false)
     const [editFormData, setEditFormData] = React.useState<Vocabulary | null>(null)
     const [saving, setSaving] = React.useState(false)
+    const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
 
     React.useEffect(() => {
         setData(initialData)
@@ -121,6 +123,32 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
         }
     }
 
+    const handleConfirmBulkDelete = async () => {
+        const selectedRows = table.getFilteredSelectedRowModel().rows;
+        if (selectedRows.length === 0) return;
+
+        try {
+            // Delete all selected vocabularies
+            await Promise.all(selectedRows.map(row => deleteVocab(row.original.id)));
+
+            // Update local data
+            const selectedIds = new Set(selectedRows.map(row => row.original.id));
+            setData(prev => prev.filter(v => !selectedIds.has(v.id)));
+
+            // Reset selection
+            setRowSelection({});
+            setBulkDeleteOpen(false);
+        } catch (error) {
+            console.error("Failed to bulk delete:", error);
+        }
+    }
+
+    const speak = (text: string | null | undefined) => {
+        if (!text) return;
+        const utterance = new SpeechSynthesisUtterance(text);
+        window.speechSynthesis.speak(utterance);
+    }
+
     const columns: ColumnDef<Vocabulary>[] = [
         {
             id: "select",
@@ -159,6 +187,23 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                 )
             },
             cell: ({ row }) => <div className="font-bold">{row.getValue("word")}</div>,
+        },
+        {
+            id: "audio",
+            header: "Audio",
+            cell: ({ row }) => (
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-indigo-600"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        speak(row.getValue("word") as string)
+                    }}
+                >
+                    <Volume2 className="h-4 w-4" />
+                </Button>
+            ),
         },
         {
             accessorKey: "meaning",
@@ -267,7 +312,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
 
     return (
         <div className="w-full">
-            <div className="flex items-center py-4 gap-2">
+            <div className="flex items-center py-4 justify-between">
                 <Input
                     placeholder="Filter words..."
                     value={(table.getColumn("word")?.getFilterValue() as string) ?? ""}
@@ -276,11 +321,22 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                     }
                     className="max-w-sm bg-background"
                 />
-                <Link href="/dashboard/vocab/add">
-                    <Button variant="default" className="ml-auto">
-                        <Plus className="mr-2 h-4 w-4" /> Add New Word
-                    </Button>
-                </Link>
+                <div className="flex items-center gap-2">
+                    {table.getFilteredSelectedRowModel().rows.length > 0 && (
+                        <Button
+                            variant="destructive"
+                            onClick={() => setBulkDeleteOpen(true)}
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete Selected ({table.getFilteredSelectedRowModel().rows.length})
+                        </Button>
+                    )}
+                    <Link href="/dashboard/vocab/add">
+                        <Button variant="default">
+                            <Plus className="mr-2 h-4 w-4" /> Add New Word
+                        </Button>
+                    </Link>
+                </div>
             </div>
             <div className="rounded-md border bg-background">
                 <Table>
@@ -379,7 +435,12 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
             <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle className="text-2xl font-bold">{selectedWord?.word}</DialogTitle>
+                        <DialogTitle className="text-2xl font-bold flex items-center gap-2">
+                            {selectedWord?.word}
+                            <Button variant="ghost" size="icon" onClick={() => speak(selectedWord?.word)}>
+                                <Volume2 className="h-5 w-5" />
+                            </Button>
+                        </DialogTitle>
                         <DialogDescription className="flex gap-2 mt-2">
                             <Badge variant="secondary">{selectedWord?.partOfSpeech}</Badge>
                             <Badge variant="outline" className={`font-medium text-xs ${selectedWord?.level === "A1" ? "bg-green-100 text-green-800 border-green-300" :
@@ -557,6 +618,24 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction onClick={handleConfirmDelete} className="bg-red-600 hover:bg-red-700">
                             Delete
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            {/* Bulk Delete Confirmation Dialog */}
+            <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Selected Items?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Are you sure you want to delete {table.getFilteredSelectedRowModel().rows.length} selected words? This action cannot be undone.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirmBulkDelete} className="bg-red-600 hover:bg-red-700">
+                            Delete Selected
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
