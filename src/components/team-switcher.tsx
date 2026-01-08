@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 
 export function TeamSwitcher({
     teams,

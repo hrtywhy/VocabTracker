@@ -54,7 +54,8 @@ export default function MatchingGamePage() {
 
     const initAudio = () => {
         if (!audioCtxRef.current) {
-            audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+            const AudioContextCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+            audioCtxRef.current = new AudioContextCtor();
         }
         if (audioCtxRef.current.state === 'suspended') {
             audioCtxRef.current.resume();

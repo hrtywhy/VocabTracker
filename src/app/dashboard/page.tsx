@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { getVocabularies, getDueReviews } from "@/services/vocabService";
+import { getVocabularies } from "@/services/vocabService";
 import { Vocabulary } from "@/types";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,10 +30,7 @@ export default function Dashboard() {
     if (user) {
       const fetchData = async () => {
         try {
-          const [all, due] = await Promise.all([
-            getVocabularies(user.uid),
-            getDueReviews(user.uid)
-          ]);
+          const all = await getVocabularies(user.uid);
           setVocabs(all);
         } catch (e) {
           console.error(e);
