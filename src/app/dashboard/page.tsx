@@ -4,22 +4,22 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { getVocabularies, getDueReviews } from "@/services/vocabService";
 import { Vocabulary } from "@/types";
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Book, Clock, TrendingUp } from "lucide-react";
+
+
+import { Book, Clock, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton"
 import { VocabDataTable } from "@/components/vocab-data-table";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [vocabs, setVocabs] = useState<Vocabulary[]>([]);
-  const [dueCount, setDueCount] = useState(0);
+
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,7 +35,6 @@ export default function Dashboard() {
             getDueReviews(user.uid)
           ]);
           setVocabs(all);
-          setDueCount(due.length);
         } catch (e) {
           console.error(e);
         } finally {

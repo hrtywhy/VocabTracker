@@ -1,7 +1,7 @@
 "use client"
 
 import { useAuth } from "@/context/AuthContext";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getVocabularies, updateVocab } from "@/services/vocabService";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

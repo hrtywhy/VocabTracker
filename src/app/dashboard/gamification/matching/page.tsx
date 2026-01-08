@@ -61,7 +61,7 @@ export default function MatchingGamePage() {
         }
     };
 
-    const playTick = () => {
+    const playTick = useCallback(() => {
         if (!audioEnabled) return;
         initAudio();
         const ctx = audioCtxRef.current!;
@@ -80,9 +80,9 @@ export default function MatchingGamePage() {
 
         osc.start();
         osc.stop(ctx.currentTime + 0.05);
-    };
+    }, [audioEnabled]);
 
-    const playAlarm = () => {
+    const playAlarm = useCallback(() => {
         if (!audioEnabled) return;
         initAudio();
         const ctx = audioCtxRef.current!;
@@ -115,7 +115,7 @@ export default function MatchingGamePage() {
         lfo.start(t);
         osc.stop(t + 1.5);
         lfo.stop(t + 1.5);
-    };
+    }, [audioEnabled]);
 
     // Fetch Logic
     const fetchLevelData = useCallback(async (lvl: number, forceRefresh = false) => {
@@ -132,8 +132,6 @@ export default function MatchingGamePage() {
             // Current implementation fetches limit(12). Firestore doesn't support random.
             // If user wants NEW words on reset, and we use Bank, we might be stuck with same 12.
             // But for now, let's assume Bank is stable. If fallback to API, we use refresh=true).
-
-            let usedAPI = false;
 
             if (lvl === 1 && user?.uid && !forceRefresh) { // If refreshing, maybe try API? Or just re-shuffle bank?
                 // For simplicity, reset on Lvl1 re-fetches bank (maybe same words) but API below handles fallback.
@@ -164,7 +162,7 @@ export default function MatchingGamePage() {
                 const data = await res.json();
 
                 if (data.words && Array.isArray(data.words)) {
-                    newWords = data.words.map((w: any) => ({
+                    newWords = data.words.map((w: { id: string; en: string; targetVal: string; id_text: string; meaning: string; visual: string; emoji: string }) => ({
                         id: w.id || w.en,
                         en: w.en,
                         targetVal: w.targetVal || w.id_text || w.meaning,
@@ -215,7 +213,7 @@ export default function MatchingGamePage() {
             });
         }, 1000);
         return () => clearInterval(timer);
-    }, [gameActive, timeLeft]);
+    }, [gameActive, timeLeft, playAlarm, playTick]);
 
     const startGame = () => {
         // Init audio context on user interaction
@@ -344,8 +342,8 @@ export default function MatchingGamePage() {
                                     <Card className="max-w-sm w-full p-8 text-center space-y-6 shadow-xl border-red-100 bg-white">
                                         <div className="text-5xl animate-bounce">⏰</div>
                                         <div className="space-y-2">
-                                            <h2 className="text-2xl font-black text-slate-800">Time's Up!</h2>
-                                            <p className="text-slate-500">Don't give up! Try a new set.</p>
+                                            <h2 className="text-2xl font-black text-slate-800">Time&apos;s Up!</h2>
+                                            <p className="text-slate-500">Don&apos;t give up! Try a new set.</p>
                                         </div>
                                         <Button onClick={() => fetchLevelData(level, true)} className="w-full bg-indigo-600 hover:bg-indigo-700 h-12 rounded-xl">Try Again (New Words)</Button>
                                     </Card>

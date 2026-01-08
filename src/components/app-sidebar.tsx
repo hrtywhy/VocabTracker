@@ -2,18 +2,10 @@
 
 import * as React from "react"
 import {
-    AudioWaveform,
     BookOpen,
-    Bot,
-    Command,
-    Frame,
     GalleryVerticalEnd,
-    Map,
-    PieChart,
     Settings2,
     SquareTerminal,
-    Plus,
-    Dumbbell
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -25,7 +17,6 @@ import {
     SidebarFooter,
     SidebarHeader,
     SidebarRail,
-    SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { useAuth } from "@/context/AuthContext"
 

@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react";
 import Link from "next/link";
-import { Navbar } from "@/components/Navbar";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -57,14 +57,14 @@ export default function ContactPage() {
                         </div>
                         <h1 className="text-4xl md:text-5xl font-black text-slate-800">Contact Us</h1>
                         <p className="text-lg text-slate-600">
-                            Have questions or feedback? We'd love to hear from you.
+                            Have questions or feedback? We&apos;d love to hear from you.
                         </p>
                     </div>
 
                     <Card className="border-slate-200 shadow-xl bg-white/80 backdrop-blur-sm">
                         <CardHeader>
                             <CardTitle>Send a Message</CardTitle>
-                            <CardDescription>Fill out the form below and we'll get back to you shortly.</CardDescription>
+                            <CardDescription>Fill out the form below and we&apos;ll get back to you shortly.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             {submitted ? (
@@ -73,7 +73,7 @@ export default function ContactPage() {
                                         <Send className="h-8 w-8" />
                                     </div>
                                     <h3 className="text-2xl font-bold text-slate-800">Message Sent!</h3>
-                                    <p className="text-slate-500">Thank you for reaching out. We'll be in touch soon.</p>
+                                    <p className="text-slate-500">Thank you for reaching out. We&apos;ll be in touch soon.</p>
                                     <Button variant="outline" onClick={() => setSubmitted(false)}>Send Another</Button>
                                 </div>
                             ) : (

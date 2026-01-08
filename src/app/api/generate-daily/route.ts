@@ -89,7 +89,7 @@ export async function GET(req: Request) {
 
         return NextResponse.json(payload);
 
-    } catch (error: any) {
+    } catch (error) {
         console.error("Daily Generation Error:", error);
         // Robust Fallback Data (IELTS Band 9 Only)
         const fallbackWords = mode === 'beginner' ? [

@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen, GraduationCap, Star, Zap, ChevronLeft, ChevronRight, HelpCircle, Twitter, Github, Linkedin, AtSign } from "lucide-react";
+import { ArrowRight, BookOpen, GraduationCap, Star, Zap, Twitter, Linkedin, AtSign } from "lucide-react";
 import { useRef } from "react";
 import Autoplay from "embla-carousel-autoplay";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -11,8 +11,6 @@ import {
     Carousel,
     CarouselContent,
     CarouselItem,
-    CarouselNext,
-    CarouselPrevious,
 } from "@/components/ui/carousel";
 import {
     Accordion,
@@ -266,7 +264,7 @@ export default function LandingPage() {
                     <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('/images/batik-pattern.png')] bg-cover"></div>
                     <div className="relative z-10">
                         <h2 className="text-4xl md:text-6xl font-black text-white mb-8">Ready to Expand Your World?</h2>
-                        <p className="text-indigo-100 text-xl mb-10 max-w-2xl mx-auto">Join thousands of learners tracking their path to fluency. It's free to start.</p>
+                        <p className="text-indigo-100 text-xl mb-10 max-w-2xl mx-auto">Join thousands of learners tracking their path to fluency. It&apos;s free to start.</p>
                         <Link href="/login">
                             <Button className="h-16 px-10 text-xl rounded-full bg-white text-indigo-600 hover:bg-indigo-50 font-bold shadow-lg hover:scale-105 transition-transform">
                                 Join for Free

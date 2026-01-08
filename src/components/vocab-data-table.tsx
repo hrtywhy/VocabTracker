@@ -15,7 +15,7 @@ import {
 } from "@tanstack/react-table"
 import { ArrowUpDown, MoreHorizontal, Plus, Loader2, Trash2, Volume2 } from "lucide-react"
 import Link from "next/link"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -213,7 +213,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
         {
             accessorKey: "contextUse",
             header: "Example Sentences",
-            cell: ({ row }) => <div className="truncate max-w-[200px] text-muted-foreground italic">"{row.getValue("contextUse")}"</div>,
+            cell: ({ row }) => <div className="truncate max-w-[200px] text-muted-foreground italic">&quot;{row.getValue("contextUse")}&quot;</div>,
         },
         {
             accessorKey: "synonyms",
@@ -462,7 +462,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                         </div>
                         <div>
                             <h4 className="font-semibold text-sm text-muted-foreground mb-1">Example Sentences</h4>
-                            <p className="text-base italic">"{selectedWord?.contextUse}"</p>
+                            <p className="text-base italic">&quot;{selectedWord?.contextUse}&quot;</p>
                         </div>
                         {selectedWord?.synonyms && selectedWord.synonyms.length > 0 && (
                             <div>
@@ -508,7 +508,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                                     <Label>Part of Speech</Label>
                                     <Select
                                         value={editFormData.partOfSpeech}
-                                        onValueChange={(v: any) => setEditFormData({ ...editFormData, partOfSpeech: v })}
+                                        onValueChange={(v) => setEditFormData({ ...editFormData, partOfSpeech: v as "noun" | "verb" | "adj" | "adv" | "phrase" })}
                                     >
                                         <SelectTrigger><SelectValue /></SelectTrigger>
                                         <SelectContent>
@@ -580,7 +580,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                                 <Label>CEFR Level</Label>
                                 <Select
                                     value={editFormData.level}
-                                    onValueChange={(v: any) => setEditFormData({ ...editFormData, level: v })}
+                                    onValueChange={(v) => setEditFormData({ ...editFormData, level: v as "A1" | "A2" | "B1" | "B2" | "C1" | "C2" })}
                                 >
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
@@ -611,7 +611,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This will permanently delete the word "<strong>{selectedWord?.word}</strong>" from your vocabulary. This action cannot be undone.
+                            This will permanently delete the word &quot;<strong>{selectedWord?.word}</strong>&quot; from your vocabulary. This action cannot be undone.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

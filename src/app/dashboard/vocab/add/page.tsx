@@ -67,10 +67,10 @@ export default function AddVocabPage() {
                 level: data.level || "B2"
             }));
 
-        } catch (error: any) {
+        } catch (error) {
             console.error("Failed to generate details", error);
-            const errStr = typeof error === 'object' ? JSON.stringify(error) : String(error);
-            alert(`AI Generation Failed: ${error.message || errStr}`);
+            const errStr = error instanceof Error ? error.message : String(error);
+            alert(`AI Generation Failed: ${errStr}`);
         } finally {
             setGenerating(false);
         }
@@ -95,9 +95,9 @@ export default function AddVocabPage() {
                     .split(",")
                     .map((s) => s.trim())
                     .filter((s) => s),
-                partOfSpeech: formData.partOfSpeech as any,
+                partOfSpeech: formData.partOfSpeech as "noun" | "verb" | "adj" | "adv" | "phrase",
                 topic: formData.topic,
-                level: formData.level as any,
+                level: formData.level as "A1" | "A2" | "B1" | "B2" | "C1" | "C2",
                 createdBy: user.uid,
                 mastery: "new",
             });

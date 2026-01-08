@@ -12,7 +12,7 @@ export function TeamSwitcher({
         plan: string
     }[]
 }) {
-    const { isMobile } = useSidebar()
+
     const activeTeam = teams[0]
 
     return (

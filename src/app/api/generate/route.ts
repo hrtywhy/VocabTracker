@@ -71,8 +71,8 @@ Example format:
                 console.log(`✅ Gemini API succeeded with ${modelName}`);
                 modelError = null;
                 break; // Stop if successful
-            } catch (error: any) {
-                const errorMessage = error.message || String(error);
+            } catch (error) {
+                const errorMessage = error instanceof Error ? error.message : String(error);
                 console.log(`❌ Gemini API failed for ${modelName}:`, errorMessage);
                 modelError = errorMessage;
                 // Continue to next model
@@ -96,12 +96,12 @@ Example format:
         }
 
         return NextResponse.json({ ...data, usedFallback });
-    } catch (error: any) {
+    } catch (error) {
         console.error("❌ Generation failed:", error);
         return NextResponse.json(
             {
                 error: "Failed to generate data",
-                details: error.message || String(error),
+                details: error instanceof Error ? error.message : String(error),
             },
             { status: 500 }
         );

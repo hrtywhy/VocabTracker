@@ -12,6 +12,13 @@ import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle } from "lucide-rea
 import { cn } from "@/lib/utils";
 import { GENERIC_DISTRACTORS } from "@/data/genericDistractors";
 
+
+interface QuizData {
+    q1: { question: string; options: string[]; answer: string };
+    q2: { question: string; answer: string; baseAnswer: string };
+    q3: { statement: string; isTrue: boolean };
+}
+
 export default function PracticePage() {
     const { user } = useAuth();
     const router = useRouter();
@@ -27,7 +34,7 @@ export default function PracticePage() {
     // Quiz State
     const [quizMode, setQuizMode] = useState(false);
     const [quizStep, setQuizStep] = useState(0); // 0: MC, 1: Fill, 2: TF
-    const [quizData, setQuizData] = useState<any>(null);
+    const [quizData, setQuizData] = useState<QuizData | null>(null);
     const [quizSelection, setQuizSelection] = useState<string | null>(null);
     const [quizFeedback, setQuizFeedback] = useState<"correct" | "wrong" | null>(null);
     const [fillInput, setFillInput] = useState("");
@@ -97,7 +104,7 @@ export default function PracticePage() {
         const fallbackWords = reviews.filter(w => w.id !== word.id);
 
         // Prefer same POS, fallback if not enough
-        let pool = samePosWords.length >= 3 ? samePosWords : fallbackWords;
+        const pool = samePosWords.length >= 3 ? samePosWords : fallbackWords;
         const initialDistractors = pool.sort(() => 0.5 - Math.random()).slice(0, 3).map(w => w.meaning);
 
         // Fill remaining slots with Generic Distractors based on length matching
@@ -169,7 +176,7 @@ export default function PracticePage() {
     };
 
     const handleQuizOption = (option: string) => {
-        if (quizFeedback === "correct") return;
+        if (!quizData || quizFeedback === "correct") return;
 
         setQuizSelection(option);
         const isCorrect = option === quizData.q1.answer;
@@ -209,7 +216,7 @@ export default function PracticePage() {
 
     const handleFillSubmit = (e?: React.FormEvent) => {
         e?.preventDefault();
-        if (quizFeedback === "correct") return;
+        if (!quizData || quizFeedback === "correct") return;
 
         const input = fillInput.toLowerCase().trim();
         const correct = quizData.q2.answer.toLowerCase().trim();
@@ -253,7 +260,7 @@ export default function PracticePage() {
     };
 
     const handleTF = (choice: boolean) => {
-        if (quizFeedback === "correct") return;
+        if (!quizData || quizFeedback === "correct") return;
 
         setQuizSelection(choice ? "true" : "false");
         const isCorrect = choice === quizData.q3.isTrue;
@@ -295,7 +302,7 @@ export default function PracticePage() {
                 <CheckCircle className="h-20 w-20 text-emerald-500" />
                 <div className="text-center">
                     <h2 className="text-3xl font-bold text-slate-800">All caught up!</h2>
-                    <p className="text-slate-500 mt-2">You've reviewed all your due words for today.</p>
+                    <p className="text-slate-500 mt-2">You&apos;ve reviewed all your due words for today.</p>
                 </div>
                 <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700">Back to Dashboard</Button>
             </div>
@@ -364,7 +371,7 @@ export default function PracticePage() {
                             {quizStep === 0 && (
                                 <div className="space-y-4">
                                     <div className="text-center text-lg font-bold text-slate-700 py-4 bg-slate-50 rounded-xl border border-slate-100">
-                                        "{currentWord.word}"
+                                        &quot;{currentWord.word}&quot;
                                     </div>
                                     <div className="grid gap-3">
                                         {quizData.q1.options.map((option: string, i: number) => (
@@ -479,7 +486,7 @@ export default function PracticePage() {
                                         </div>
                                         <div className="text-left space-y-3 text-sm text-slate-600 mt-4">
                                             <div className="border-l-2 border-slate-300 pl-3">
-                                                <p className="italic">"{currentWord.contextUse}"</p>
+                                                <p className="italic">&quot;{currentWord.contextUse}&quot;</p>
                                             </div>
                                             <p><span className="font-bold text-slate-800 uppercase text-xs tracking-wider">Synonyms:</span> {currentWord.synonyms.join(", ")}</p>
                                         </div>

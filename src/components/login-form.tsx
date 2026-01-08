@@ -39,8 +39,9 @@ export function LoginForm({
                 await createUserWithEmailAndPassword(auth, email, password)
             }
             router.push("/dashboard")
-        } catch (err: any) {
-            const msg = err.message
+        } catch (err: unknown) {
+            const error = err as Error;
+            const msg = error.message
                 .replace("Firebase: ", "")
                 .replace(" (auth/invalid-email).", "")
                 .replace(" (auth/wrong-password).", "")
@@ -58,8 +59,9 @@ export function LoginForm({
             const provider = new GoogleAuthProvider()
             await signInWithPopup(auth, provider)
             router.push("/dashboard")
-        } catch (err: any) {
-            setError(err.message)
+        } catch (err: unknown) {
+            const error = err as Error;
+            setError(error.message)
         } finally {
             setLoading(false)
         }
