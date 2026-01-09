@@ -81,7 +81,7 @@ const data = {
             items: [
                 {
                     title: "Security",
-                    url: "#",
+                    url: "/dashboard/settings/security",
                 },
             ],
         },
