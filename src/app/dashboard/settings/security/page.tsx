@@ -12,8 +12,77 @@ import {
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Input } from "@/components/ui/input"
+import { useState } from "react"
+import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
+import { useAuth } from "@/context/AuthContext"
+import { useToast } from "@/components/ui/use-toast"
+import { auth } from "@/lib/firebase" // Ensure you have this import for the auth instance if useAuth doesn't expose it directly, or rely on user from useAuth
 
 export default function SecuritySettingsPage() {
+    const { user } = useAuth();
+    const { toast } = useToast();
+
+    // Password state
+    const [currentPassword, setCurrentPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const handleUpdatePassword = async () => {
+        if (!user || !user.email) return;
+        if (newPassword !== confirmPassword) {
+            toast({
+                title: "Error",
+                description: "New passwords do not match.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            toast({
+                title: "Error",
+                description: "Password should be at least 6 characters.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        setLoading(true);
+        try {
+            // Re-authenticate user
+            const credential = EmailAuthProvider.credential(user.email, currentPassword);
+            await reauthenticateWithCredential(user, credential);
+
+            // Update password
+            await updatePassword(user, newPassword);
+
+            toast({
+                title: "Success",
+                description: "Your password has been updated securely.",
+            });
+
+            // Allow user to reset logic
+            setCurrentPassword("");
+            setNewPassword("");
+            setConfirmPassword("");
+        } catch (error: any) {
+            console.error("Password Update Error:", error);
+            // Handle specific errors like wrong password
+            const errorMessage = error.code === 'auth/invalid-credential'
+                ? "Incorrect current password."
+                : error.message || "Failed to update password.";
+
+            toast({
+                title: "Error",
+                description: errorMessage,
+                variant: "destructive",
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="space-y-6">
             <div>
@@ -36,17 +105,38 @@ export default function SecuritySettingsPage() {
                     <CardContent className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="current">Current Password</Label>
-                            <Input id="current" type="password" />
+                            <Input
+                                id="current"
+                                type="password"
+                                value={currentPassword}
+                                onChange={(e) => setCurrentPassword(e.target.value)}
+                            />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="new">New Password</Label>
-                            <Input id="new" type="password" />
+                            <Input
+                                id="new"
+                                type="password"
+                                value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                            />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="confirm">Confirm Password</Label>
-                            <Input id="confirm" type="password" />
+                            <Input
+                                id="confirm"
+                                type="password"
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                            />
                         </div>
-                        <Button className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700">Update Password</Button>
+                        <Button
+                            className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700"
+                            onClick={handleUpdatePassword}
+                            disabled={loading}
+                        >
+                            {loading ? "Updating..." : "Update Password"}
+                        </Button>
                     </CardContent>
                 </Card>
 
