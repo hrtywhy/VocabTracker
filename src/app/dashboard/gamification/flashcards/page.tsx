@@ -8,9 +8,11 @@ import { Vocabulary } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle } from "lucide-react";
+import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GENERIC_DISTRACTORS } from "@/data/genericDistractors";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 
 interface QuizData {
@@ -294,30 +296,66 @@ export default function PracticePage() {
 
 
     // Render States
-    if (loading) return <div className="flex justify-center mt-20"><Loader2 className="animate-spin text-indigo-600" /></div>;
+    // Common Header Component
+    const PracticeHeader = () => (
+        <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-indigo-50 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden mb-8">
+            {/* Decor Background */}
+            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
+
+            <div className="flex items-center gap-6 z-10 w-full md:w-auto">
+                <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 h-10 w-10 text-slate-500")}>
+                    <ArrowLeft className="h-6 w-6" />
+                </Link>
+                <div className="text-center md:text-left">
+                    <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 inline-block">
+                        Practice Mode
+                    </span>
+                    <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">Flashcards</h1>
+                    <p className="text-slate-500 mt-1 font-medium text-sm">Daily Challenge</p>
+                </div>
+            </div>
+            <div className="z-10">
+                {/* Right side placeholder or stats if needed */}
+            </div>
+        </div>
+    );
+
+    // Render States
+    if (loading) return (
+        <div className="max-w-xl mx-auto mt-10">
+            <PracticeHeader />
+            <div className="flex justify-center mt-20"><Loader2 className="animate-spin text-indigo-600" /></div>
+        </div>
+    );
 
     if (finished) {
         return (
-            <div className="flex flex-col items-center justify-center mt-20 space-y-6 animate-in fade-in zoom-in duration-500">
-                <CheckCircle className="h-20 w-20 text-emerald-500" />
-                <div className="text-center">
-                    <h2 className="text-3xl font-bold text-slate-800">All caught up!</h2>
-                    <p className="text-slate-500 mt-2">You&apos;ve reviewed all your due words for today.</p>
+            <div className="max-w-xl mx-auto mt-10">
+                <PracticeHeader />
+                <div className="flex flex-col items-center justify-center mt-20 space-y-6 animate-in fade-in zoom-in duration-500">
+                    <CheckCircle className="h-20 w-20 text-emerald-500" />
+                    <div className="text-center">
+                        <h2 className="text-3xl font-bold text-slate-800">All caught up!</h2>
+                        <p className="text-slate-500 mt-2">You&apos;ve reviewed all your due words for today.</p>
+                    </div>
+                    <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700">Back to Dashboard</Button>
                 </div>
-                <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700">Back to Dashboard</Button>
             </div>
         )
     }
 
     if (reviews.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center mt-20 space-y-6">
-                <div className="bg-slate-100 p-6 rounded-full"><RefreshCw className="h-10 w-10 text-slate-400" /></div>
-                <div className="text-center">
-                    <h2 className="text-2xl font-bold text-slate-800">No reviews due</h2>
-                    <p className="text-slate-500 mt-2">Great job! Check back later or add new words.</p>
+            <div className="max-w-xl mx-auto mt-10">
+                <PracticeHeader />
+                <div className="flex flex-col items-center justify-center mt-20 space-y-6">
+                    <div className="bg-slate-100 p-6 rounded-full"><RefreshCw className="h-10 w-10 text-slate-400" /></div>
+                    <div className="text-center">
+                        <h2 className="text-2xl font-bold text-slate-800">No reviews due</h2>
+                        <p className="text-slate-500 mt-2">Great job! Check back later or add new words.</p>
+                    </div>
+                    <Button onClick={() => router.push("/dashboard/vocab/add")} className="bg-slate-900 text-white">Add New Words</Button>
                 </div>
-                <Button onClick={() => router.push("/dashboard/vocab/add")} className="bg-slate-900 text-white">Add New Words</Button>
             </div>
         )
     }
@@ -327,6 +365,9 @@ export default function PracticePage() {
 
     return (
         <div className="max-w-xl mx-auto space-y-8 mt-10">
+            {/* Header */}
+            <PracticeHeader />
+
             {/* Progress Bar */}
             {!quizMode && (
                 <div className="space-y-2">

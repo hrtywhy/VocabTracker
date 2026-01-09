@@ -1,15 +1,20 @@
 "use client"
-import { useEffect, useState } from "react";
+
+import { useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { getVocabularies } from "@/services/vocabService";
+import { getVocabularies, updateVocab } from "@/services/vocabService";
 import { Vocabulary } from "@/types";
-import { VocabDataTable } from "@/components/vocab-data-table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WordCard } from "@/components/vocab/word-card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function VocabListPage() {
     const { user } = useAuth();
     const [vocabs, setVocabs] = useState<Vocabulary[]>([]);
     const [loading, setLoading] = useState(true);
+    const [filterLevel, setFilterLevel] = useState<string>("ALL");
 
     useEffect(() => {
         if (user) {
@@ -21,22 +26,101 @@ export default function VocabListPage() {
         }
     }, [user]);
 
+    // Derived State
+    const filteredVocabs = useMemo(() => {
+        if (filterLevel === "ALL") return vocabs;
+        return vocabs.filter(v => v.level === filterLevel);
+    }, [vocabs, filterLevel]);
+
+    const masteryCount = useMemo(() => {
+        return vocabs.filter(v => v.mastery === "mastered").length;
+    }, [vocabs]);
+
+    const progressValue = vocabs.length > 0 ? (masteryCount / vocabs.length) * 100 : 0;
+
+    // Handlers
+    const handleToggleMastery = async (id: string, currentMastery: string) => {
+        const newMastery = currentMastery === "mastered" ? "learning" : "mastered";
+
+        // Optimistic UI Update
+        setVocabs(prev => prev.map(v =>
+            v.id === id ? { ...v, mastery: newMastery } : v
+        ));
+
+        try {
+            await updateVocab(id, { mastery: newMastery });
+        } catch (error) {
+            console.error("Failed to update mastery", error);
+            // Revert on error
+            setVocabs(prev => prev.map(v =>
+                v.id === id ? { ...v, mastery: currentMastery as any } : v // Cast if type mismatch
+            ));
+        }
+    };
+
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 gap-2">
-                <div>
-                    <h1 className="text-base sm:text-lg font-semibold tracking-tight">Vocabulary Library</h1>
-                    <p className="text-xs sm:text-sm text-muted-foreground">Manage your personal IELTS dictionary.</p>
+        <div className="space-y-8 p-4 md:p-8 max-w-7xl mx-auto">
+
+            {/* 1. Top Control Bar */}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+
+                {/* Level Filter */}
+                <div className="w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+                    <Tabs defaultValue="ALL" className="w-auto" onValueChange={setFilterLevel}>
+                        <TabsList className="bg-slate-100/50 p-1">
+                            <TabsTrigger value="ALL" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">All Levels</TabsTrigger>
+                            <TabsTrigger value="C2" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-red-600">C2</TabsTrigger>
+                            <TabsTrigger value="C1" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-red-500">C1</TabsTrigger>
+                            <TabsTrigger value="B2" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-amber-600">B2</TabsTrigger>
+                            <TabsTrigger value="B1" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-amber-500">B1</TabsTrigger>
+                            <TabsTrigger value="A2" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-green-600">A2</TabsTrigger>
+                            <TabsTrigger value="A1" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-green-500">A1</TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+                </div>
+
+                {/* Progress Indicator */}
+                <div className="flex items-center gap-4 w-full md:w-auto min-w-[200px]">
+                    <div className="flex-1 space-y-1.5 text-right">
+                        <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <span>Mastery</span>
+                            <span>{masteryCount} / {vocabs.length}</span>
+                        </div>
+                        <Progress value={progressValue} className="h-2.5 bg-slate-100" indicatorClassName="bg-emerald-500" />
+                    </div>
                 </div>
             </div>
 
+            {/* 2. Word Card Grid */}
             {loading ? (
-                <div className="space-y-4">
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-64 w-full" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="h-48 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+                            <Skeleton className="h-8 w-1/3" />
+                            <Skeleton className="h-4 w-1/4" />
+                            <Skeleton className="h-16 w-full" />
+                        </div>
+                    ))}
                 </div>
             ) : (
-                <VocabDataTable data={vocabs} />
+                <>
+                    {filteredVocabs.length === 0 ? (
+                        <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 border-dashed">
+                            <h3 className="text-lg font-medium text-slate-900">No words found</h3>
+                            <p className="text-slate-500">Try adjusting your filters or add new words.</p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {filteredVocabs.map((vocab) => (
+                                <WordCard
+                                    key={vocab.id}
+                                    word={vocab}
+                                    onToggleMastery={handleToggleMastery}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </>
             )}
         </div>
     )

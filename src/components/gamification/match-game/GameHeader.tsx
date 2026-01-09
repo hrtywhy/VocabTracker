@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { RefreshCw, Clock, Volume2, VolumeX } from "lucide-react";
+import Link from "next/link";
+import { RefreshCw, Clock, Volume2, VolumeX, ArrowLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface GameHeaderProps {
     level: number;
@@ -43,26 +45,31 @@ export function GameHeader({
             <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
 
             {/* Left: Title & Info */}
-            <div className="text-center md:text-left z-10 w-full md:w-auto">
-                <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                    <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                        Level {level}
-                    </span>
-                    {/* Audio Toggle inline with level or below? Inline helps access. */}
-                    <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-100 ml-2">
-                        {audioEnabled ? <Volume2 className="h-3 w-3 text-indigo-500" /> : <VolumeX className="h-3 w-3 text-slate-400" />}
-                        <Switch
-                            checked={audioEnabled}
-                            onCheckedChange={setAudioEnabled}
-                            className="scale-75 origin-left"
-                        />
+            <div className="flex items-center gap-6 z-10 w-full md:w-auto">
+                <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 h-10 w-10 text-slate-500")}>
+                    <ArrowLeft className="h-6 w-6" />
+                </Link>
+                <div className="text-center md:text-left">
+                    <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+                        <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                            Level {level}
+                        </span>
+                        {/* Audio Toggle inline with level or below? Inline helps access. */}
+                        <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-100 ml-2">
+                            {audioEnabled ? <Volume2 className="h-3 w-3 text-indigo-500" /> : <VolumeX className="h-3 w-3 text-slate-400" />}
+                            <Switch
+                                checked={audioEnabled}
+                                onCheckedChange={setAudioEnabled}
+                                className="scale-75 origin-left"
+                            />
+                        </div>
                     </div>
-                </div>
 
-                <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">
-                    Difficult {difficulty} <span className="text-indigo-400">:</span> {topic}
-                </h1>
-                <p className="text-slate-500 mt-1 font-medium text-sm">Match items to clear the board.</p>
+                    <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">
+                        Difficult {difficulty} <span className="text-indigo-400">:</span> {topic}
+                    </h1>
+                    <p className="text-slate-500 mt-1 font-medium text-sm">Match items to clear the board.</p>
+                </div>
             </div>
 
             {/* Right: Controls & Stats */}

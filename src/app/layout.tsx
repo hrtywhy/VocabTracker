@@ -25,6 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
+        suppressHydrationWarning
         className={`${inter.className} ${playfair.variable} antialiased min-h-screen bg-neutral-50 text-slate-900`}
       >
         <AuthProvider>

@@ -45,13 +45,6 @@ const data = {
                     title: "Overview",
                     url: "/dashboard",
                 },
-            ],
-        },
-        {
-            title: "Features",
-            url: "#",
-            icon: BookOpen,
-            items: [
                 {
                     title: "Add New Word",
                     url: "/dashboard/vocab/add",
@@ -60,17 +53,24 @@ const data = {
                     title: "Word List",
                     url: "/dashboard/bank",
                 },
+            ],
+        },
+        {
+            title: "Gamification",
+            url: "/dashboard/gamification",
+            icon: BookOpen,
+            items: [
                 {
                     title: "Flashcards",
-                    url: "/dashboard/practice",
-                },
-                {
-                    title: "Matching",
-                    url: "/dashboard/gamification/matching",
+                    url: "/dashboard/gamification/flashcards",
                 },
                 {
                     title: "Fill Blanks",
                     url: "/dashboard/gamification/fill-blanks",
+                },
+                {
+                    title: "Matching",
+                    url: "/dashboard/gamification/matching",
                 },
             ],
         },
@@ -80,7 +80,7 @@ const data = {
             icon: Settings2,
             items: [
                 {
-                    title: "General",
+                    title: "Security",
                     url: "#",
                 },
             ],
