@@ -95,7 +95,7 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
             {/* Example Sentence */}
             <div className="mt-auto pt-2">
                 <div className="p-3 bg-slate-50 border border-slate-100 rounded-lg text-sm text-slate-600 italic">
-                    "{word.contextUse}"
+                    &quot;{word.contextUse}&quot;
                 </div>
             </div>
         </div>

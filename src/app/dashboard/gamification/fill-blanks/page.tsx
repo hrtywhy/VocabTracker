@@ -202,7 +202,7 @@ export default function FillBlanksPage() {
 
                 {/* Questions List */}
                 <div className="space-y-4">
-                    {QUESTIONS.map((q, index) => {
+                    {QUESTIONS.map((q) => {
                         const userAnswer = answers[q.id] || "";
                         const isCorrect = submitted && userAnswer.trim().toLowerCase() === q.answer.toLowerCase();
                         const isWrong = submitted && !isCorrect;
