@@ -321,15 +321,15 @@ export default function PracticePage() {
     const progressPercentage = Math.round(((currentIndex) / reviews.length) * 100);
 
     return (
-        <div className="min-h-screen bg-[#F8F9FC] p-4 md:p-8 font-sans text-slate-800">
+        <div className="min-h-screen bg-[#F8F9FC] p-3 sm:p-4 md:p-8 font-sans text-slate-800">
             <div className="max-w-3xl mx-auto space-y-8">
 
                 {/* 1️⃣ Progress Card */}
                 {!loading && !finished && (
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
                         <div className="flex flex-col gap-1 w-full md:w-auto">
-                            <h2 className="text-xl font-bold text-slate-800">Your Progress</h2>
-                            <p className="text-slate-400 text-sm font-medium">Keep it up, you&apos;re doing great!</p>
+                            <h2 className="text-lg sm:text-xl font-bold text-slate-800">Your Progress</h2>
+                            <p className="text-slate-400 text-xs sm:text-sm font-medium">Keep it up, you&apos;re doing great!</p>
                         </div>
 
                         <div className="w-full md:w-1/2 flex flex-col gap-2">
@@ -375,45 +375,45 @@ export default function PracticePage() {
                             <div className="relative group perspective-1000">
                                 <div
                                     className={cn(
-                                        "relative w-full bg-white rounded-[2rem] shadow-xl shadow-indigo-100/50 border border-slate-100 overflow-hidden transition-all duration-500 min-h-[500px] flex flex-col",
+                                        "relative w-full bg-white rounded-2xl sm:rounded-[2rem] shadow-xl shadow-indigo-100/50 border border-slate-100 overflow-hidden transition-all duration-500 min-h-[400px] sm:min-h-[500px] flex flex-col",
                                         "hover:shadow-2xl hover:shadow-indigo-200/50 hover:-translate-y-1",
                                         !showAnswer ? "cursor-pointer" : ""
                                     )}
                                     onClick={() => !showAnswer && setShowAnswer(true)}
                                 >
                                     {/* Card Content Container */}
-                                    <div className="flex-1 flex flex-col items-center justify-center p-8 md:p-12 text-center relative z-10">
+                                    <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 md:p-12 text-center relative z-10">
 
                                         {!showAnswer ? (
                                             /* FRONT OF CARD */
-                                            <div className="w-full flex-col flex items-center gap-6 animate-in fade-in zoom-in duration-300">
+                                            <div className="w-full flex-col flex items-center gap-4 sm:gap-6 animate-in fade-in zoom-in duration-300">
                                                 {/* Part of Speech Pill */}
-                                                <span className="px-4 py-1.5 bg-indigo-50 text-indigo-600 rounded-full text-sm font-bold uppercase tracking-wider inline-block mb-4">
+                                                <span className="px-3 sm:px-4 py-1 sm:py-1.5 bg-indigo-50 text-indigo-600 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider inline-block mb-2 sm:mb-4">
                                                     {currentWord.partOfSpeech}
                                                 </span>
 
                                                 {/* Main Word */}
-                                                <h1 className="text-5xl md:text-6xl font-black text-slate-900 tracking-tight mb-2">
+                                                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight mb-2">
                                                     {currentWord.word}
                                                 </h1>
 
                                                 {/* Phonetic */}
-                                                <p className="text-xl text-slate-400 font-serif italic mb-8">
+                                                <p className="text-base sm:text-lg md:text-xl text-slate-400 font-serif italic mb-4 sm:mb-6 md:mb-8">
                                                     {currentWord.phonetic || `/${currentWord.word.toLowerCase()}/`}
                                                 </p>
 
                                                 {/* Pronounce Button */}
                                                 <Button
                                                     onClick={(e) => { e.stopPropagation(); speak(currentWord.word); }}
-                                                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8 py-6 text-lg font-bold shadow-lg shadow-indigo-200 gap-3 transition-transform active:scale-95"
+                                                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-bold shadow-lg shadow-indigo-200 gap-2 sm:gap-3 transition-transform active:scale-95"
                                                 >
-                                                    <Volume2 className="w-6 h-6" />
+                                                    <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" />
                                                     Pronounce
                                                 </Button>
 
                                                 {/* Helper Text */}
                                                 <div
-                                                    className="mt-8 text-slate-400 text-sm font-medium flex items-center gap-2 cursor-pointer hover:text-indigo-500 transition-colors"
+                                                    className="mt-4 sm:mt-6 md:mt-8 text-slate-400 text-xs sm:text-sm font-medium flex items-center gap-2 cursor-pointer hover:text-indigo-500 transition-colors"
                                                     onClick={() => setShowAnswer(true)}
                                                 >
                                                     <HelpCircle className="w-4 h-4" />
@@ -423,15 +423,15 @@ export default function PracticePage() {
                                         ) : (
                                             /* BACK OF CARD (Definition) */
                                             <div className="w-full h-full flex flex-col justify-between animate-in fade-in slide-in-from-bottom-8 duration-300">
-                                                <div className="space-y-6">
-                                                    <h2 className="text-3xl font-bold text-slate-800">{currentWord.word}</h2>
+                                                <div className="space-y-4 sm:space-y-6">
+                                                    <h2 className="text-2xl sm:text-3xl font-bold text-slate-800">{currentWord.word}</h2>
 
-                                                    <div className="bg-indigo-50 p-6 rounded-2xl text-left border border-indigo-100">
-                                                        <p className="text-indigo-900 text-lg font-medium leading-relaxed">{currentWord.meaning}</p>
+                                                    <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl sm:rounded-2xl text-left border border-indigo-100">
+                                                        <p className="text-indigo-900 text-base sm:text-lg font-medium leading-relaxed">{currentWord.meaning}</p>
                                                     </div>
 
                                                     <div className="text-left space-y-4">
-                                                        <div className="pl-4 border-l-4 border-indigo-200 italic text-slate-600 text-lg">
+                                                        <div className="pl-3 sm:pl-4 border-l-2 sm:border-l-4 border-indigo-200 italic text-slate-600 text-sm sm:text-base md:text-lg">
                                                             &quot;{currentWord.contextUse}&quot;
                                                         </div>
                                                         {currentWord.synonyms.length > 0 && (
@@ -445,18 +445,18 @@ export default function PracticePage() {
                                                 </div>
 
                                                 {/* RATING ACTIONS - Integrated at bottom of back card */}
-                                                <div className="grid grid-cols-3 gap-3 mt-8 pt-8 border-t border-slate-100 w-full">
-                                                    <Button variant="outline" className="h-auto py-3 px-2 border-red-100 bg-red-50 text-red-600 hover:bg-red-100 hover:border-red-200 flex flex-col gap-1" onClick={() => handleRate('fail')}>
-                                                        <span className="font-black text-lg">1</span>
-                                                        <span className="text-[10px] uppercase font-bold tracking-wider">Review Tmrw</span>
+                                                <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-slate-100 w-full">
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-red-100 bg-red-50 text-red-600 hover:bg-red-100 hover:border-red-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('fail')}>
+                                                        <span className="font-black text-base sm:text-lg">1</span>
+                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">Review Tmrw</span>
                                                     </Button>
-                                                    <Button variant="outline" className="h-auto py-3 px-2 border-amber-100 bg-amber-50 text-amber-600 hover:bg-amber-100 hover:border-amber-200 flex flex-col gap-1" onClick={() => handleRate('hard')}>
-                                                        <span className="font-black text-lg">2</span>
-                                                        <span className="text-[10px] uppercase font-bold tracking-wider">Hard (3d)</span>
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-amber-100 bg-amber-50 text-amber-600 hover:bg-amber-100 hover:border-amber-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('hard')}>
+                                                        <span className="font-black text-base sm:text-lg">2</span>
+                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">Hard (3d)</span>
                                                     </Button>
-                                                    <Button variant="outline" className="h-auto py-3 px-2 border-emerald-100 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:border-emerald-200 flex flex-col gap-1" onClick={() => handleRate('easy')}>
-                                                        <span className="font-black text-lg">3</span>
-                                                        <span className="text-[10px] uppercase font-bold tracking-wider">Easy (7d)</span>
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-emerald-100 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:border-emerald-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('easy')}>
+                                                        <span className="font-black text-base sm:text-lg">3</span>
+                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">Easy (7d)</span>
                                                     </Button>
                                                 </div>
                                             </div>
@@ -469,17 +469,17 @@ export default function PracticePage() {
                                 </div>
 
                                 {/* 3️⃣ Navigation Controls (Bottom of Card Container) */}
-                                <div className="flex items-center justify-between mt-8 px-4">
+                                <div className="flex items-center justify-between mt-6 sm:mt-8 px-2 sm:px-4">
                                     <Button
                                         variant="outline"
                                         onClick={prevCard}
                                         disabled={currentIndex === 0}
-                                        className="rounded-full border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-200 w-12 h-12 p-0"
+                                        className="rounded-full border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-200 w-10 h-10 sm:w-12 sm:h-12 p-0"
                                     >
-                                        <ChevronLeft className="w-5 h-5" />
+                                        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </Button>
 
-                                    <span className="text-slate-400 font-bold text-sm uppercase tracking-widest">
+                                    <span className="text-slate-400 font-bold text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest">
                                         Card {currentIndex + 1} of {reviews.length}
                                     </span>
 
@@ -490,9 +490,9 @@ export default function PracticePage() {
                                         // Wait, 'nextCard' logic in this file increments index. 
                                         // The user might want to SKIP rating? 
                                         // For now, let's allow navigation.
-                                        className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white w-12 h-12 p-0 shadow-lg shadow-indigo-200"
+                                        className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white w-10 h-10 sm:w-12 sm:h-12 p-0 shadow-lg shadow-indigo-200"
                                     >
-                                        <ChevronRight className="w-5 h-5" />
+                                        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </Button>
                                 </div>
                             </div>
@@ -610,7 +610,7 @@ export default function PracticePage() {
                         )}
 
                         {/* 4️⃣ Footer Hint Section */}
-                        <div className="mt-8 bg-slate-100/50 rounded-2xl p-4 text-center border border-slate-200/50 flex items-center justify-center gap-2 text-slate-400 text-sm font-medium">
+                        <div className="mt-6 sm:mt-8 bg-slate-100/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center border border-slate-200/50 flex items-center justify-center gap-2 text-slate-400 text-xs sm:text-sm font-medium">
                             <Volume2 className="w-4 h-4 opacity-50" />
                             Click the speaker icon on any card to hear pronunciation
                         </div>

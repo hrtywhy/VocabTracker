@@ -59,10 +59,10 @@ export default function VocabListPage() {
     };
 
     return (
-        <div className="space-y-8 p-4 md:p-8 w-full max-w-7xl mx-auto min-h-screen">
+        <div className="space-y-6 sm:space-y-8 p-3 sm:p-4 md:p-8 w-full max-w-7xl mx-auto min-h-screen">
 
             {/* 1. Top Control Bar */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 min-h-[110px]">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-100 min-h-[110px]">
 
                 {/* Level Filter */}
                 <div className="w-full md:w-auto overflow-x-auto pb-2 md:pb-0 shrink-0">
