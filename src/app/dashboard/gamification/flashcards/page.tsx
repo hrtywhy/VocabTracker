@@ -8,7 +8,7 @@ import { Vocabulary } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle, ArrowLeft } from "lucide-react";
+import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle, ArrowLeft, Volume2, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GENERIC_DISTRACTORS } from "@/data/genericDistractors";
 import Link from "next/link";
@@ -71,19 +71,37 @@ export default function PracticePage() {
         if (currentIndex < reviews.length - 1) {
             setCurrentIndex(prev => prev + 1);
             setShowAnswer(false);
-
-            // Reset Quiz State
-            setQuizMode(false);
-            setQuizStep(0);
-            setQuizData(null);
-            setQuizSelection(null);
-            setQuizFeedback(null);
-            setFillInput("");
-            setFailCount(0);
-
+            resetQuizState();
             setBgImage(getRandomBg());
         } else {
             setFinished(true);
+        }
+    };
+
+    const prevCard = () => {
+        if (currentIndex > 0) {
+            setCurrentIndex(prev => prev - 1);
+            setShowAnswer(false);
+            resetQuizState();
+            setBgImage(getRandomBg());
+        }
+    };
+
+    const resetQuizState = () => {
+        setQuizMode(false);
+        setQuizStep(0);
+        setQuizData(null);
+        setQuizSelection(null);
+        setQuizFeedback(null);
+        setFillInput("");
+        setFailCount(0);
+    };
+
+    const speak = (text: string) => {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; // Default to English, adjust if needed
+            window.speechSynthesis.speak(utterance);
         }
     };
 
@@ -296,270 +314,309 @@ export default function PracticePage() {
 
 
     // Render States
-    // Common Header Component
-    const PracticeHeader = () => (
-        <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-indigo-50 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden mb-8">
-            {/* Decor Background */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
-
-            <div className="flex items-center gap-6 z-10 w-full md:w-auto">
-                <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 h-10 w-10 text-slate-500")}>
-                    <ArrowLeft className="h-6 w-6" />
-                </Link>
-                <div className="text-center md:text-left">
-                    <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 inline-block">
-                        Practice Mode
-                    </span>
-                    <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">Flashcards</h1>
-                    <p className="text-slate-500 mt-1 font-medium text-sm">Daily Challenge</p>
-                </div>
-            </div>
-            <div className="z-10">
-                {/* Right side placeholder or stats if needed */}
-            </div>
-        </div>
-    );
-
-    // Render States
-    if (loading) return (
-        <div className="max-w-xl mx-auto mt-10">
-            <PracticeHeader />
-            <div className="flex justify-center mt-20"><Loader2 className="animate-spin text-indigo-600" /></div>
-        </div>
-    );
-
-    if (finished) {
-        return (
-            <div className="max-w-xl mx-auto mt-10">
-                <PracticeHeader />
-                <div className="flex flex-col items-center justify-center mt-20 space-y-6 animate-in fade-in zoom-in duration-500">
-                    <CheckCircle className="h-20 w-20 text-emerald-500" />
-                    <div className="text-center">
-                        <h2 className="text-3xl font-bold text-slate-800">All caught up!</h2>
-                        <p className="text-slate-500 mt-2">You&apos;ve reviewed all your due words for today.</p>
-                    </div>
-                    <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700">Back to Dashboard</Button>
-                </div>
-            </div>
-        )
-    }
-
-    if (reviews.length === 0) {
-        return (
-            <div className="max-w-xl mx-auto mt-10">
-                <PracticeHeader />
-                <div className="flex flex-col items-center justify-center mt-20 space-y-6">
-                    <div className="bg-slate-100 p-6 rounded-full"><RefreshCw className="h-10 w-10 text-slate-400" /></div>
-                    <div className="text-center">
-                        <h2 className="text-2xl font-bold text-slate-800">No reviews due</h2>
-                        <p className="text-slate-500 mt-2">Great job! Check back later or add new words.</p>
-                    </div>
-                    <Button onClick={() => router.push("/dashboard/vocab/add")} className="bg-slate-900 text-white">Add New Words</Button>
-                </div>
-            </div>
-        )
-    }
-
     const currentWord = reviews[currentIndex];
-    const progress = ((currentIndex) / reviews.length) * 100;
+    // Calculate progress for the progress bar (completed / total)
+    // Assuming 'currentIndex' represents the number of cards "active" in session, but technically 'studied' means finished.
+    // For this UI, let's use currentIndex as "studied" count for the progress bar visual.
+    const progressPercentage = Math.round(((currentIndex) / reviews.length) * 100);
 
     return (
-        <div className="max-w-xl mx-auto space-y-8 mt-10">
-            {/* Header */}
-            <PracticeHeader />
+        <div className="min-h-screen bg-[#F8F9FC] p-4 md:p-8 font-sans text-slate-800">
+            <div className="max-w-3xl mx-auto space-y-8">
 
-            {/* Progress Bar */}
-            {!quizMode && (
-                <div className="space-y-2">
-                    <div className="flex justify-between text-sm text-slate-500 font-medium">
-                        <span>Daily Progress</span>
-                        <span>{currentIndex + 1} / {reviews.length}</span>
-                    </div>
-                    <Progress value={progress} className="h-2 bg-slate-100" />
-                </div>
-            )}
+                {/* 1️⃣ Progress Card */}
+                {!loading && !finished && (
+                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div className="flex flex-col gap-1 w-full md:w-auto">
+                            <h2 className="text-xl font-bold text-slate-800">Your Progress</h2>
+                            <p className="text-slate-400 text-sm font-medium">Keep it up, you&apos;re doing great!</p>
+                        </div>
 
-            {/* Quiz Mode UI */}
-            {quizMode && quizData ? (
-                <div className="perspective-1000 h-[500px]">
-                    <Card className={cn(
-                        "w-full h-full flex flex-col items-center justify-center border-slate-200 shadow-xl bg-white relative overflow-hidden animate-in zoom-in duration-300",
-                        shake && "animate-shake border-red-500"
-                    )}>
-                        <div className="absolute inset-0 pointer-events-none opacity-5 bg-center" style={{ backgroundImage: `url("${bgImage}")`, backgroundSize: 'cover' }} />
-                        <CardContent className="w-full p-8 space-y-8 relative z-10">
-
-                            {/* Wrong Answer Overlay */}
-                            {shake && (
-                                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/50 backdrop-blur-sm animate-in fade-in zoom-in duration-200">
-                                    <XCircle className="w-32 h-32 text-red-500 drop-shadow-2xl" />
-                                </div>
-                            )}
-
-                            {/* Quiz Header */}
-                            <div className="text-center space-y-2">
-                                <span className="uppercase text-xs font-bold text-indigo-500 tracking-widest">
-                                    Mini Quiz ({quizStep + 1}/3)
-                                </span>
-                                <h3 className="text-xl font-bold text-slate-800">
-                                    {quizStep === 0 && "Choose the correct meaning"}
-                                    {quizStep === 1 && "Complete the sentence"}
-                                    {quizStep === 2 && "True or False?"}
-                                </h3>
+                        <div className="w-full md:w-1/2 flex flex-col gap-2">
+                            <div className="flex justify-between items-center text-sm font-bold">
+                                <span className="text-indigo-600">{currentIndex} / {reviews.length} studied</span>
+                                <span className="text-slate-400">{progressPercentage}% complete</span>
                             </div>
+                            <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500 ease-out"
+                                    style={{ width: `${progressPercentage}%` }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
 
-                            {/* Q1: Multiple Choice */}
-                            {quizStep === 0 && (
-                                <div className="space-y-4">
-                                    <div className="text-center text-lg font-bold text-slate-700 py-4 bg-slate-50 rounded-xl border border-slate-100">
-                                        &quot;{currentWord.word}&quot;
-                                    </div>
-                                    <div className="grid gap-3">
-                                        {quizData.q1.options.map((option: string, i: number) => (
-                                            <Button
-                                                key={i}
-                                                variant="outline"
-                                                className={cn(
-                                                    "w-full h-auto py-4 text-left justify-start whitespace-normal font-normal",
-                                                    quizSelection === option && quizFeedback === "correct" && "bg-emerald-100 border-emerald-500 text-emerald-900 hover:bg-emerald-100",
-                                                    quizSelection === option && quizFeedback === "wrong" && "bg-red-100 border-red-500 text-red-900 hover:bg-red-100"
-                                                )}
-                                                onClick={() => handleQuizOption(option)}
-                                            >
-                                                {option}
-                                            </Button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
+                {/* 2️⃣ Flashcard Main Area & 3️⃣ Navigation & 4️⃣ Footer */}
+                {loading ? (
+                    <div className="flex justify-center py-20"><Loader2 className="animate-spin text-indigo-600 h-10 w-10" /></div>
+                ) : finished ? (
+                    <div className="bg-white rounded-3xl p-12 text-center shadow-lg border border-slate-100 animate-in fade-in slide-in-from-bottom-4">
+                        <CheckCircle className="h-24 w-24 text-emerald-500 mx-auto mb-6" />
+                        <h2 className="text-3xl font-black text-slate-800 mb-2">All Caught Up!</h2>
+                        <p className="text-slate-500 mb-8 text-lg">You&apos;ve reviewed all your due words for today.</p>
+                        <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8 py-6 text-lg font-bold shadow-xl shadow-indigo-200">
+                            Back to Dashboard
+                        </Button>
+                    </div>
+                ) : reviews.length === 0 ? (
+                    <div className="bg-white rounded-3xl p-12 text-center shadow-lg border border-slate-100">
+                        <RefreshCw className="h-20 w-20 text-indigo-200 mx-auto mb-6" />
+                        <h2 className="text-2xl font-bold text-slate-800 mb-2">No reviews due</h2>
+                        <p className="text-slate-500 mb-8">Check back later or add new words to your collection.</p>
+                        <Button onClick={() => router.push("/dashboard/vocab/add")} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8">
+                            Add New Words
+                        </Button>
+                    </div>
+                ) : (
+                    <>
+                        {/* Main Card Area */}
+                        {!quizMode ? (
+                            <div className="relative group perspective-1000">
+                                <div
+                                    className={cn(
+                                        "relative w-full bg-white rounded-[2rem] shadow-xl shadow-indigo-100/50 border border-slate-100 overflow-hidden transition-all duration-500 min-h-[500px] flex flex-col",
+                                        "hover:shadow-2xl hover:shadow-indigo-200/50 hover:-translate-y-1",
+                                        !showAnswer ? "cursor-pointer" : ""
+                                    )}
+                                    onClick={() => !showAnswer && setShowAnswer(true)}
+                                >
+                                    {/* Card Content Container */}
+                                    <div className="flex-1 flex flex-col items-center justify-center p-8 md:p-12 text-center relative z-10">
 
-                            {/* Q2: Fill In Blank */}
-                            {quizStep === 1 && (
-                                <form onSubmit={handleFillSubmit} className="space-y-6">
-                                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 text-lg text-slate-700 leading-relaxed text-center font-medium">
-                                        {quizData.q2.question}
-                                    </div>
-                                    <div className="space-y-4">
-                                        <input
-                                            autoFocus
-                                            type="text"
-                                            value={fillInput}
-                                            onChange={(e) => setFillInput(e.target.value)}
-                                            placeholder="Type the missing word..."
-                                            className={cn(
-                                                "w-full p-4 rounded-lg border-2 border-slate-200 outline-none focus:border-indigo-500 transition-all font-bold text-center text-lg",
-                                                quizFeedback === "correct" && "border-emerald-500 bg-emerald-50 text-emerald-700",
-                                                quizFeedback === "wrong" && "border-red-500 bg-red-50 text-red-700"
-                                            )}
-                                        />
-                                        <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-12">
-                                            Check Answer
-                                        </Button>
-                                    </div>
-                                    {quizFeedback === "wrong" && <p className="text-center text-red-500 text-sm font-bold">Correct answer: {quizData.q2.answer}</p>}
-                                </form>
-                            )}
+                                        {!showAnswer ? (
+                                            /* FRONT OF CARD */
+                                            <div className="w-full flex-col flex items-center gap-6 animate-in fade-in zoom-in duration-300">
+                                                {/* Part of Speech Pill */}
+                                                <span className="px-4 py-1.5 bg-indigo-50 text-indigo-600 rounded-full text-sm font-bold uppercase tracking-wider inline-block mb-4">
+                                                    {currentWord.partOfSpeech}
+                                                </span>
 
-                            {/* Q3: True or False */}
-                            {quizStep === 2 && (
-                                <div className="space-y-6">
-                                    <div className="bg-slate-50 p-8 rounded-xl border border-slate-100 text-center space-y-4">
-                                        <p className="text-lg text-slate-600 italic">
-                                            {quizData.q3.statement}
-                                        </p>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <Button
-                                            className={cn(
-                                                "h-16 text-lg font-bold bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50",
-                                                quizSelection === "true" && quizFeedback === "correct" && "border-emerald-500 bg-emerald-50 text-emerald-700",
-                                                quizSelection === "true" && quizFeedback === "wrong" && "border-red-500 bg-red-50 text-red-700"
-                                            )}
-                                            onClick={() => handleTF(true)}
-                                        >
-                                            True
-                                        </Button>
-                                        <Button
-                                            className={cn(
-                                                "h-16 text-lg font-bold bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50",
-                                                quizSelection === "false" && quizFeedback === "correct" && "border-emerald-500 bg-emerald-50 text-emerald-700",
-                                                quizSelection === "false" && quizFeedback === "wrong" && "border-red-500 bg-red-50 text-red-700"
-                                            )}
-                                            onClick={() => handleTF(false)}
-                                        >
-                                            False
-                                        </Button>
-                                    </div>
-                                </div>
-                            )}
+                                                {/* Main Word */}
+                                                <h1 className="text-5xl md:text-6xl font-black text-slate-900 tracking-tight mb-2">
+                                                    {currentWord.word}
+                                                </h1>
 
-                        </CardContent>
-                    </Card>
-                </div>
-            ) : (
-                /* Original Card UI (Only shown when not in quiz mode) */
-                <div className="perspective-1000 h-[500px]">
-                    <Card className={cn("w-full h-full flex items-center justify-center cursor-pointer transition-all duration-500 border-slate-200 shadow-xl bg-white relative overflow-hidden", showAnswer ? "" : "hover:border-indigo-300 hover:shadow-2xl")}
-                        onClick={() => !showAnswer && setShowAnswer(true)}
-                    >
-                        {/* Batik Background */}
-                        <div
-                            className="absolute inset-0 pointer-events-none opacity-10 bg-center transition-all duration-500"
-                            style={{ backgroundImage: `url("${bgImage}")`, backgroundSize: 'cover' }}
-                        />
-                        <CardContent className="text-center p-8 space-y-6 w-full relative z-10 h-full flex flex-col justify-center">
-                            <div className="w-full">
-                                {/* Front */}
-                                {!showAnswer && (
-                                    <div className="space-y-4 animate-in fade-in zoom-in duration-300">
-                                        <div className="uppercase tracking-widest text-xs font-bold text-slate-400">{currentWord.partOfSpeech}</div>
-                                        <h2 className="text-5xl font-bold text-slate-800">{currentWord.word}</h2>
-                                        <p className="text-slate-400 text-sm mt-4 font-medium animate-pulse">Tap to reveal</p>
-                                    </div>
-                                )}
+                                                {/* Phonetic */}
+                                                <p className="text-xl text-slate-400 font-serif italic mb-8">
+                                                    {currentWord.phonetic || `/${currentWord.word.toLowerCase()}/`}
+                                                </p>
 
-                                {/* Back */}
-                                {showAnswer && (
-                                    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300 w-full">
-                                        <h2 className="text-3xl font-bold text-slate-800 mb-2">{currentWord.word}</h2>
-                                        <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100 text-left">
-                                            <p className="text-indigo-900 font-medium leading-relaxed">{currentWord.meaning}</p>
-                                        </div>
-                                        <div className="text-left space-y-3 text-sm text-slate-600 mt-4">
-                                            <div className="border-l-2 border-slate-300 pl-3">
-                                                <p className="italic">&quot;{currentWord.contextUse}&quot;</p>
+                                                {/* Pronounce Button */}
+                                                <Button
+                                                    onClick={(e) => { e.stopPropagation(); speak(currentWord.word); }}
+                                                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8 py-6 text-lg font-bold shadow-lg shadow-indigo-200 gap-3 transition-transform active:scale-95"
+                                                >
+                                                    <Volume2 className="w-6 h-6" />
+                                                    Pronounce
+                                                </Button>
+
+                                                {/* Helper Text */}
+                                                <div
+                                                    className="mt-8 text-slate-400 text-sm font-medium flex items-center gap-2 cursor-pointer hover:text-indigo-500 transition-colors"
+                                                    onClick={() => setShowAnswer(true)}
+                                                >
+                                                    <HelpCircle className="w-4 h-4" />
+                                                    Click card to see definition
+                                                </div>
                                             </div>
-                                            <p><span className="font-bold text-slate-800 uppercase text-xs tracking-wider">Synonyms:</span> {currentWord.synonyms.join(", ")}</p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            )}
+                                        ) : (
+                                            /* BACK OF CARD (Definition) */
+                                            <div className="w-full h-full flex flex-col justify-between animate-in fade-in slide-in-from-bottom-8 duration-300">
+                                                <div className="space-y-6">
+                                                    <h2 className="text-3xl font-bold text-slate-800">{currentWord.word}</h2>
 
-            {/* Rating Buttons (Only show if answer revealed AND not in quiz mode) */
-                showAnswer && !quizMode && (
-                    <div className="grid grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                        <Button variant="outline" className="border-red-200 bg-red-50/50 hover:bg-red-100 hover:border-red-300 hover:text-red-700 flex flex-col h-24 gap-2 transition-all" onClick={() => handleRate('fail')}>
-                            <XCircle className="h-6 w-6 text-red-500" />
-                            <span className="font-bold">Forgot</span>
-                            <span className="text-[10px] text-slate-400 uppercase">Review Tmrw</span>
-                        </Button>
-                        <Button variant="outline" className="border-amber-200 bg-amber-50/50 hover:bg-amber-100 hover:border-amber-300 hover:text-amber-700 flex flex-col h-24 gap-2 transition-all" onClick={() => handleRate('hard')}>
-                            <HelpCircle className="h-6 w-6 text-amber-500" />
-                            <span className="font-bold">Hard</span>
-                            <span className="text-[10px] text-slate-400 uppercase">3 Days</span>
-                        </Button>
-                        <Button variant="outline" className="border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100 hover:border-emerald-300 hover:text-emerald-700 flex flex-col h-24 gap-2 transition-all" onClick={() => handleRate('easy')}>
-                            <CheckCircle className="h-6 w-6 text-emerald-500" />
-                            <span className="font-bold">Easy</span>
-                            <span className="text-[10px] text-slate-400 uppercase">7+ Days</span>
-                        </Button>
-                    </div>
-                )
-            }
-        </div >
+                                                    <div className="bg-indigo-50 p-6 rounded-2xl text-left border border-indigo-100">
+                                                        <p className="text-indigo-900 text-lg font-medium leading-relaxed">{currentWord.meaning}</p>
+                                                    </div>
+
+                                                    <div className="text-left space-y-4">
+                                                        <div className="pl-4 border-l-4 border-indigo-200 italic text-slate-600 text-lg">
+                                                            &quot;{currentWord.contextUse}&quot;
+                                                        </div>
+                                                        {currentWord.synonyms.length > 0 && (
+                                                            <div className="flex flex-wrap gap-2 mt-4">
+                                                                {currentWord.synonyms.map(syn => (
+                                                                    <span key={syn} className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold uppercase">{syn}</span>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* RATING ACTIONS - Integrated at bottom of back card */}
+                                                <div className="grid grid-cols-3 gap-3 mt-8 pt-8 border-t border-slate-100 w-full">
+                                                    <Button variant="outline" className="h-auto py-3 px-2 border-red-100 bg-red-50 text-red-600 hover:bg-red-100 hover:border-red-200 flex flex-col gap-1" onClick={() => handleRate('fail')}>
+                                                        <span className="font-black text-lg">1</span>
+                                                        <span className="text-[10px] uppercase font-bold tracking-wider">Review Tmrw</span>
+                                                    </Button>
+                                                    <Button variant="outline" className="h-auto py-3 px-2 border-amber-100 bg-amber-50 text-amber-600 hover:bg-amber-100 hover:border-amber-200 flex flex-col gap-1" onClick={() => handleRate('hard')}>
+                                                        <span className="font-black text-lg">2</span>
+                                                        <span className="text-[10px] uppercase font-bold tracking-wider">Hard (3d)</span>
+                                                    </Button>
+                                                    <Button variant="outline" className="h-auto py-3 px-2 border-emerald-100 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:border-emerald-200 flex flex-col gap-1" onClick={() => handleRate('easy')}>
+                                                        <span className="font-black text-lg">3</span>
+                                                        <span className="text-[10px] uppercase font-bold tracking-wider">Easy (7d)</span>
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Decorative gradients */}
+                                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 -z-10 pointer-events-none" />
+                                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-50/50 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 -z-10 pointer-events-none" />
+                                </div>
+
+                                {/* 3️⃣ Navigation Controls (Bottom of Card Container) */}
+                                <div className="flex items-center justify-between mt-8 px-4">
+                                    <Button
+                                        variant="outline"
+                                        onClick={prevCard}
+                                        disabled={currentIndex === 0}
+                                        className="rounded-full border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-200 w-12 h-12 p-0"
+                                    >
+                                        <ChevronLeft className="w-5 h-5" />
+                                    </Button>
+
+                                    <span className="text-slate-400 font-bold text-sm uppercase tracking-widest">
+                                        Card {currentIndex + 1} of {reviews.length}
+                                    </span>
+
+                                    <Button
+                                        onClick={nextCard}
+                                        disabled={currentIndex === reviews.length - 1} // Can't go past last card without finishing/rating? 
+                                        // Actually, if they haven't rated, nextCard is just browsing. 
+                                        // Wait, 'nextCard' logic in this file increments index. 
+                                        // The user might want to SKIP rating? 
+                                        // For now, let's allow navigation.
+                                        className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white w-12 h-12 p-0 shadow-lg shadow-indigo-200"
+                                    >
+                                        <ChevronRight className="w-5 h-5" />
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            /* QUIZ MODE - Keep existing logic but revamp container style lightly for consistency? */
+                            /* We can wrap the quiz card in the same container style */
+                            <div className="relative w-full bg-white rounded-[2rem] shadow-xl shadow-indigo-100/50 border border-slate-100 overflow-hidden min-h-[500px] flex flex-col animate-in zoom-in duration-300">
+                                <div className="p-8 md:p-12 w-full max-w-xl mx-auto flex flex-col items-center justify-center flex-1">
+                                    {/* Quiz Header */}
+                                    <div className="text-center space-y-2 mb-8">
+                                        <span className="uppercase text-xs font-bold text-indigo-500 tracking-widest bg-indigo-50 px-3 py-1 rounded-full">
+                                            Mini Quiz • Step {quizStep + 1}/3
+                                        </span>
+                                        <h3 className="text-2xl font-black text-slate-800 tracking-tight mt-4">
+                                            {quizStep === 0 && "What does it mean?"}
+                                            {quizStep === 1 && "Fill in the blank"}
+                                            {quizStep === 2 && "True or False?"}
+                                        </h3>
+                                    </div>
+
+                                    {/* Q1: Multiple Choice */}
+                                    {quizStep === 0 && quizData && (
+                                        <div className="w-full space-y-6">
+                                            <div className="text-center text-3xl font-black text-indigo-600 py-6">
+                                                &quot;{currentWord.word}&quot;
+                                            </div>
+                                            <div className="grid gap-3 w-full">
+                                                {quizData.q1.options.map((option: string, i: number) => (
+                                                    <button
+                                                        key={i}
+                                                        className={cn(
+                                                            "w-full p-4 rounded-xl text-left font-medium transition-all duration-200 border-2",
+                                                            "hover:border-indigo-200 hover:bg-indigo-50",
+                                                            quizSelection === option && quizFeedback === "correct"
+                                                                ? "bg-emerald-50 border-emerald-500 text-emerald-700 hover:bg-emerald-50"
+                                                                : quizSelection === option && quizFeedback === "wrong"
+                                                                    ? "bg-red-50 border-red-500 text-red-700 hover:bg-red-50"
+                                                                    : "bg-white border-slate-100 text-slate-600"
+                                                        )}
+                                                        onClick={() => handleQuizOption(option)}
+                                                    >
+                                                        {option}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Q2: Fill In Blank */}
+                                    {quizStep === 1 && quizData && (
+                                        <form onSubmit={handleFillSubmit} className="w-full space-y-8">
+                                            <div className="bg-slate-50 p-8 rounded-2xl border border-slate-100 text-xl text-slate-700 leading-relaxed text-center font-medium">
+                                                {quizData.q2.question}
+                                            </div>
+                                            <div className="space-y-4">
+                                                <input
+                                                    autoFocus
+                                                    type="text"
+                                                    value={fillInput}
+                                                    onChange={(e) => setFillInput(e.target.value)}
+                                                    placeholder="Type the missing word..."
+                                                    className={cn(
+                                                        "w-full p-5 rounded-xl border-2 border-slate-200 outline-none focus:border-indigo-500 transition-all font-bold text-center text-xl shadow-sm",
+                                                        quizFeedback === "correct" && "border-emerald-500 bg-emerald-50 text-emerald-700",
+                                                        quizFeedback === "wrong" && "border-red-500 bg-red-50 text-red-700"
+                                                    )}
+                                                />
+                                                <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-14 text-lg rounded-xl shadow-lg shadow-indigo-200">
+                                                    Check Answer
+                                                </Button>
+                                            </div>
+                                        </form>
+                                    )}
+
+                                    {/* Q3: True or False */}
+                                    {quizStep === 2 && quizData && (
+                                        <div className="w-full space-y-8">
+                                            <div className="bg-slate-50 p-8 rounded-2xl border border-slate-100 text-center flex flex-col items-center justify-center min-h-[160px]">
+                                                <p className="text-xl md:text-2xl font-serif italic text-slate-700 leading-relaxed">
+                                                    &quot;{quizData.q3.statement}&quot;
+                                                </p>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <button
+                                                    className={cn(
+                                                        "h-20 text-xl font-bold rounded-2xl border-2 transition-all duration-200",
+                                                        quizSelection === "true" && quizFeedback === "correct"
+                                                            ? "bg-emerald-50 border-emerald-500 text-emerald-700"
+                                                            : quizSelection === "true" && quizFeedback === "wrong"
+                                                                ? "bg-red-50 border-red-500 text-red-700"
+                                                                : "bg-white border-slate-100 text-slate-700 hover:bg-slate-50 hover:border-slate-200"
+                                                    )}
+                                                    onClick={() => handleTF(true)}
+                                                >
+                                                    True
+                                                </button>
+                                                <button
+                                                    className={cn(
+                                                        "h-20 text-xl font-bold rounded-2xl border-2 transition-all duration-200",
+                                                        quizSelection === "false" && quizFeedback === "correct"
+                                                            ? "bg-emerald-50 border-emerald-500 text-emerald-700"
+                                                            : quizSelection === "false" && quizFeedback === "wrong"
+                                                                ? "bg-red-50 border-red-500 text-red-700"
+                                                                : "bg-white border-slate-100 text-slate-700 hover:bg-slate-50 hover:border-slate-200"
+                                                    )}
+                                                    onClick={() => handleTF(false)}
+                                                >
+                                                    False
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 4️⃣ Footer Hint Section */}
+                        <div className="mt-8 bg-slate-100/50 rounded-2xl p-4 text-center border border-slate-200/50 flex items-center justify-center gap-2 text-slate-400 text-sm font-medium">
+                            <Volume2 className="w-4 h-4 opacity-50" />
+                            Click the speaker icon on any card to hear pronunciation
+                        </div>
+                    </>
+                )}
+            </div>
+        </div>
     );
 }

@@ -15,12 +15,12 @@ import { Input } from "@/components/ui/input"
 import { useState } from "react"
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
 import { useAuth } from "@/context/AuthContext"
-import { useToast } from "@/components/ui/use-toast"
+import { toast } from "sonner"
 import { auth } from "@/lib/firebase" // Ensure you have this import for the auth instance if useAuth doesn't expose it directly, or rely on user from useAuth
 
 export default function SecuritySettingsPage() {
     const { user } = useAuth();
-    const { toast } = useToast();
+
 
     // Password state
     const [currentPassword, setCurrentPassword] = useState("");
@@ -31,20 +31,12 @@ export default function SecuritySettingsPage() {
     const handleUpdatePassword = async () => {
         if (!user || !user.email) return;
         if (newPassword !== confirmPassword) {
-            toast({
-                title: "Error",
-                description: "New passwords do not match.",
-                variant: "destructive",
-            });
+            toast.error("New passwords do not match.");
             return;
         }
 
         if (newPassword.length < 6) {
-            toast({
-                title: "Error",
-                description: "Password should be at least 6 characters.",
-                variant: "destructive",
-            });
+            toast.error("Password should be at least 6 characters.");
             return;
         }
 
@@ -57,10 +49,7 @@ export default function SecuritySettingsPage() {
             // Update password
             await updatePassword(user, newPassword);
 
-            toast({
-                title: "Success",
-                description: "Your password has been updated securely.",
-            });
+            toast.success("Your password has been updated securely.");
 
             // Allow user to reset logic
             setCurrentPassword("");
@@ -73,11 +62,7 @@ export default function SecuritySettingsPage() {
                 ? "Incorrect current password."
                 : error.message || "Failed to update password.";
 
-            toast({
-                title: "Error",
-                description: errorMessage,
-                variant: "destructive",
-            });
+            toast.error(errorMessage);
         } finally {
             setLoading(false);
         }

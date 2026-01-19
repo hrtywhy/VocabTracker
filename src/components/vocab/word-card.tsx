@@ -42,7 +42,7 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
 
     return (
         <div className={cn(
-            "group relative bg-white rounded-xl border p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-3",
+            "group relative bg-white rounded-xl border p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-3 h-full",
             isMastered ? "border-emerald-500 bg-emerald-50/30" : "border-slate-200"
         )}>
             {/* Header: Word & Level & Audio */}

@@ -5,6 +5,7 @@ export interface Vocabulary {
     word: string;
     meaning: string;
     contextUse: string;
+    phonetic?: string;
     synonyms: string[];
     antonyms: string[];
     partOfSpeech: "noun" | "verb" | "adj" | "adv" | "phrase";
