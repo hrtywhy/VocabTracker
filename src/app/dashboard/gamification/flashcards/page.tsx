@@ -5,14 +5,10 @@ import { useRouter } from "next/navigation";
 import { getDueReviews, updateMastery } from "@/services/vocabService";
 import { determineNextReview } from "@/lib/srs";
 import { Vocabulary } from "@/types";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { Loader2, RefreshCw, CheckCircle, HelpCircle, XCircle, ArrowLeft, Volume2, ChevronLeft, ChevronRight, Info } from "lucide-react";
+import { Loader2, RefreshCw, CheckCircle, HelpCircle, Volume2, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GENERIC_DISTRACTORS } from "@/data/genericDistractors";
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
 
 
 interface QuizData {
@@ -31,7 +27,6 @@ export default function PracticePage() {
     const [showAnswer, setShowAnswer] = useState(false);
     const [loading, setLoading] = useState(true);
     const [finished, setFinished] = useState(false);
-    const [bgImage, setBgImage] = useState("/images/batik-pattern.png");
 
     // Quiz State
     const [quizMode, setQuizMode] = useState(false);
@@ -40,20 +35,9 @@ export default function PracticePage() {
     const [quizSelection, setQuizSelection] = useState<string | null>(null);
     const [quizFeedback, setQuizFeedback] = useState<"correct" | "wrong" | null>(null);
     const [fillInput, setFillInput] = useState("");
-    const [shake, setShake] = useState(false);
     const [failCount, setFailCount] = useState(0);
 
-    // Helpers
-    const getRandomBg = () => {
-        const images = [
-            "/images/batik-pattern.png",
-            "/images/batik-pattern-2.png",
-            "/images/batik-pattern-3.png",
-            "/images/batik-gen-1.png",
-            "/images/batik-gen-2.png"
-        ];
-        return images[Math.floor(Math.random() * images.length)];
-    }
+
 
     // Effect: Load Data
     useEffect(() => {
@@ -63,7 +47,6 @@ export default function PracticePage() {
                 setLoading(false);
             });
         }
-        setBgImage(getRandomBg());
     }, [user]);
 
     // Navigation Logic
@@ -72,7 +55,6 @@ export default function PracticePage() {
             setCurrentIndex(prev => prev + 1);
             setShowAnswer(false);
             resetQuizState();
-            setBgImage(getRandomBg());
         } else {
             setFinished(true);
         }
@@ -83,7 +65,6 @@ export default function PracticePage() {
             setCurrentIndex(prev => prev - 1);
             setShowAnswer(false);
             resetQuizState();
-            setBgImage(getRandomBg());
         }
     };
 
@@ -224,9 +205,7 @@ export default function PracticePage() {
                 }, 2000);
             } else {
                 setQuizFeedback("wrong");
-                setShake(true);
                 setTimeout(() => {
-                    setShake(false); // Stop shaking
                     setQuizFeedback(null); // Allow retry
                     setQuizSelection(null);
                 }, 800);
@@ -270,9 +249,7 @@ export default function PracticePage() {
                 }, 2000);
             } else {
                 setQuizFeedback("wrong");
-                setShake(true);
                 setTimeout(() => {
-                    setShake(false);
                     setQuizFeedback(null);
                 }, 800);
             }
@@ -302,9 +279,7 @@ export default function PracticePage() {
                 }, 2000);
             } else {
                 setQuizFeedback("wrong");
-                setShake(true);
                 setTimeout(() => {
-                    setShake(false);
                     setQuizFeedback(null);
                     setQuizSelection(null);
                 }, 800);

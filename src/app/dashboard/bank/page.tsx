@@ -6,7 +6,6 @@ import { getVocabularies, updateVocab } from "@/services/vocabService";
 import { Vocabulary } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WordCard } from "@/components/vocab/word-card";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -53,7 +52,7 @@ export default function VocabListPage() {
             console.error("Failed to update mastery", error);
             // Revert on error
             setVocabs(prev => prev.map(v =>
-                v.id === id ? { ...v, mastery: currentMastery as any } : v // Cast if type mismatch
+                v.id === id ? { ...v, mastery: currentMastery as typeof v.mastery } : v
             ));
         }
     };
