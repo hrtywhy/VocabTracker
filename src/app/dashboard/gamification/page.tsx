@@ -3,8 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Brain, Timer, HelpCircle, Layers, Sparkles, ArrowRight, BookOpen } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { Timer, HelpCircle, Layers, Sparkles, ArrowRight, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const CHALLENGES = [

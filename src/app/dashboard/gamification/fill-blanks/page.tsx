@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, CheckCircle2, XCircle, RefreshCcw, Sparkles, HelpCircle, Trophy, Lightbulb } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle, RefreshCcw, HelpCircle, Lightbulb } from "lucide-react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
 import { cn } from "@/lib/utils";

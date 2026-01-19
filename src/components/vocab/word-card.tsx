@@ -4,7 +4,6 @@ import React from "react";
 import { Vocabulary } from "@/types";
 import { cn } from "@/lib/utils";
 import { Volume2, CheckCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 interface WordCardProps {

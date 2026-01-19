@@ -16,7 +16,6 @@ import { useState } from "react"
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
 import { useAuth } from "@/context/AuthContext"
 import { toast } from "sonner"
-import { auth } from "@/lib/firebase" // Ensure you have this import for the auth instance if useAuth doesn't expose it directly, or rely on user from useAuth
 
 export default function SecuritySettingsPage() {
     const { user } = useAuth();
@@ -55,12 +54,12 @@ export default function SecuritySettingsPage() {
             setCurrentPassword("");
             setNewPassword("");
             setConfirmPassword("");
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Password Update Error:", error);
             // Handle specific errors like wrong password
-            const errorMessage = error.code === 'auth/invalid-credential'
+            const errorMessage = (error as { code?: string; message?: string }).code === 'auth/invalid-credential'
                 ? "Incorrect current password."
-                : error.message || "Failed to update password.";
+                : (error as { message?: string }).message || "Failed to update password.";
 
             toast.error(errorMessage);
         } finally {
