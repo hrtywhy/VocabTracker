@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, Auth } from "firebase/auth";
-import { getFirestore, Firestore } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "mock_key_for_build",
@@ -14,13 +14,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-
-let auth: Auth | undefined;
-let db: Firestore | undefined;
-
-if (typeof window !== "undefined") {
-  auth = getAuth(app);
-  db = getFirestore(app);
-}
+const auth = getAuth(app);
+const db = getFirestore(app);
 
 export { auth, db };
