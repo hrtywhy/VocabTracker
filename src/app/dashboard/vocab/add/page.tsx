@@ -41,10 +41,16 @@ export default function AddVocabPage() {
 
         setGenerating(true);
         try {
+            const token = await user?.getIdToken();
+            if (!token) {
+                alert("Please sign in again.");
+                return;
+            }
             const response = await fetch('/api/generate', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
                 },
                 body: JSON.stringify({ word: formData.word }),
             });

@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function isOwner() { return signedIn() && resource.data.createdBy == request.auth.uid; }
+    function creatingOwn() { return signedIn() && request.resource.data.createdBy == request.auth.uid; }
+
+    // Vocabularies: only the owner can read/write their own docs.
+    match /vocabularies/{docId} {
+      allow create: if creatingOwn();
+      allow read, delete: if isOwner();
+      allow update: if isOwner() && request.resource.data.createdBy == resource.data.createdBy;
+    }
+
+    // Daily generated vocab cache: server-side only (Admin SDK). Client access denied.
+    match /daily_vocab/{docId} {
+      allow read, write: if false;
+    }
+
+    // User vocab (matching game fallback): owner only.
+    match /users/{userId}/vocab/{docId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+    // Default deny.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

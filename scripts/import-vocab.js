@@ -5,7 +5,7 @@ const { initializeApp } = require("firebase/app");
 const { getFirestore, collection, addDoc, Timestamp } = require("firebase/firestore");
 
 const firebaseConfig = {
-    apiKey: "AIzaSyDWLN9BFXFCLnJlHqpkqQqOqcqRKUkCuGU",
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
     authDomain: "vocabtracker-c9f0d.firebaseapp.com",
     projectId: "vocabtracker-c9f0d",
     storageBucket: "vocabtracker-c9f0d.firebasestorage.app",

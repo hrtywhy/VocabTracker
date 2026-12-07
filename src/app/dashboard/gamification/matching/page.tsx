@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowRight, Trophy, Play } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { collection, getDocs, limit, query } from "firebase/firestore";
 import { cn } from "@/lib/utils";
 
@@ -159,8 +159,11 @@ export default function MatchingGamePage() {
                 let url = `/api/generate-daily?mode=${config.mode}`;
                 if (forceRefresh) url += '&refresh=true';
 
-                const res = await fetch(url);
+                const token = await auth.currentUser?.getIdToken();
+                if (!token) throw new Error('Please sign in again.');
+                const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
                 const data = await res.json();
+                if (!res.ok) throw new Error(data?.error || 'Failed to load daily words');
 
                 if (data.words && Array.isArray(data.words)) {
                     newWords = data.words.map((w: { id: string; en: string; targetVal: string; id_text: string; meaning: string; visual: string; emoji: string }) => ({

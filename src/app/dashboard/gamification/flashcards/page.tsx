@@ -42,10 +42,16 @@ export default function PracticePage() {
     // Effect: Load Data
     useEffect(() => {
         if (user) {
-            getDueReviews(user.uid).then(data => {
-                setReviews(data);
-                setLoading(false);
-            });
+            getDueReviews(user.uid)
+                .then(data => {
+                    setReviews(data);
+                    setLoading(false);
+                })
+                .catch((err) => {
+                    console.error("Failed to load due reviews:", err);
+                    setReviews([]);
+                    setLoading(false);
+                });
         }
     }, [user]);
 
@@ -92,7 +98,11 @@ export default function PracticePage() {
 
         // Update SRS
         const { nextDate, mastery } = determineNextReview(rating, currentWord);
-        await updateMastery(currentWord.id, mastery, currentWord.reviewCount + 1, nextDate);
+        try {
+            await updateMastery(currentWord.id, mastery, nextDate);
+        } catch (err) {
+            console.error("Failed to update mastery:", err);
+        }
 
         // Start Mini Quiz
         startQuiz(currentWord);

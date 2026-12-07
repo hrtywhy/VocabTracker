@@ -7,13 +7,39 @@ export const runtime = "edge";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
+async function requireUser(req: Request): Promise<{ uid: string } | { error: string; status: number }> {
+    const header = req.headers.get("authorization") || "";
+    const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+    if (!token) return { error: "Missing Authorization bearer token", status: 401 };
+    const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+    if (!apiKey) return { error: "Server misconfigured: NEXT_PUBLIC_FIREBASE_API_KEY is not set", status: 500 };
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: token }),
+    });
+    if (!res.ok) return { error: "Invalid or expired auth token", status: 401 };
+    const data = await res.json();
+    const uid = data?.users?.[0]?.localId;
+    if (!uid) return { error: "Invalid auth token", status: 401 };
+    return { uid };
+}
+
 export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
-    const mode = searchParams.get("mode") || "ielts";
+    const modeParam = searchParams.get("mode") || "ielts";
+    const allowedModes = new Set(["beginner", "visual", "ielts"]);
+    const mode = allowedModes.has(modeParam) ? modeParam : "ielts";
     const refresh = searchParams.get("refresh") === "true";
-    // modes: 'beginner' (Level 1), 'visual' (Level 2), 'ielts' (Level 3)
-
     try {
+        const authResult = await requireUser(req);
+        if ("error" in authResult) {
+            return NextResponse.json({ error: authResult.error }, { status: authResult.status });
+        }
+        if (!process.env.GEMINI_API_KEY) {
+            return NextResponse.json({ error: "Server misconfigured: GEMINI_API_KEY is not set" }, { status: 500 });
+        }
+        // modes: 'beginner' (Level 1), 'visual' (Level 2), 'ielts' (Level 3)
         const today = new Date().toISOString().split("T")[0];
         const docId = `daily_${mode}_${today}`;
         const docRef = doc(db, "daily_vocab", docId);

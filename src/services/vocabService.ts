@@ -2,10 +2,17 @@ import { db } from "@/lib/firebase";
 import { Vocabulary, MasteryLevel } from "@/types";
 import {
     collection, addDoc, updateDoc, deleteDoc, doc,
-    query, where, getDocs, Timestamp, orderBy, limit
+    query, where, getDocs, Timestamp, orderBy, limit, increment
 } from "firebase/firestore";
 
 const COLLECTION = "vocabularies";
+
+export class IndexRequiredError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "IndexRequiredError";
+    }
+}
 
 export const addVocab = async (vocab: Omit<Vocabulary, "id" | "createdAt" | "updatedAt" | "reviewCount" | "lastReviewedAt" | "nextReviewAt">) => {
     const now = Timestamp.now();
@@ -28,12 +35,11 @@ export const getVocabularies = async (userId: string) => {
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vocabulary));
 };
 
-export const updateMastery = async (id: string, mastery: MasteryLevel, reviewIncrement: number, nextReviewDate: Date) => {
+export const updateMastery = async (id: string, mastery: MasteryLevel, nextReviewDate: Date) => {
     const vocabRef = doc(db, COLLECTION, id);
-    // atomic increment for reviewCount could be good, but simple read-write is fine for MVP single user
     await updateDoc(vocabRef, {
         mastery,
-        reviewCount: reviewIncrement, // Actually we should probably just increment in the component logic or pass the new count. Let's pass the new count or use increment()
+        reviewCount: increment(1),
         nextReviewAt: Timestamp.fromDate(nextReviewDate),
         lastReviewedAt: Timestamp.now(),
         updatedAt: Timestamp.now()
@@ -52,8 +58,14 @@ export const getDueReviews = async (userId: string) => {
         const snapshot = await getDocs(q);
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vocabulary));
     } catch (e) {
-        console.error("Firestore Index Error (likely):", e);
-        return [];
+        const msg = e instanceof Error ? e.message : String(e);
+        // Firestore requires a composite index for this query (createdBy ==, nextReviewAt <=, order/limit).
+        if (msg.toLowerCase().includes("index")) {
+            console.error("Firestore composite index required for getDueReviews (createdBy, nextReviewAt). Deploy firestore.indexes.json.", e);
+            throw new IndexRequiredError("Missing Firestore index for due reviews (createdBy, nextReviewAt). Deploy firestore.indexes.json.");
+        }
+        console.error("Failed to load due reviews:", e);
+        throw e;
     }
 };
 
