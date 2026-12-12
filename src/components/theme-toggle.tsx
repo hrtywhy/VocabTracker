@@ -10,19 +10,24 @@ export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
-  if (!mounted) return <Button variant="outline" size="sm" className="w-28">Theme</Button>;
+  if (!mounted) {
+    return (
+      <Button variant="outline" size="icon" aria-label="Toggle theme">
+        <Sun className="h-4 w-4" />
+      </Button>
+    );
+  }
 
   const isDark = theme === "dark";
   return (
     <Button
       variant="outline"
-      size="sm"
+      size="icon"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label="Toggle theme"
-      className="gap-2"
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Light mode" : "Dark mode"}
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      {isDark ? "Light mode" : "Dark mode"}
     </Button>
   );
 }
