@@ -17,28 +17,15 @@ export function DashboardBreadcrumb() {
     const getBreadcrumbs = () => {
         if (pathname === "/dashboard") {
             return (
-                <>
-                    <BreadcrumbItem className="hidden md:block">
-                        <BreadcrumbLink href="/dashboard">Vocabulary Tracker</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator className="hidden md:block" />
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>Dashboard</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </>
+                <BreadcrumbItem>
+                    <BreadcrumbPage>Dashboard</BreadcrumbPage>
+                </BreadcrumbItem>
             );
         }
-
-
-
 
         if (pathname === "/dashboard/bank") {
             return (
                 <>
-                    <BreadcrumbItem className="hidden md:block">
-                        <BreadcrumbLink href="/dashboard">Vocabulary Tracker</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator className="hidden md:block" />
                     <BreadcrumbItem>
                         <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
                     </BreadcrumbItem>
@@ -55,10 +42,6 @@ export function DashboardBreadcrumb() {
 
             return (
                 <>
-                    <BreadcrumbItem className="hidden md:block">
-                        <BreadcrumbLink href="/dashboard">Vocabulary Tracker</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator className="hidden md:block" />
                     <BreadcrumbItem>
                         {isRoot ? (
                             <BreadcrumbPage>Gamification</BreadcrumbPage>
@@ -80,15 +63,17 @@ export function DashboardBreadcrumb() {
             );
         }
 
-        // Fallback for other dashboard pages
+        const segment = pathname.split("/").filter(Boolean).slice(-1)[0] || "Dashboard";
+        const label = segment.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
         return (
             <>
-                <BreadcrumbItem className="hidden md:block">
-                    <BreadcrumbLink href="/dashboard">Vocabulary Tracker</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
                 <BreadcrumbItem>
-                    <BreadcrumbPage>Dashboard</BreadcrumbPage>
+                    <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                    <BreadcrumbPage>{label}</BreadcrumbPage>
                 </BreadcrumbItem>
             </>
         );

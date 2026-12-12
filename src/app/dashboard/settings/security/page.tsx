@@ -12,20 +12,29 @@ import {
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Input } from "@/components/ui/input"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useState } from "react"
-import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
+import { updatePassword, EmailAuthProvider, reauthenticateWithCredential, signOut } from "firebase/auth"
+import { auth } from "@/lib/firebase"
 import { useAuth } from "@/context/AuthContext"
 import { toast } from "sonner"
+import { useRouter } from "next/navigation"
+import { LogOut } from "lucide-react"
 
 export default function SecuritySettingsPage() {
     const { user } = useAuth();
-
+    const router = useRouter();
 
     // Password state
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const handleLogout = async () => {
+        await signOut(auth);
+        router.push("/login");
+    };
 
     const handleUpdatePassword = async () => {
         if (!user || !user.email) return;
@@ -67,6 +76,9 @@ export default function SecuritySettingsPage() {
         }
     };
 
+    const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
+    const email = user?.email || "user@example.com";
+
     return (
         <div className="space-y-6">
             <div>
@@ -78,6 +90,31 @@ export default function SecuritySettingsPage() {
             <Separator />
 
             <div className="grid gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Account</CardTitle>
+                        <CardDescription>
+                            Your signed-in account and session.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10 rounded-lg">
+                                <AvatarImage src="https://github.com/shadcn.png" alt={displayName} />
+                                <AvatarFallback className="rounded-lg">{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                            <div className="space-y-0.5">
+                                <p className="text-sm font-medium leading-none">{displayName}</p>
+                                <p className="text-xs text-muted-foreground">{email}</p>
+                            </div>
+                        </div>
+                        <Button variant="outline" onClick={handleLogout} className="w-full sm:w-auto">
+                            <LogOut className="mr-2 h-4 w-4" />
+                            Log out
+                        </Button>
+                    </CardContent>
+                </Card>
+
                 {/* Account Password */}
                 <Card>
                     <CardHeader>

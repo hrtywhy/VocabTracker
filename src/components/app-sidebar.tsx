@@ -14,7 +14,6 @@ import {
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
 import { TeamSwitcher } from "@/components/team-switcher"
 import {
   Sidebar,
@@ -22,8 +21,8 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { useAuth } from "@/context/AuthContext"
 
 const data = {
   teams: [
@@ -92,12 +91,6 @@ const data = {
       title: "Resources List",
       url: "/dashboard/resources",
       icon: Brain,
-      items: [
-        {
-          title: "IELTS Websites",
-          url: "/dashboard/resources",
-        },
-      ],
     },
     {
       title: "Settings",
@@ -107,6 +100,10 @@ const data = {
         {
           title: "Security",
           url: "/dashboard/settings/security",
+        },
+        {
+          title: "Change Theme",
+          url: "/dashboard/settings/theme",
         },
         {
           title: "Change Language",
@@ -122,15 +119,8 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { user } = useAuth()
-  const userData = {
-    name: user?.displayName || user?.email?.split("@")[0] || "User",
-    email: user?.email || "user@example.com",
-    avatar: "https://github.com/shadcn.png",
-  }
-
   return (
-    <Sidebar {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
@@ -138,7 +128,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.navMain} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={userData} />
+        <div className="flex items-center justify-end p-2 group-data-[collapsible=icon]:justify-center">
+          <SidebarTrigger />
+        </div>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
