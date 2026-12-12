@@ -296,9 +296,9 @@ export default function MatchingGamePage() {
 
                 <div className="relative min-h-[500px] border-2 border-transparent rounded-3xl">
                     {(loading) ? (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-white/80 rounded-3xl">
+                        <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-white/80 dark:bg-background/80 rounded-3xl">
                             <Loader2 className="h-10 w-10 animate-spin text-indigo-500 mb-2" />
-                            <p className="text-slate-500 font-bold">Getting New Words...</p>
+                            <p className="text-slate-500 dark:text-muted-foreground font-bold">Getting New Words...</p>
                         </div>
                     ) : (
                         <>
@@ -319,13 +319,13 @@ export default function MatchingGamePage() {
 
                             {!isReady && !loading && (
                                 <div className="absolute inset-0 z-30 flex items-center justify-center">
-                                    <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl animate-in zoom-in-95 bg-white border-2 border-indigo-50">
+                                    <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl animate-in zoom-in-95 bg-white dark:bg-card border-2 border-indigo-50 dark:border-border">
                                         <div className="mx-auto w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-4 ring-8 ring-indigo-50">
                                             <Play className="h-8 w-8 text-indigo-600 ml-1 fill-indigo-600" />
                                         </div>
                                         <div className="space-y-2">
-                                            <h2 className="text-3xl font-black text-slate-800 tracking-tight">Level {level}</h2>
-                                            <p className="text-slate-500 font-medium">Topic: {config.topic}</p>
+                                            <h2 className="text-3xl font-black text-slate-800 dark:text-foreground tracking-tight">Level {level}</h2>
+                                            <p className="text-slate-500 dark:text-muted-foreground font-medium">Topic: {config.topic}</p>
                                             <p className="text-indigo-600 font-bold text-sm bg-indigo-50 inline-block px-3 py-1 rounded-full">
                                                 {words.length} Words • 60 Seconds
                                             </p>
@@ -343,11 +343,11 @@ export default function MatchingGamePage() {
 
                             {timeLeft === 0 && !isComplete && (
                                 <div className="absolute inset-0 z-30 flex items-center justify-center">
-                                    <Card className="max-w-sm w-full p-8 text-center space-y-6 shadow-xl border-red-100 bg-white">
+                                    <Card className="max-w-sm w-full p-8 text-center space-y-6 shadow-xl border-red-100 dark:border-red-900/40 bg-white dark:bg-card">
                                         <div className="text-5xl animate-bounce">⏰</div>
                                         <div className="space-y-2">
-                                            <h2 className="text-2xl font-black text-slate-800">Time&apos;s Up!</h2>
-                                            <p className="text-slate-500">Don&apos;t give up! Try a new set.</p>
+                                            <h2 className="text-2xl font-black text-slate-800 dark:text-foreground">Time&apos;s Up!</h2>
+                                            <p className="text-slate-500 dark:text-muted-foreground">Don&apos;t give up! Try a new set.</p>
                                         </div>
                                         <Button onClick={() => fetchLevelData(level, true)} className="w-full bg-indigo-600 hover:bg-indigo-700 h-12 rounded-xl">Try Again (New Words)</Button>
                                     </Card>
@@ -356,13 +356,13 @@ export default function MatchingGamePage() {
 
                             {isComplete && (
                                 <div className="absolute inset-0 z-30 flex items-center justify-center">
-                                    <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl border-none bg-white">
+                                    <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl border-none bg-white dark:bg-card">
                                         <div className="mx-auto w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mb-6 animate-bounce ring-8 ring-yellow-50">
                                             <Trophy className="h-10 w-10 text-yellow-600 fill-yellow-600" />
                                         </div>
                                         <div>
-                                            <h2 className="text-3xl font-black text-slate-800">Awesome! 🎉</h2>
-                                            <p className="text-slate-500">You matched all items correctly!</p>
+                                            <h2 className="text-3xl font-black text-slate-800 dark:text-foreground">Awesome! 🎉</h2>
+                                            <p className="text-slate-500 dark:text-muted-foreground">You matched all items correctly!</p>
                                         </div>
                                         <div className="space-y-3 pt-4">
                                             {level < 3 && (

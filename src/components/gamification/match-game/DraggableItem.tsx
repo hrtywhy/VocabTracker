@@ -41,20 +41,20 @@ export function DraggableItem({
             {...listeners}
             {...attributes}
             className={cn(
-                "cursor-grab active:cursor-grabbing p-4 rounded-xl shadow-sm border-b-4 transition-all duration-200 flex items-center justify-between min-h-[72px] bg-white border-indigo-200 hover:border-indigo-300 hover:scale-[1.02] hover:shadow-md",
+                "cursor-grab active:cursor-grabbing p-4 rounded-xl shadow-sm border-b-4 transition-all duration-200 flex items-center justify-between min-h-[72px] bg-white dark:bg-card border-indigo-200 dark:border-indigo-900/50 hover:border-indigo-300 dark:hover:border-indigo-700 hover:scale-[1.02] hover:shadow-md",
                 isMatched && "bg-green-100 border-green-500 text-green-700 cursor-default opacity-80",
                 isDragging && "opacity-0",
                 isShaking && "animate-shake bg-red-50 border-red-300"
             )}
         >
             <div className="flex-1 flex items-center justify-center text-center">
-                <span className="font-bold text-lg text-slate-700">{text}</span>
+                <span className="font-bold text-lg text-slate-700 dark:text-foreground">{text}</span>
             </div>
 
             {!isMatched && audioEnabled && (
                 <button
                     type="button"
-                    className="p-2 ml-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-indigo-600 transition-colors"
+                    className="p-2 ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-muted text-slate-400 dark:text-muted-foreground hover:text-indigo-600 transition-colors"
                     onPointerDown={(e) => {
                         e.preventDefault();
                         e.stopPropagation();

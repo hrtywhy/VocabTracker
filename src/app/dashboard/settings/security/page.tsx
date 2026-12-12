@@ -20,10 +20,13 @@ import { useAuth } from "@/context/AuthContext"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { LogOut } from "lucide-react"
+import { useLang } from "@/hooks/use-lang"
+import { t } from "@/lib/i18n"
 
 export default function SecuritySettingsPage() {
     const { user } = useAuth();
     const router = useRouter();
+    const lang = useLang();
 
     // Password state
     const [currentPassword, setCurrentPassword] = useState("");
@@ -82,9 +85,9 @@ export default function SecuritySettingsPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-lg font-medium">Security</h3>
+                <h3 className="text-lg font-medium">{t("security", lang)}</h3>
                 <p className="text-sm text-muted-foreground">
-                    Manage your account security and authentication preferences.
+                    {t("settingsSecurityDesc", lang)}
                 </p>
             </div>
             <Separator />
@@ -92,9 +95,9 @@ export default function SecuritySettingsPage() {
             <div className="grid gap-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Account</CardTitle>
+                        <CardTitle>{t("account", lang)}</CardTitle>
                         <CardDescription>
-                            Your signed-in account and session.
+                            {t("accountDesc", lang)}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -110,7 +113,7 @@ export default function SecuritySettingsPage() {
                         </div>
                         <Button variant="outline" onClick={handleLogout} className="w-full sm:w-auto">
                             <LogOut className="mr-2 h-4 w-4" />
-                            Log out
+                            {t("logout", lang)}
                         </Button>
                     </CardContent>
                 </Card>
@@ -118,14 +121,14 @@ export default function SecuritySettingsPage() {
                 {/* Account Password */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Password</CardTitle>
+                        <CardTitle>{t("password", lang)}</CardTitle>
                         <CardDescription>
-                            Change your password to keep your account secure.
+                            {t("passwordDesc", lang)}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="current">Current Password</Label>
+                            <Label htmlFor="current">{t("currentPassword", lang)}</Label>
                             <Input
                                 id="current"
                                 type="password"
@@ -134,7 +137,7 @@ export default function SecuritySettingsPage() {
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="new">New Password</Label>
+                            <Label htmlFor="new">{t("newPassword", lang)}</Label>
                             <Input
                                 id="new"
                                 type="password"
@@ -143,7 +146,7 @@ export default function SecuritySettingsPage() {
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="confirm">Confirm Password</Label>
+                            <Label htmlFor="confirm">{t("confirmPassword", lang)}</Label>
                             <Input
                                 id="confirm"
                                 type="password"
@@ -156,7 +159,7 @@ export default function SecuritySettingsPage() {
                             onClick={handleUpdatePassword}
                             disabled={loading}
                         >
-                            {loading ? "Updating..." : "Update Password"}
+                            {loading ? t("updating", lang) : t("updatePassword", lang)}
                         </Button>
                     </CardContent>
                 </Card>
@@ -164,16 +167,16 @@ export default function SecuritySettingsPage() {
                 {/* 2-Factor Auth */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Two-Factor Authentication</CardTitle>
+                        <CardTitle>{t("twoFactor", lang)}</CardTitle>
                         <CardDescription>
-                            Add an extra layer of security to your account.
+                            {t("twoFactorDesc", lang)}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex items-center justify-between space-x-2">
                         <div className="space-y-0.5">
-                            <Label className="text-base">Two-factor authentication</Label>
+                            <Label className="text-base">{t("twoFactorLabel", lang)}</Label>
                             <CardDescription>
-                                Secure your account with 2FA.
+                                {t("twoFactorHint", lang)}
                             </CardDescription>
                         </div>
                         <Switch />
@@ -183,19 +186,19 @@ export default function SecuritySettingsPage() {
                 {/* Device Sessions */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>Sessions</CardTitle>
+                        <CardTitle>{t("sessions", lang)}</CardTitle>
                         <CardDescription>
-                            Manage your active sessions on other devices.
+                            {t("sessionsDesc", lang)}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-between space-x-4">
                             <div className="space-y-1">
                                 <p className="text-sm font-medium leading-none">Windows 11 - Chrome</p>
-                                <p className="text-xs text-muted-foreground">Jakarta, Indonesia • Active now</p>
+                                <p className="text-xs text-muted-foreground">Jakarta, Indonesia • {t("activeNow", lang)}</p>
                             </div>
                             <Button variant="outline" size="sm" className="text-red-500 hover:text-red-600 hover:bg-red-50 border-red-200">
-                                Revoke
+                                {t("revoke", lang)}
                             </Button>
                         </div>
                     </CardContent>

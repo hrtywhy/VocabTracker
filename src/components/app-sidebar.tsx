@@ -23,6 +23,8 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { useLang } from "@/hooks/use-lang"
+import { t } from "@/lib/i18n"
 
 const data = {
   teams: [
@@ -119,13 +121,37 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const lang = useLang();
+  const navMain = [
+    { title: t("dashboard", lang), url: "/dashboard", icon: SquareTerminal, isActive: true },
+    { title: t("bankWord", lang), url: "/dashboard/bank", icon: LibraryBig, items: [
+      { title: t("addNewWord", lang), url: "/dashboard/vocab/add" },
+      { title: t("wordList", lang), url: "/dashboard/bank" },
+    ]},
+    { title: t("gamification", lang), url: "/dashboard/gamification", icon: BookOpen, items: [
+      { title: t("flashcards", lang), url: "/dashboard/gamification/flashcards" },
+      { title: t("fillBlanks", lang), url: "/dashboard/gamification/fill-blanks" },
+      { title: t("matching", lang), url: "/dashboard/gamification/matching" },
+    ]},
+    { title: t("learn", lang), url: "/dashboard/learn", icon: GraduationCap },
+    { title: t("practice", lang), url: "/dashboard/practice", icon: Dumbbell },
+    { title: t("mockTest", lang), url: "/dashboard/mock-test", icon: ClipboardCheck },
+    { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
+    { title: t("settings", lang), url: "/dashboard/settings/security", icon: Settings2, items: [
+      { title: t("security", lang), url: "/dashboard/settings/security" },
+      { title: t("changeTheme", lang), url: "/dashboard/settings/theme" },
+      { title: t("changeLanguage", lang), url: "/dashboard/settings/language" },
+      { title: t("addApiKey", lang), url: "/dashboard/settings/api-key" },
+    ]},
+  ];
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={navMain} />
       </SidebarContent>
       <SidebarFooter>
         <div className="flex items-center justify-end p-2 group-data-[collapsible=icon]:justify-center">

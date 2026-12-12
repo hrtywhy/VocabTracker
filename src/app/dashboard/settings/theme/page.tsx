@@ -6,31 +6,34 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Moon, Sun, Monitor } from "lucide-react";
-
-const options = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-] as const;
+import { useLang } from "@/hooks/use-lang";
+import { t } from "@/lib/i18n";
 
 export default function ThemeSettingsPage() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const lang = useLang();
   useEffect(() => setMounted(true), []);
+
+  const options = [
+    { value: "light", label: t("light", lang), icon: Sun },
+    { value: "dark", label: t("dark", lang), icon: Moon },
+    { value: "system", label: t("system", lang), icon: Monitor },
+  ] as const;
 
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0 max-w-2xl">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Change Theme</h1>
-        <p className="text-sm text-muted-foreground">Choose how VocabTracker looks on this device.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("changeTheme", lang)}</h1>
+        <p className="text-sm text-muted-foreground">{t("themeDesc", lang)}</p>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Theme</CardTitle>
-          <CardDescription>Light, dark, or follow your system setting.</CardDescription>
+          <CardTitle className="text-base">{t("theme", lang)}</CardTitle>
+          <CardDescription>{t("themeDesc", lang)}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Label>Appearance</Label>
+          <Label>{t("appearance", lang)}</Label>
           <div className="grid gap-2 sm:grid-cols-3">
             {options.map((opt) => {
               const Icon = opt.icon;
@@ -49,7 +52,7 @@ export default function ThemeSettingsPage() {
               );
             })}
           </div>
-          <p className="text-xs text-muted-foreground">Your choice is saved on this device.</p>
+          <p className="text-xs text-muted-foreground">{t("themeHint", lang)}</p>
         </CardContent>
       </Card>
     </div>

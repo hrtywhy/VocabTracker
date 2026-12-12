@@ -35,13 +35,13 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
             case "C2":
                 return "text-red-700 bg-red-50 border-red-200 hover:bg-red-100";
             default:
-                return "text-slate-700 bg-slate-50 border-slate-200";
+                return "text-slate-700 dark:text-foreground bg-slate-50 dark:bg-muted border-slate-200 dark:border-border";
         }
     };
 
     return (
         <div className={cn(
-            "group relative bg-white rounded-xl border p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-3 h-full",
+            "group relative bg-white dark:bg-card rounded-xl border dark:border-border p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col gap-3 h-full",
             isMastered ? "border-emerald-500 bg-emerald-50/30" : "border-slate-200"
         )}>
             {/* Header: Word & Level & Audio */}
@@ -54,14 +54,14 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
                         {/* Audio Button */}
                         <button
                             onClick={playAudio}
-                            className="p-1.5 rounded-full text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                            className="p-1.5 rounded-full text-slate-400 dark:text-muted-foreground hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-colors"
                             title="Play Pronunciation"
                         >
                             <Volume2 className="h-4 w-4" />
                         </button>
                     </div>
                     {/* Part of Speech */}
-                    <p className="text-sm text-slate-500 italic font-medium">{word.partOfSpeech}</p>
+                    <p className="text-sm text-slate-500 dark:text-muted-foreground italic font-medium">{word.partOfSpeech}</p>
                 </div>
 
                 {/* Top Right: Level & Mastery */}
@@ -80,7 +80,7 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
                         <CheckCircle
                             className={cn(
                                 "h-6 w-6 transition-colors duration-300",
-                                isMastered ? "text-emerald-500 fill-emerald-500" : "text-slate-300 hover:text-emerald-300"
+                                isMastered ? "text-emerald-500 fill-emerald-500" : "text-slate-300 dark:text-muted-foreground hover:text-emerald-300"
                             )}
                         />
                     </button>
@@ -88,13 +88,13 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
             </div>
 
             {/* Meaning */}
-            <div className="text-slate-700 font-medium leading-relaxed">
+            <div className="text-slate-700 dark:text-foreground font-medium leading-relaxed">
                 {word.meaning}
             </div>
 
             {/* Example Sentence */}
             <div className="mt-auto pt-2">
-                <div className="p-3 bg-slate-50 border border-slate-100 rounded-lg text-sm text-slate-600 italic">
+                <div className="p-3 bg-slate-50 dark:bg-muted border border-slate-100 dark:border-border rounded-lg text-sm text-slate-600 dark:text-muted-foreground italic">
                     &quot;{word.contextUse}&quot;
                 </div>
             </div>

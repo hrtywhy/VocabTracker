@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useLang } from "@/hooks/use-lang";
+import { t } from "@/lib/i18n";
 
 type Resource = {
   name: string;
@@ -94,8 +96,10 @@ const resources: Resource[] = [
 const allTypes = ["All", ...Array.from(new Set(resources.flatMap((r) => r.types))).sort()];
 
 export default function ResourcesPage() {
+  const lang = useLang();
   const [query, setQuery] = useState("");
   const [activeType, setActiveType] = useState("All");
+  const tAll = t("all", lang);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -128,13 +132,13 @@ export default function ResourcesPage() {
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Resources List</h1>
-        <p className="text-sm text-muted-foreground">IELTS resources from your list. Search or filter by type.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("resourcesList", lang)}</h1>
+        <p className="text-sm text-muted-foreground">{t("resourcesSubtitle", lang)}</p>
       </div>
 
       <div className="flex flex-col gap-3">
         <Input
-          placeholder="Search resources..."
+          placeholder={t("searchResources", lang)}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="sm:max-w-sm"
@@ -151,15 +155,15 @@ export default function ResourcesPage() {
                   : "bg-background text-foreground hover:bg-muted"
               }`}
             >
-              {t}
+              {t === "All" ? tAll : t}
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{filtered.length} resource{filtered.length === 1 ? "" : "s"} shown</p>
+        <p className="text-xs text-muted-foreground">{filtered.length} {filtered.length === 1 ? t("resourceShown", lang) : t("resourcesShown", lang)}</p>
       </div>
 
       {grouped.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No resources found.</p>
+        <p className="text-sm text-muted-foreground">{t("noResources", lang)}</p>
       ) : (
         grouped.map(([type, items]) => (
           <div key={type} className="space-y-3">

@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 
 import { Book, Clock, TrendingUp } from "lucide-react";
 import Link from "next/link";
+import { useLang } from "@/hooks/use-lang";
+import { t } from "@/lib/i18n";
 import { Skeleton } from "@/components/ui/skeleton"
 import { VocabDataTable } from "@/components/vocab-data-table";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
@@ -17,6 +19,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
+  const lang = useLang();
   const router = useRouter();
   const [vocabs, setVocabs] = useState<Vocabulary[]>([]);
 
@@ -104,27 +107,27 @@ export default function Dashboard() {
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">Track your IELTS vocabulary progress.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("dashboard", lang)}</h1>
+        <p className="text-sm text-muted-foreground">{t("dashboardSubtitle", lang)}</p>
       </div>
       {/* Responsive grid: 1 column on mobile, 3 columns on desktop */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {/* Stat 1: Total Words Learned */}
         <Card className="bg-muted/50 rounded-xl flex flex-col justify-between border-0 shadow-none min-h-[140px]">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Words Learned</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("totalWords", lang)}</CardTitle>
             <Book className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl sm:text-4xl font-bold">{vocabs.length}</div>
-            <p className="text-xs text-muted-foreground mt-2">words in library</p>
+            <p className="text-xs text-muted-foreground mt-2">{t("wordsInLibrary", lang)}</p>
           </CardContent>
         </Card>
 
         {/* Stat 2: Weekly Progress Bar Chart */}
         <Card className="bg-muted/50 rounded-xl flex flex-col justify-between border-0 shadow-none min-h-[140px] sm:col-span-2 lg:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Weekly Progress</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("weeklyProgress", lang)}</CardTitle>
             <TrendingUp className="h-4 w-4 text-sky-500" />
           </CardHeader>
           <CardContent>
@@ -159,21 +162,21 @@ export default function Dashboard() {
                 </BarChart>
               </ChartContainer>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">Currently Week {currentWeek}</p>
+            <p className="text-xs text-muted-foreground mt-2">{t("currentlyWeek", lang)} {currentWeek}</p>
           </CardContent>
         </Card>
 
         {/* Stat 3: Words Reviewed */}
         <Card className="bg-muted/50 rounded-xl flex flex-col justify-between border-0 shadow-none min-h-[140px]">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Words Reviewed</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("wordsReviewed", lang)}</CardTitle>
             <Clock className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl sm:text-4xl font-bold">
               {vocabs.filter(v => v.reviewCount > 0).length}
             </div>
-            <p className="text-xs text-muted-foreground mt-2">words practiced</p>
+            <p className="text-xs text-muted-foreground mt-2">{t("wordsPracticed", lang)}</p>
           </CardContent>
         </Card>
       </div>
@@ -182,8 +185,8 @@ export default function Dashboard() {
       <div className="bg-muted/50 min-h-[50vh] flex-1 rounded-xl md:min-h-min p-4 sm:p-6 border-0 shadow-none">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 gap-2">
           <div>
-            <h3 className="text-base sm:text-lg font-semibold tracking-tight">Vocabulary Bank</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">Manage your personal IELTS dictionary.</p>
+            <h3 className="text-base sm:text-lg font-semibold tracking-tight">{t("vocabularyBank", lang)}</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">{t("vocabularyBankDesc", lang)}</p>
           </div>
         </div>
         {loading ? (
@@ -196,8 +199,8 @@ export default function Dashboard() {
             <div className="min-w-full inline-block align-middle">
               {vocabs.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
-                  <p>No words added yet.</p>
-                  <Link href="/dashboard/vocab/add" className="mt-4"><Button>Add Your First Word</Button></Link>
+                  <p>{t("noWordsYet", lang)}</p>
+                  <Link href="/dashboard/vocab/add" className="mt-4"><Button>{t("addFirstWord", lang)}</Button></Link>
                 </div>
               ) : (
                 <VocabDataTable data={vocabs} />

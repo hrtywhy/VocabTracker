@@ -147,14 +147,14 @@ export default function FillBlanksPage() {
             <div className="max-w-4xl mx-auto space-y-8">
 
                 {/* Header Box */}
-                <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-indigo-50 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+                <div className="bg-white dark:bg-card rounded-[2.5rem] p-8 shadow-sm border border-indigo-50 dark:border-border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
 
                     {/* Decor Background */}
                     <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
 
                     {/* Left: Title & Info */}
                     <div className="flex items-center gap-6 z-10 w-full md:w-auto">
-                        <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 h-10 w-10 text-slate-500")}>
+                        <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 h-10 w-10 text-slate-500 dark:text-muted-foreground")}>
                             <ArrowLeft className="h-6 w-6" />
                         </Link>
                         <div className="text-center md:text-left">
@@ -164,10 +164,10 @@ export default function FillBlanksPage() {
                                 </span>
                             </div>
 
-                            <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">
+                            <h1 className="text-2xl md:text-3xl font-black text-slate-800 dark:text-foreground tracking-tight">
                                 Vocab Mastery <span className="text-indigo-400">:</span> Fill Blanks
                             </h1>
-                            <p className="text-slate-500 mt-1 font-medium text-sm">Complete the sentences correctly.</p>
+                            <p className="text-slate-500 dark:text-muted-foreground mt-1 font-medium text-sm">Complete the sentences correctly.</p>
                         </div>
                     </div>
 
@@ -228,7 +228,7 @@ export default function FillBlanksPage() {
                                             {q.id}
                                         </div>
                                         <div className="flex-grow space-y-3">
-                                            <div className="text-lg text-slate-700 leading-relaxed font-medium">
+                                            <div className="text-lg text-slate-700 dark:text-foreground leading-relaxed font-medium">
                                                 {q.part1}
                                                 <div className="inline-block mx-2 relative min-w-[120px]">
                                                     <Input
@@ -239,7 +239,7 @@ export default function FillBlanksPage() {
                                                             "h-8 border-0 border-b-2 rounded-none px-1 py-0 focus-visible:ring-0 text-center font-bold bg-transparent transition-colors w-full",
                                                             isCorrect ? "border-green-500 text-green-700 pointer-events-none" :
                                                                 isWrong ? "border-red-400 text-red-600" :
-                                                                    "border-slate-300 focus:border-indigo-500 text-indigo-900 placeholder:text-slate-300"
+                                                                    "border-slate-300 focus:border-indigo-50 dark:border-border0 text-indigo-900 placeholder:text-slate-300"
                                                         )}
                                                         placeholder="type here..."
                                                         autoComplete="off"
@@ -258,7 +258,7 @@ export default function FillBlanksPage() {
                                                         <Lightbulb className="h-4 w-4" /> Hint
                                                     </button>
                                                 ) : (
-                                                    <div className="text-slate-500 italic flex items-start gap-2 bg-indigo-50/50 p-2 rounded-lg animate-in fade-in slide-in-from-top-1">
+                                                    <div className="text-slate-500 dark:text-muted-foreground italic flex items-start gap-2 bg-indigo-50/50 p-2 rounded-lg animate-in fade-in slide-in-from-top-1">
                                                         <Lightbulb className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
                                                         <span>Hint: {q.hint}</span>
                                                     </div>
@@ -280,7 +280,7 @@ export default function FillBlanksPage() {
                                                                 <XCircle className="h-4 w-4" />
                                                                 Incorrect
                                                             </div>
-                                                            <div className="text-sm text-slate-600 font-medium bg-white/50 px-2 py-1 rounded-md border border-slate-100 inline-block">
+                                                            <div className="text-sm text-slate-600 dark:text-muted-foreground font-medium bg-white/50 dark:bg-muted/50 px-2 py-1 rounded-md border border-slate-100 dark:border-border inline-block">
                                                                 ✅ Correct answer: <span className="font-bold text-green-600">{q.answer}</span>
                                                             </div>
                                                         </div>
@@ -304,7 +304,7 @@ export default function FillBlanksPage() {
                                 "w-full max-w-md h-14 text-lg font-bold shadow-xl transition-all",
                                 allFilled
                                     ? "bg-indigo-600 hover:bg-indigo-700 hover:scale-105"
-                                    : "bg-slate-300 text-slate-500 cursor-not-allowed"
+                                    : "bg-slate-300 text-slate-500 dark:text-muted-foreground cursor-not-allowed"
                             )}
                             disabled={!allFilled}
                             onClick={checkAnswers}

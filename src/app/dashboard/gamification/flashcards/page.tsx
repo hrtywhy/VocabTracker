@@ -306,14 +306,14 @@ export default function PracticePage() {
     const progressPercentage = Math.round(((currentIndex) / reviews.length) * 100);
 
     return (
-        <div className="min-h-screen bg-[#F8F9FC] p-3 sm:p-4 md:p-8 font-sans text-slate-800">
+        <div className="min-h-screen bg-[#F8F9FC] p-3 sm:p-4 md:p-8 font-sans text-slate-800 dark:text-foreground">
             <div className="max-w-3xl mx-auto space-y-8">
 
                 {/* 1️⃣ Progress Card */}
                 {!loading && !finished && (
-                    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
+                    <div className="bg-white dark:bg-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-100 dark:border-border flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
                         <div className="flex flex-col gap-1 w-full md:w-auto">
-                            <h2 className="text-lg sm:text-xl font-bold text-slate-800">Your Progress</h2>
+                            <h2 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-foreground">Your Progress</h2>
                             <p className="text-slate-400 text-xs sm:text-sm font-medium">Keep it up, you&apos;re doing great!</p>
                         </div>
 
@@ -336,19 +336,19 @@ export default function PracticePage() {
                 {loading ? (
                     <div className="flex justify-center py-20"><Loader2 className="animate-spin text-indigo-600 h-10 w-10" /></div>
                 ) : finished ? (
-                    <div className="bg-white rounded-3xl p-12 text-center shadow-lg border border-slate-100 animate-in fade-in slide-in-from-bottom-4">
+                    <div className="bg-white dark:bg-card rounded-3xl p-12 text-center shadow-lg border border-slate-100 dark:border-border animate-in fade-in slide-in-from-bottom-4">
                         <CheckCircle className="h-24 w-24 text-emerald-500 mx-auto mb-6" />
-                        <h2 className="text-3xl font-black text-slate-800 mb-2">All Caught Up!</h2>
-                        <p className="text-slate-500 mb-8 text-lg">You&apos;ve reviewed all your due words for today.</p>
+                        <h2 className="text-3xl font-black text-slate-800 dark:text-foreground mb-2">All Caught Up!</h2>
+                        <p className="text-slate-500 dark:text-muted-foreground mb-8 text-lg">You&apos;ve reviewed all your due words for today.</p>
                         <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8 py-6 text-lg font-bold shadow-xl shadow-indigo-200">
                             Back to Dashboard
                         </Button>
                     </div>
                 ) : reviews.length === 0 ? (
-                    <div className="bg-white rounded-3xl p-12 text-center shadow-lg border border-slate-100">
+                    <div className="bg-white dark:bg-card rounded-3xl p-12 text-center shadow-lg border border-slate-100 dark:border-border">
                         <RefreshCw className="h-20 w-20 text-indigo-200 mx-auto mb-6" />
-                        <h2 className="text-2xl font-bold text-slate-800 mb-2">No reviews due</h2>
-                        <p className="text-slate-500 mb-8">Check back later or add new words to your collection.</p>
+                        <h2 className="text-2xl font-bold text-slate-800 dark:text-foreground mb-2">No reviews due</h2>
+                        <p className="text-slate-500 dark:text-muted-foreground mb-8">Check back later or add new words to your collection.</p>
                         <Button onClick={() => router.push("/dashboard/vocab/add")} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8">
                             Add New Words
                         </Button>
@@ -360,7 +360,7 @@ export default function PracticePage() {
                             <div className="relative group perspective-1000">
                                 <div
                                     className={cn(
-                                        "relative w-full bg-white rounded-2xl sm:rounded-[2rem] shadow-xl shadow-indigo-100/50 border border-slate-100 overflow-hidden transition-all duration-500 min-h-[400px] sm:min-h-[500px] flex flex-col",
+                                        "relative w-full bg-white dark:bg-card rounded-2xl sm:rounded-[2rem] shadow-xl shadow-indigo-100/50 dark:shadow-none border border-slate-100 dark:border-border overflow-hidden transition-all duration-500 min-h-[400px] sm:min-h-[500px] flex flex-col",
                                         "hover:shadow-2xl hover:shadow-indigo-200/50 hover:-translate-y-1",
                                         !showAnswer ? "cursor-pointer" : ""
                                     )}
@@ -409,20 +409,20 @@ export default function PracticePage() {
                                             /* BACK OF CARD (Definition) */
                                             <div className="w-full h-full flex flex-col justify-between animate-in fade-in slide-in-from-bottom-8 duration-300">
                                                 <div className="space-y-4 sm:space-y-6">
-                                                    <h2 className="text-2xl sm:text-3xl font-bold text-slate-800">{currentWord.word}</h2>
+                                                    <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-foreground">{currentWord.word}</h2>
 
                                                     <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl sm:rounded-2xl text-left border border-indigo-100">
                                                         <p className="text-indigo-900 text-base sm:text-lg font-medium leading-relaxed">{currentWord.meaning}</p>
                                                     </div>
 
                                                     <div className="text-left space-y-4">
-                                                        <div className="pl-3 sm:pl-4 border-l-2 sm:border-l-4 border-indigo-200 italic text-slate-600 text-sm sm:text-base md:text-lg">
+                                                        <div className="pl-3 sm:pl-4 border-l-2 sm:border-l-4 border-indigo-200 italic text-slate-600 dark:text-muted-foreground text-sm sm:text-base md:text-lg">
                                                             &quot;{currentWord.contextUse}&quot;
                                                         </div>
                                                         {currentWord.synonyms.length > 0 && (
                                                             <div className="flex flex-wrap gap-2 mt-4">
                                                                 {currentWord.synonyms.map(syn => (
-                                                                    <span key={syn} className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold uppercase">{syn}</span>
+                                                                    <span key={syn} className="px-3 py-1 bg-slate-100 text-slate-600 dark:text-muted-foreground rounded-lg text-xs font-bold uppercase">{syn}</span>
                                                                 ))}
                                                             </div>
                                                         )}
@@ -430,7 +430,7 @@ export default function PracticePage() {
                                                 </div>
 
                                                 {/* RATING ACTIONS - Integrated at bottom of back card */}
-                                                <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-slate-100 w-full">
+                                                <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-slate-100 dark:border-border w-full">
                                                     <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-red-100 bg-red-50 text-red-600 hover:bg-red-100 hover:border-red-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('fail')}>
                                                         <span className="font-black text-base sm:text-lg">1</span>
                                                         <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">Review Tmrw</span>
@@ -459,7 +459,7 @@ export default function PracticePage() {
                                         variant="outline"
                                         onClick={prevCard}
                                         disabled={currentIndex === 0}
-                                        className="rounded-full border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-200 w-10 h-10 sm:w-12 sm:h-12 p-0"
+                                        className="rounded-full border-slate-200 text-slate-500 dark:text-muted-foreground hover:text-indigo-600 hover:border-indigo-200 w-10 h-10 sm:w-12 sm:h-12 p-0"
                                     >
                                         <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </Button>
@@ -484,14 +484,14 @@ export default function PracticePage() {
                         ) : (
                             /* QUIZ MODE - Keep existing logic but revamp container style lightly for consistency? */
                             /* We can wrap the quiz card in the same container style */
-                            <div className="relative w-full bg-white rounded-[2rem] shadow-xl shadow-indigo-100/50 border border-slate-100 overflow-hidden min-h-[500px] flex flex-col animate-in zoom-in duration-300">
+                            <div className="relative w-full bg-white dark:bg-card rounded-[2rem] shadow-xl shadow-indigo-100/50 dark:shadow-none border border-slate-100 dark:border-border overflow-hidden min-h-[500px] flex flex-col animate-in zoom-in duration-300">
                                 <div className="p-8 md:p-12 w-full max-w-xl mx-auto flex flex-col items-center justify-center flex-1">
                                     {/* Quiz Header */}
                                     <div className="text-center space-y-2 mb-8">
                                         <span className="uppercase text-xs font-bold text-indigo-500 tracking-widest bg-indigo-50 px-3 py-1 rounded-full">
                                             Mini Quiz • Step {quizStep + 1}/3
                                         </span>
-                                        <h3 className="text-2xl font-black text-slate-800 tracking-tight mt-4">
+                                        <h3 className="text-2xl font-black text-slate-800 dark:text-foreground tracking-tight mt-4">
                                             {quizStep === 0 && "What does it mean?"}
                                             {quizStep === 1 && "Fill in the blank"}
                                             {quizStep === 2 && "True or False?"}
@@ -515,7 +515,7 @@ export default function PracticePage() {
                                                                 ? "bg-emerald-50 border-emerald-500 text-emerald-700 hover:bg-emerald-50"
                                                                 : quizSelection === option && quizFeedback === "wrong"
                                                                     ? "bg-red-50 border-red-500 text-red-700 hover:bg-red-50"
-                                                                    : "bg-white border-slate-100 text-slate-600"
+                                                                    : "bg-white dark:bg-card border-slate-100 dark:border-border text-slate-600 dark:text-muted-foreground"
                                                         )}
                                                         onClick={() => handleQuizOption(option)}
                                                     >
@@ -529,7 +529,7 @@ export default function PracticePage() {
                                     {/* Q2: Fill In Blank */}
                                     {quizStep === 1 && quizData && (
                                         <form onSubmit={handleFillSubmit} className="w-full space-y-8">
-                                            <div className="bg-slate-50 p-8 rounded-2xl border border-slate-100 text-xl text-slate-700 leading-relaxed text-center font-medium">
+                                            <div className="bg-slate-50 dark:bg-muted p-8 rounded-2xl border border-slate-100 dark:border-border text-xl text-slate-700 dark:text-foreground leading-relaxed text-center font-medium">
                                                 {quizData.q2.question}
                                             </div>
                                             <div className="space-y-4">
@@ -555,8 +555,8 @@ export default function PracticePage() {
                                     {/* Q3: True or False */}
                                     {quizStep === 2 && quizData && (
                                         <div className="w-full space-y-8">
-                                            <div className="bg-slate-50 p-8 rounded-2xl border border-slate-100 text-center flex flex-col items-center justify-center min-h-[160px]">
-                                                <p className="text-xl md:text-2xl font-serif italic text-slate-700 leading-relaxed">
+                                            <div className="bg-slate-50 dark:bg-muted p-8 rounded-2xl border border-slate-100 dark:border-border text-center flex flex-col items-center justify-center min-h-[160px]">
+                                                <p className="text-xl md:text-2xl font-serif italic text-slate-700 dark:text-foreground leading-relaxed">
                                                     &quot;{quizData.q3.statement}&quot;
                                                 </p>
                                             </div>
@@ -568,7 +568,7 @@ export default function PracticePage() {
                                                             ? "bg-emerald-50 border-emerald-500 text-emerald-700"
                                                             : quizSelection === "true" && quizFeedback === "wrong"
                                                                 ? "bg-red-50 border-red-500 text-red-700"
-                                                                : "bg-white border-slate-100 text-slate-700 hover:bg-slate-50 hover:border-slate-200"
+                                                                : "bg-white dark:bg-card border-slate-100 dark:border-border text-slate-700 dark:text-foreground hover:bg-slate-50 dark:hover:bg-muted hover:border-slate-200 dark:hover:border-border"
                                                     )}
                                                     onClick={() => handleTF(true)}
                                                 >
@@ -581,7 +581,7 @@ export default function PracticePage() {
                                                             ? "bg-emerald-50 border-emerald-500 text-emerald-700"
                                                             : quizSelection === "false" && quizFeedback === "wrong"
                                                                 ? "bg-red-50 border-red-500 text-red-700"
-                                                                : "bg-white border-slate-100 text-slate-700 hover:bg-slate-50 hover:border-slate-200"
+                                                                : "bg-white dark:bg-card border-slate-100 dark:border-border text-slate-700 dark:text-foreground hover:bg-slate-50 dark:hover:bg-muted hover:border-slate-200 dark:hover:border-border"
                                                     )}
                                                     onClick={() => handleTF(false)}
                                                 >

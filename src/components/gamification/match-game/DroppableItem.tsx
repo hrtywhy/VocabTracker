@@ -35,7 +35,7 @@ export function DroppableItem({
                     ? "bg-green-100 border-green-400 border-solid"
                     : isOver
                         ? "bg-indigo-50 border-indigo-400 scale-[1.05] shadow-lg"
-                        : "bg-slate-50 border-slate-200",
+                        : "bg-slate-50 dark:bg-muted border-slate-200 dark:border-border",
                 isWrong && "animate-shake bg-red-50 border-red-300"
             )}
         >
@@ -51,7 +51,7 @@ export function DroppableItem({
             <span
                 className={cn(
                     "font-bold text-center transition-all duration-300",
-                    isMatched ? "text-green-700" : "text-slate-600",
+                    isMatched ? "text-green-700" : "text-slate-600 dark:text-muted-foreground",
                     type === "emoji" ? "text-sm md:text-base" : "text-lg"
                 )}
             >
