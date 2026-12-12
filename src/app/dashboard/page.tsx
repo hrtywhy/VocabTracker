@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { VocabDataTable } from "@/components/vocab-data-table";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -103,6 +104,13 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-sm text-muted-foreground">Track your IELTS vocabulary progress.</p>
+        </div>
+        <ThemeToggle />
+      </div>
       {/* Responsive grid: 1 column on mobile, 3 columns on desktop */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {/* Stat 1: Total Words Learned */}
