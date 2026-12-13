@@ -128,6 +128,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("addNewWord", lang), url: "/dashboard/vocab/add" },
       { title: t("wordList", lang), url: "/dashboard/bank" },
       { title: t("reviewToday", lang), url: "/dashboard/review" },
+      { title: t("mistakesBook", lang), url: "/dashboard/mistakes" },
+      { title: t("bulkImport", lang), url: "/dashboard/vocab/import" },
     ]},
     { title: t("gamification", lang), url: "/dashboard/gamification", icon: BookOpen, items: [
       { title: t("flashcards", lang), url: "/dashboard/gamification/flashcards" },
@@ -140,6 +142,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("practiceListening", lang), url: "/dashboard/practice/listening" },
       { title: t("practiceGrammar", lang), url: "/dashboard/practice/grammar" },
       { title: t("practiceWriting", lang), url: "/dashboard/practice/writing" },
+      { title: t("practiceSpeaking", lang), url: "/dashboard/practice/speaking" },
     ]},
     { title: t("mockTest", lang), url: "/dashboard/mock-test", icon: ClipboardCheck },
     { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },

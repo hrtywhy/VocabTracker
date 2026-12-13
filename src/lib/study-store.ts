@@ -1,6 +1,8 @@
 "use client";
 
-// Local study data: plan, daily activity, practice scores.
+import type { Question } from "@/content/ielts";
+
+// Local study data: plan, daily activity, practice scores, mistakes, lessons.
 // Stored per signed-in user on this device (same approach as the AI key setting).
 
 export type StudyPlan = {
@@ -19,11 +21,21 @@ export type ActivityLog = Record<string, DayActivity>;
 
 export type SavedScore = {
   at: string; // ISO date
-  kind: "reading" | "listening" | "grammar" | "writing" | "mock";
+  kind: "reading" | "listening" | "grammar" | "writing" | "speaking" | "mock";
   label: string;
   score: number;
   total: number;
   band?: string;
+};
+
+export type StudyMistake = {
+  key: string;
+  setId: string;
+  setTitle: string;
+  skill: "reading" | "listening" | "grammar";
+  question: Question;
+  given: string;
+  at: string;
 };
 
 const DEFAULT_PLAN: StudyPlan = { examDate: "", targetBand: "6.5", dailyGoal: 10 };
@@ -32,6 +44,17 @@ const planKey = (uid: string) => `vt_study_plan_${uid}`;
 const activityKey = (uid: string) => `vt_activity_${uid}`;
 const scoresKey = (uid: string) => `vt_scores_${uid}`;
 const lessonsKey = (uid: string) => `vt_lessons_${uid}`;
+const mistakesKey = (uid: string) => `vt_mistakes_${uid}`;
+
+// Optional handler so the cloud sync can push after every local change.
+type ChangeHandler = (uid: string) => void;
+let changeHandler: ChangeHandler | null = null;
+export function setStudyChangeHandler(handler: ChangeHandler | null) {
+  changeHandler = handler;
+}
+function notify(uid: string) {
+  if (changeHandler) changeHandler(uid);
+}
 
 export function todayKey(d: Date = new Date()): string {
   const y = d.getFullYear();
@@ -66,6 +89,7 @@ export function getPlan(uid: string): StudyPlan {
 
 export function savePlan(uid: string, plan: StudyPlan) {
   writeJson(planKey(uid), plan);
+  notify(uid);
 }
 
 export function getActivity(uid: string): ActivityLog {
@@ -83,6 +107,7 @@ export function logActivity(uid: string, delta: Partial<DayActivity>) {
   };
   log[key] = next;
   writeJson(activityKey(uid), log);
+  notify(uid);
   return log;
 }
 
@@ -127,6 +152,7 @@ export function saveScore(uid: string, score: SavedScore) {
   const all = getScores(uid);
   all.unshift(score);
   writeJson(scoresKey(uid), all.slice(0, 50));
+  notify(uid);
 }
 
 export function getCompletedLessons(uid: string): string[] {
@@ -141,6 +167,7 @@ export function toggleLesson(uid: string, lessonId: string): string[] {
   const list = Array.from(done);
   writeJson(lessonsKey(uid), list);
   if (!wasDone) logActivity(uid, { lessons: 1 });
+  else notify(uid);
   return list;
 }
 
@@ -156,4 +183,86 @@ export function estimateBand(score: number, total: number): string {
     if (scaled >= min) return band.toFixed(1);
   }
   return "2.5";
+}
+
+
+export function getMistakes(uid: string): StudyMistake[] {
+  return readJson<StudyMistake[]>(mistakesKey(uid), []);
+}
+
+export function addMistakes(uid: string, items: StudyMistake[]) {
+  if (items.length === 0) return;
+  const existing = getMistakes(uid);
+  const map = new Map(existing.map((item) => [item.key, item]));
+  for (const item of items) map.set(item.key, item);
+  const list = Array.from(map.values())
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 300);
+  writeJson(mistakesKey(uid), list);
+  notify(uid);
+}
+
+export function removeMistake(uid: string, key: string) {
+  const list = getMistakes(uid).filter((item) => item.key !== key);
+  writeJson(mistakesKey(uid), list);
+  notify(uid);
+}
+
+export function clearMistakes(uid: string) {
+  writeJson(mistakesKey(uid), []);
+  notify(uid);
+}
+
+/** Everything that is synced to the user's Firestore document. */
+export function exportStudyData(uid: string) {
+  return {
+    plan: getPlan(uid),
+    activity: getActivity(uid),
+    scores: getScores(uid),
+    lessons: getCompletedLessons(uid),
+    mistakes: getMistakes(uid),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export type StudyPayload = ReturnType<typeof exportStudyData>;
+
+/** Merge a remote payload into local storage without losing newer local work. */
+export function mergeStudyData(uid: string, remote: Partial<StudyPayload> | null | undefined) {
+  if (!remote) return;
+  const localPlan = getPlan(uid);
+  if (!localPlan.examDate && remote.plan?.examDate) {
+    writeJson(planKey(uid), { ...DEFAULT_PLAN, ...remote.plan });
+  }
+  if (remote.activity) {
+    const local = getActivity(uid);
+    const merged: ActivityLog = { ...remote.activity };
+    for (const [day, value] of Object.entries(local)) {
+      const other = merged[day];
+      merged[day] = other
+        ? { words: Math.max(value.words, other.words), practice: Math.max(value.practice, other.practice), lessons: Math.max(value.lessons, other.lessons) }
+        : value;
+    }
+    writeJson(activityKey(uid), merged);
+  }
+  if (Array.isArray(remote.scores)) {
+    const local = getScores(uid);
+    const seen = new Set(local.map((s) => `${s.at}|${s.label}`));
+    const merged = [...local, ...remote.scores.filter((s) => !seen.has(`${s.at}|${s.label}`))]
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, 50);
+    writeJson(scoresKey(uid), merged);
+  }
+  if (Array.isArray(remote.lessons)) {
+    const merged = Array.from(new Set([...getCompletedLessons(uid), ...remote.lessons]));
+    writeJson(lessonsKey(uid), merged);
+  }
+  if (Array.isArray(remote.mistakes)) {
+    const map = new Map(getMistakes(uid).map((item) => [item.key, item]));
+    for (const item of remote.mistakes) map.set(item.key, item);
+    writeJson(
+      mistakesKey(uid),
+      Array.from(map.values()).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 300)
+    );
+  }
 }

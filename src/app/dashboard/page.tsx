@@ -34,7 +34,7 @@ export default function Dashboard() {
     daysLeft: number | null;
     targetBand: string;
   }>({ streak: 0, wordsToday: 0, goal: 10, due: 0, daysLeft: null, targetBand: "6.5" });
-  const [activity, setActivity] = useState<ActivityLog>({});
+  const [activity, setActivity] = useState<ActivityLog | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -204,7 +204,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <ActivityHeatmap log={activity} />
+      {activity && <ActivityHeatmap log={activity} />}
 
       {/* Responsive grid: 1 column on mobile, 3 columns on desktop */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">

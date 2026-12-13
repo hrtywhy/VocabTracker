@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
+import { PwaRegister } from "@/components/pwa-register";
 
 
 const inter = Inter({ subsets: ["latin"] });
@@ -15,6 +16,21 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "VocabTracker Bank - IELTS Mastery",
   description: "Advanced vocabulary tracking for IELTS Academic",
+  applicationName: "VocabTracker",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "VocabTracker",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [{ url: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
+};
+
+export const viewport = {
+  themeColor: "#4f46e5",
 };
 
 
@@ -32,6 +48,7 @@ export default function RootLayout({
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>
+            <PwaRegister />
             {children}
             <Toaster />
           </AuthProvider>

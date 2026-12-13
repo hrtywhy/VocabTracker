@@ -140,10 +140,11 @@ export default function MatchingGamePage() {
             if (lvl === 1 && user?.uid && !forceRefresh) { // If refreshing, maybe try API? Or just re-shuffle bank?
                 // For simplicity, reset on Lvl1 re-fetches bank (maybe same words) but API below handles fallback.
                 try {
-                    const q = query(collection(db, "users", user.uid, "vocab"), limit(12));
+                    const q = query(collection(db, "users", user.uid, "vocab"), limit(13));
                     const snapshot = await getDocs(q);
-                    if (!snapshot.empty && snapshot.docs.length >= 5) {
-                        newWords = snapshot.docs.map(doc => {
+                    const docs = snapshot.docs.filter((doc) => doc.id !== "study_data").slice(0, 12);
+                    if (docs.length >= 5) {
+                        newWords = docs.map(doc => {
                             const d = doc.data();
                             return {
                                 id: doc.id,

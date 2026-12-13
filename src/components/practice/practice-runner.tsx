@@ -11,7 +11,7 @@ import { ArrowRight, Pause, Play, RotateCcw, Timer, Volume2 } from "lucide-react
 import type { PracticeSet } from "@/content/ielts";
 import { isCorrect, scoreQuestions } from "@/lib/quiz";
 import { useAuth } from "@/context/AuthContext";
-import { logActivity, saveScore } from "@/lib/study-store";
+import { addMistakes, estimateBand, logActivity, saveScore } from "@/lib/study-store";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -21,12 +21,17 @@ export function PracticeRunner({
   backHref,
   onBack,
   onResult,
+  onGraded,
+  recordMistakes = true,
   continueAction,
 }: {
   set: PracticeSet;
   backHref: string;
   onBack?: () => void;
   onResult?: (score: number, total: number) => void;
+  onGraded?: (results: { id: string; correct: boolean }[]) => void;
+  /** Set false when the set itself is a retry of the mistakes book. */
+  recordMistakes?: boolean;
   continueAction?: { label: string; onClick: () => void };
 }) {
   const lang = useLang();
@@ -76,14 +81,32 @@ export function PracticeRunner({
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
     setSpeaking(false);
     onResult?.(score, total);
+    onGraded?.(scoreQuestions(set.questions, answers).results);
     if (user) {
+      const at = new Date().toISOString();
       saveScore(user.uid, {
-        at: new Date().toISOString(),
+        at,
         kind: set.skill,
         label: set.title,
         score,
         total,
+        band: estimateBand(score, total),
       });
+      if (recordMistakes) {
+        const wrong = set.questions.filter((q) => !isCorrect(q, answers[q.id] ?? ""));
+        addMistakes(
+          user.uid,
+          wrong.map((q) => ({
+            key: `${set.id}:${q.id}`,
+            setId: set.id,
+            setTitle: set.title,
+            skill: set.skill,
+            question: q,
+            given: answers[q.id] ?? "",
+            at,
+          }))
+        );
+      }
       logActivity(user.uid, { practice: 1 });
     }
   };

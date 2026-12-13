@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Headphones, PenLine, SpellCheck, ArrowRight } from "lucide-react";
-import { practiceSets } from "@/content/ielts";
+import { BookOpen, Headphones, Mic, PenLine, SpellCheck, ArrowRight } from "lucide-react";
+import { practiceSets, speakingPrompts } from "@/content/ielts";
 import { getScores, type SavedScore } from "@/lib/study-store";
+import { BandTrend } from "@/components/study/band-trend";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
@@ -17,7 +18,7 @@ export default function PracticePage() {
   const [scores, setScores] = useState<SavedScore[]>([]);
 
   useEffect(() => {
-    if (user) setScores(getScores(user.uid).slice(0, 5));
+    if (user) setScores(getScores(user.uid));
   }, [user]);
 
   const cards = [
@@ -48,6 +49,13 @@ export default function PracticePage() {
       title: t("practiceWriting", lang),
       desc: t("writingPracticeDesc", lang),
       count: 3,
+    },
+    {
+      href: "/dashboard/practice/speaking",
+      icon: Mic,
+      title: t("practiceSpeaking", lang),
+      desc: t("speakingPracticeDesc", lang),
+      count: speakingPrompts.length,
     },
   ];
 
@@ -82,13 +90,15 @@ export default function PracticePage() {
         ))}
       </div>
 
+      <BandTrend scores={scores} />
+
       <div className="mt-2">
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t("recentScores", lang)}</h2>
         {scores.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noScoresYet", lang)}</p>
         ) : (
           <div className="divide-y rounded-lg border">
-            {scores.map((s, i) => (
+            {scores.slice(0, 5).map((s, i) => (
               <div key={`${s.at}-${i}`} className="flex items-center justify-between px-4 py-2 text-sm">
                 <div>
                   <p className="font-medium">{s.label}</p>

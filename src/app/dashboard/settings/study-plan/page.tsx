@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 import { getPlan, savePlan, getDaysToExam, type StudyPlan } from "@/lib/study-store";
+import { getSyncState, subscribeSyncState, type SyncState } from "@/lib/study-sync";
 
 const BANDS = ["5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0"];
 
@@ -18,6 +19,7 @@ export default function StudyPlanPage() {
   const { user } = useAuth();
   const [plan, setPlan] = useState<StudyPlan>({ examDate: "", targetBand: "6.5", dailyGoal: 10 });
   const [loaded, setLoaded] = useState(false);
+  const [syncState, setSyncState] = useState<SyncState>("idle");
 
   useEffect(() => {
     if (user) {
@@ -25,6 +27,11 @@ export default function StudyPlanPage() {
       setLoaded(true);
     }
   }, [user]);
+
+  useEffect(() => {
+    setSyncState(getSyncState());
+    return subscribeSyncState(setSyncState);
+  }, []);
 
   const days = getDaysToExam(plan);
   const wordsLeft = plan.dailyGoal * 7;
@@ -119,7 +126,15 @@ export default function StudyPlanPage() {
         </Card>
       )}
 
-      <p className="text-xs text-muted-foreground">{t("savedOnDevice", lang)}</p>
+      <p className="text-xs text-muted-foreground">
+        {syncState === "synced"
+          ? t("syncSaved", lang)
+          : syncState === "error"
+            ? t("syncFailed", lang)
+            : syncState === "syncing"
+              ? t("syncSaving", lang)
+              : t("savedOnDevice", lang)}
+      </p>
     </div>
   );
 }

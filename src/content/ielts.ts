@@ -540,6 +540,93 @@ export const practiceSets: PracticeSet[] = [
       },
     ],
   },
+  {
+    id: "reading-noise",
+    skill: "reading",
+    title: "Why Cities Are Getting Quieter",
+    level: "B2 · 8 questions",
+    minutes: 11,
+    intro: "Mixed question types with a longer academic passage.",
+    passage: [
+      "For most of the twentieth century, cities grew louder. Traffic, construction and aircraft noise rose steadily, and by the 1970s complaints about noise had become one of the most common reasons for contacting local authorities. Since then, however, measurements in several European cities have shown a slow decline in average daytime noise levels, even as the number of vehicles has increased.",
+      "Part of the explanation is technical. Modern engines and tyres are quieter than their predecessors, and electric vehicles remove the engine sound almost entirely. Road surfaces have improved too: porous asphalt absorbs sound instead of reflecting it, and can reduce traffic noise by several decibels. Buildings themselves have changed. Double glazing, required by building regulations in many countries since the 1980s, keeps street noise out of homes far more effectively than single glass.",
+      "Regulation has played a role as well. Night flights are restricted at many airports, and lorries are banned from some city centres at night. Speed limits of 30 kilometres per hour, now common in residential areas, reduce both the number and the severity of crashes, and produce less noise than 50 kilometres per hour on the same street.",
+      "Not everyone benefits equally. Noise levels remain high in poorer neighbourhoods, which are more often built beside major roads and railways, and quiet courtyards and parks are unevenly distributed. Researchers also warn that lower average noise does not always mean less annoyance: intermittent sounds, such as a single motorbike at night, disturb sleep more than steady background noise. The quiet city, in other words, is not yet a fair one.",
+    ],
+    questions: [
+      { id: "q1", type: "tfng", prompt: "Average daytime noise in some European cities has fallen since the 1970s.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: "TRUE", explanation: "Paragraph 1: measurements show \"a slow decline in average daytime noise levels\"." },
+      { id: "q2", type: "tfng", prompt: "The number of vehicles in European cities has decreased.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: "FALSE", explanation: "Paragraph 1 says noise fell \"even as the number of vehicles has increased\"." },
+      { id: "q3", type: "mcq", prompt: "What does porous asphalt do?", options: ["Reflects sound", "Absorbs sound", "Increases tyre noise", "Makes roads smoother"], answer: "Absorbs sound", explanation: "Paragraph 2: \"porous asphalt absorbs sound instead of reflecting it\"." },
+      { id: "q4", type: "gap", prompt: "Double glazing keeps street noise out of ______ more effectively.", answer: "homes|houses", explanation: "Paragraph 2: it \"keeps street noise out of homes\"." },
+      { id: "q5", type: "mcq", prompt: "Why are 30 km/h limits quieter than 50 km/h?", options: ["Cars use electric engines", "Fewer cars drive at night", "They reduce speed and crashes", "They only apply to lorries"], answer: "They reduce speed and crashes", explanation: "Paragraph 3 links the limit to fewer, less severe crashes and less noise." },
+      { id: "q6", type: "tfng", prompt: "Night flights are restricted at many airports.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: "TRUE", explanation: "Paragraph 3 gives this as an example of regulation." },
+      { id: "q7", type: "gap", prompt: "Noise levels stay high in poorer neighbourhoods, often built beside major roads and ______.", answer: "railways|railway lines", explanation: "Paragraph 4: \"beside major roads and railways\"." },
+      { id: "q8", type: "mcq", prompt: "What do researchers say about lower average noise?", options: ["It always means less annoyance", "Intermittent sounds can still disturb sleep", "It improves sleep for everyone", "It is easy to measure fairly"], answer: "Intermittent sounds can still disturb sleep", explanation: "Paragraph 4 warns that a single motorbike at night disturbs sleep more than steady noise." },
+    ],
+  },
+  {
+    id: "reading-multitasking",
+    skill: "reading",
+    title: "The Truth About Multitasking",
+    level: "B2 · 7 questions",
+    minutes: 9,
+    intro: "Short academic passage on attention and productivity.",
+    passage: [
+      "The human brain does not really do two demanding tasks at once. What feels like multitasking is usually rapid switching: attention moves from one task to the other and back, and each switch carries a small cost. Psychologists call this the switching cost, and it grows with the complexity of the tasks involved.",
+      "In one well-known experiment, students who wrote an essay while answering messages took significantly longer and produced weaker work than students who finished the essay first. The total time lost was not caused by the messages themselves, which took only a few minutes, but by the effort of returning to the original task. Similar studies of office workers found that after an interruption it can take more than twenty minutes to return to the same level of concentration.",
+      "Multitasking is not equally damaging for everyone. Simple, well-practised activities, such as walking while talking, are handled easily because one of them is automatic. The problem appears when both tasks need the same mental resources, for example reading a report while following a meeting. Age matters too: older adults tend to switch more slowly, although they are often better at ignoring irrelevant information.",
+      "Some researchers argue that the real skill is not doing more at once but choosing what to ignore. They recommend grouping similar tasks, turning off notifications during focused work, and writing down an interrupting thought instead of acting on it immediately. The aim is not to eliminate distraction, which is impossible, but to make the return cheaper.",
+    ],
+    questions: [
+      { id: "q1", type: "tfng", prompt: "The brain can genuinely perform two demanding tasks at the same time.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: "FALSE", explanation: "The first line says the brain does not really do two demanding tasks at once." },
+      { id: "q2", type: "mcq", prompt: "What is the 'switching cost'?", options: ["The price of new software", "The mental effort of changing tasks", "The time spent answering messages", "A type of office training"], answer: "The mental effort of changing tasks", explanation: "Paragraph 1 defines it as a small cost each time attention moves." },
+      { id: "q3", type: "gap", prompt: "Students who answered messages took longer and produced ______ work.", answer: "weaker|worse", explanation: "Paragraph 2: \"produced weaker work\"." },
+      { id: "q4", type: "tfng", prompt: "The time lost in the experiment was mainly caused by the messages themselves.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: "FALSE", explanation: "The passage says the loss came from the effort of returning to the task, not the messages." },
+      { id: "q5", type: "gap", prompt: "After an interruption, it can take more than ______ minutes to concentrate again.", answer: "twenty|20", explanation: "Paragraph 2: \"more than twenty minutes\"." },
+      { id: "q6", type: "mcq", prompt: "When is multitasking least harmful?", options: ["When both tasks are new", "When one task is automatic", "When the tasks are similar", "When there is no deadline"], answer: "When one task is automatic", explanation: "Paragraph 3: simple, practised activities are handled easily because one is automatic." },
+      { id: "q7", type: "mcq", prompt: "What do researchers recommend?", options: ["Eliminating all distraction", "Working on many tasks at once", "Writing down interrupting thoughts", "Avoiding all notifications permanently"], answer: "Writing down interrupting thoughts", explanation: "Last paragraph suggests noting an interrupting thought instead of acting on it." },
+    ],
+  },
+  {
+    id: "listening-library",
+    skill: "listening",
+    title: "Library Induction",
+    level: "B1 · 8 questions",
+    minutes: 10,
+    intro: "A library welcome talk. Listen for times, floors and rules.",
+    script:
+      "Welcome to the Northside Library. This short talk covers what you need for your first week. The library opens at eight thirty on weekdays and at ten on Saturdays. On Sundays we are closed. Your membership card is free if you live in the city. Bring proof of address, such as a utility bill, and a photo identity document. You can join at the desk on the ground floor. Books can be borrowed for three weeks. You can renew them online twice, but after that you must bring them back. If a book is late, the fine is twenty pence per day, up to a maximum of five pounds. The quiet study room is on the second floor, next to the local history collection. It cannot be booked; you simply take a seat. Group study rooms can be booked for two hours at a time, and you book them at the desk or through the website. Printing costs ten pence per page in black and white and thirty pence in colour. The printers are beside the computers on the first floor. Finally, there is a free conversation club every Thursday at six in the evening in the meeting room. It is open to all levels, and you do not need to register.",
+    questions: [
+      { id: "q1", type: "gap", prompt: "The library opens at ______ on weekdays.", answer: "eight thirty|8:30|8.30", explanation: "\"The library opens at eight thirty on weekdays\"." },
+      { id: "q2", type: "gap", prompt: "On Saturdays it opens at ______.", answer: "ten|10|10:00", explanation: "\"and at ten on Saturdays\"." },
+      { id: "q3", type: "mcq", prompt: "What do you need to join?", options: ["A student card", "Proof of address and photo ID", "A letter from an employer", "A library card from another city"], answer: "Proof of address and photo ID", explanation: "\"proof of address... and a photo identity document\"." },
+      { id: "q4", type: "gap", prompt: "Books can be borrowed for ______ weeks.", answer: "three|3", explanation: "\"Books can be borrowed for three weeks\"." },
+      { id: "q5", type: "mcq", prompt: "How many times can you renew a book online?", options: ["Once", "Twice", "Three times", "Unlimited"], answer: "Twice", explanation: "\"You can renew them online twice\"." },
+      { id: "q6", type: "mcq", prompt: "Where is the quiet study room?", options: ["Ground floor", "First floor", "Second floor", "In the meeting room"], answer: "Second floor", explanation: "\"The quiet study room is on the second floor\"." },
+      { id: "q7", type: "gap", prompt: "Colour printing costs ______ pence per page.", answer: "thirty|30", explanation: "\"thirty pence in colour\"." },
+      { id: "q8", type: "mcq", prompt: "When is the conversation club?", options: ["Tuesday at six", "Thursday at six", "Thursday at eight", "Saturday at ten"], answer: "Thursday at six", explanation: "\"every Thursday at six in the evening\"." },
+    ],
+  },
+  {
+    id: "listening-ticket",
+    skill: "listening",
+    title: "Changing a Train Ticket",
+    level: "B1 · 8 questions",
+    minutes: 9,
+    intro: "A phone conversation about a ticket change. Listen for prices, times and conditions.",
+    script:
+      "Good afternoon, National Rail customer service. Hello, I have a ticket to Manchester for Friday but I need to travel on Saturday instead. That is fine. Can I have your booking reference? Yes, it is M R four seven two nine. Thank you. Your ticket is an off-peak return, so the change fee is ten pounds. If you had an advance ticket, the fee would be fifteen pounds and you would also pay any difference in fare. Is there a train on Saturday morning? There is one at seven fifteen, one at eight forty and one at ten past nine. The eight forty is the fastest, arriving at eleven twenty. Let us do the eight forty. That is confirmed. The new ticket will be sent by email within fifteen minutes. Please travel with the same card you used to book. One more thing, can I take a bicycle? Yes, but you must reserve a space, and there are only four spaces on that train. There is no charge. And is there a buffet car? There is no buffet on Saturday services, but you can buy drinks from the trolley. Perfect, thank you.",
+    questions: [
+      { id: "q1", type: "gap", prompt: "Booking reference: MR ______.", answer: "4729", explanation: "The reference is spelled M R four seven two nine." },
+      { id: "q2", type: "mcq", prompt: "What type of ticket does the caller have?", options: ["Advance single", "Off-peak return", "Anytime return", "Season ticket"], answer: "Off-peak return", explanation: "\"Your ticket is an off-peak return\"." },
+      { id: "q3", type: "gap", prompt: "The change fee is £______.", answer: "ten|10", explanation: "\"the change fee is ten pounds\"." },
+      { id: "q4", type: "mcq", prompt: "What would an advance ticket fee be?", options: ["£5", "£10", "£15", "£20"], answer: "£15", explanation: "\"the fee would be fifteen pounds\"." },
+      { id: "q5", type: "mcq", prompt: "Which train does the caller choose?", options: ["7:15", "8:40", "9:10", "11:20"], answer: "8:40", explanation: "The caller picks \"the eight forty\", the fastest." },
+      { id: "q6", type: "gap", prompt: "The new ticket arrives by email within ______ minutes.", answer: "fifteen|15", explanation: "\"within fifteen minutes\"." },
+      { id: "q7", type: "mcq", prompt: "What must you do to take a bicycle?", options: ["Pay £4", "Reserve a space", "Remove the front wheel", "Travel in first class"], answer: "Reserve a space", explanation: "\"you must reserve a space\", free of charge." },
+      { id: "q8", type: "tfng", prompt: "There is a buffet car on Saturday services.", options: ["TRUE", "FALSE", "NOT GIVEN"], answer: "FALSE", explanation: "\"There is no buffet on Saturday services\"." },
+    ],
+  },
 ];
 
 export const writingPrompts = [
@@ -735,5 +822,87 @@ export const learnLessons = [
       { heading: "Word form", body: "\"economic\" (adjective) versus \"economy\" (noun) versus \"economically\" (adverb)." },
     ],
     tips: ["Keep the last 3 minutes to check articles and plurals.", "Short clear sentences score better than long broken ones."],
+  },
+];
+
+export type SpeakingPrompt = {
+  id: string;
+  part: 1 | 2 | 3;
+  title: string;
+  cue: string;
+  questions: string[];
+  prepSeconds: number;
+  speakSeconds: number;
+};
+
+export const speakingPrompts: SpeakingPrompt[] = [
+  {
+    id: "p1-hometown",
+    part: 1,
+    title: "Hometown",
+    cue: "Part 1 interview: answer each question in two or three sentences.",
+    questions: [
+      "Where is your hometown?",
+      "What do you like most about it?",
+      "Has it changed much in recent years?",
+      "Would you like to live there in the future?",
+    ],
+    prepSeconds: 0,
+    speakSeconds: 60,
+  },
+  {
+    id: "p1-study",
+    part: 1,
+    title: "Work and study",
+    cue: "Part 1 interview: keep answers natural and specific.",
+    questions: [
+      "Do you work or are you a student?",
+      "What do you enjoy about it?",
+      "Why did you choose this subject or job?",
+      "What would you like to do in the next few years?",
+    ],
+    prepSeconds: 0,
+    speakSeconds: 60,
+  },
+  {
+    id: "p2-place",
+    part: 2,
+    title: "A place to study",
+    cue: "Describe a place where you like to study or work. You should say: where it is, what it looks like, what you do there, and explain why you like it.",
+    questions: ["Describe a place where you like to study or work."],
+    prepSeconds: 60,
+    speakSeconds: 120,
+  },
+  {
+    id: "p2-person",
+    part: 2,
+    title: "A person who encouraged you",
+    cue: "Describe a person who encouraged you to do something. You should say: who they are, how you know them, what they encouraged you to do, and explain how you felt about it.",
+    questions: ["Describe a person who encouraged you to do something."],
+    prepSeconds: 60,
+    speakSeconds: 120,
+  },
+  {
+    id: "p2-skill",
+    part: 2,
+    title: "A skill you want to learn",
+    cue: "Describe a skill you would like to learn. You should say: what it is, why you want to learn it, how you would learn it, and explain how it would change your life.",
+    questions: ["Describe a skill you would like to learn."],
+    prepSeconds: 60,
+    speakSeconds: 120,
+  },
+  {
+    id: "p3-education",
+    part: 3,
+    title: "Education and society",
+    cue: "Part 3 discussion: give an opinion, a reason and an example.",
+    questions: [
+      "Should university education be free for everyone?",
+      "How has online learning changed education?",
+      "Do exams measure ability fairly?",
+      "What skills should schools teach that they do not teach now?",
+    ],
+    prepSeconds: 0,
+    speakSeconds: 120,
   },
 ];

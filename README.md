@@ -8,6 +8,14 @@ VocabTracker is an advanced vocabulary tracking application designed to help use
 -   **AI-Powered Auto-Fill**: Automatically generate meanings, contextual usage examples, synonyms, antonyms, CEFR levels, and topics for new words using integrated AI (Claude 3.5 Sonnet / GPT via Puter.js and Google Gemini).
 -   **Spaced Repetition System (SRS)**: Smart practice mode that schedules reviews based on your performance (Easy, Hard, Fail) to ensure long-term retention.
 -   **Practice Mode**: Interactive flashcards with a beautiful Batik-themed interface for engaging review sessions.
+-   **IELTS Practice Lab**: Reading, Listening (browser text-to-speech), Grammar and Writing sets with scoring, explanations and AI band feedback.
+-   **Speaking Lab**: Record or type answers to Part 1/2/3 prompts and get an AI transcript, four criteria and a speaking band.
+-   **Mistakes Book**: Every wrong practice answer is saved automatically; retry them and they disappear once answered correctly.
+-   **Band Trend**: Chart of Reading, Listening, Grammar, Writing and Speaking bands over time.
+-   **Learn Roadmap & Mini Mock Test**: Eight guided lessons plus a staged Listening → Reading → Writing mock with band estimates.
+-   **Bulk Import**: Paste up to 30 words, let AI fill the details, then save them all to the bank at once.
+-   **Installable PWA**: Add to home screen, offline fallback page and cached practice pages.
+-   **Cloud Study Sync**: Study plan, streak, activity, scores, lessons and mistakes sync to the signed-in user's Firestore data.
 -   **Vocabulary Bank**: A comprehensive table view to manage, search, filter, and edit your vocabulary collection.
 -   **Secure Authentication**: User accounts managed via Firebase Authentication (Google Sign-In & Email/Password).
 
