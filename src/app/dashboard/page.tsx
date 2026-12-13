@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 
-import { Book, Clock, TrendingUp } from "lucide-react";
+import { Book, Clock, Flame, Target, TrendingUp, CalendarClock } from "lucide-react";
 import Link from "next/link";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
@@ -16,14 +16,43 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { VocabDataTable } from "@/components/vocab-data-table";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Progress } from "@/components/ui/progress";
+import { getActivity, getDaysToExam, getPlan, getStreak, getWordsToday } from "@/lib/study-store";
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
   const lang = useLang();
   const router = useRouter();
   const [vocabs, setVocabs] = useState<Vocabulary[]>([]);
-
   const [loading, setLoading] = useState(true);
+  const [study, setStudy] = useState<{
+    streak: number;
+    wordsToday: number;
+    goal: number;
+    due: number;
+    daysLeft: number | null;
+    targetBand: string;
+  }>({ streak: 0, wordsToday: 0, goal: 10, due: 0, daysLeft: null, targetBand: "6.5" });
+
+  useEffect(() => {
+    if (!user) return;
+    const plan = getPlan(user.uid);
+    const log = getActivity(user.uid);
+    const now = Date.now();
+    const due = vocabs.filter((v) => {
+      const raw = v.nextReviewAt as unknown as { toDate?: () => Date } | null;
+      const time = raw && typeof raw.toDate === "function" ? raw.toDate().getTime() : 0;
+      return time <= now;
+    }).length;
+    setStudy({
+      streak: getStreak(log),
+      wordsToday: getWordsToday(log),
+      goal: plan.dailyGoal,
+      due,
+      daysLeft: getDaysToExam(plan),
+      targetBand: plan.targetBand,
+    });
+  }, [user, vocabs]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -110,6 +139,68 @@ export default function Dashboard() {
         <h1 className="text-2xl font-bold tracking-tight">{t("dashboard", lang)}</h1>
         <p className="text-sm text-muted-foreground">{t("dashboardSubtitle", lang)}</p>
       </div>
+      {/* Today: review queue, streak, exam countdown */}
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+        <Card className="bg-muted/50 rounded-xl border-0 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("reviewToday", lang)}</CardTitle>
+            <Book className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="text-3xl font-bold">{study.due}</div>
+            <p className="text-xs text-muted-foreground">{study.due === 0 ? t("noReviewsDue", lang) : t("wordsDueToday", lang)}</p>
+            <Button size="sm" asChild className="bg-indigo-600 hover:bg-indigo-700">
+              <Link href="/dashboard/review">{study.due === 0 ? t("openReview", lang) : t("startReview", lang)}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-muted/50 rounded-xl border-0 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("streak", lang)}</CardTitle>
+            <Flame className="h-4 w-4 text-orange-500" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="text-3xl font-bold">
+              {study.streak} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span>
+            </div>
+            <div className="space-y-1">
+              <Progress value={Math.min(100, (study.wordsToday / Math.max(1, study.goal)) * 100)} />
+              <p className="text-xs text-muted-foreground">
+                {study.wordsToday} / {study.goal} {t("wordsToday", lang)}
+              </p>
+            </div>
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/dashboard/settings/study-plan">{t("editGoal", lang)}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-muted/50 rounded-xl border-0 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("examCountdown", lang)}</CardTitle>
+            <CalendarClock className="h-4 w-4 text-indigo-500" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {study.daysLeft === null ? (
+              <p className="text-sm text-muted-foreground">{t("noExamDate", lang)}</p>
+            ) : (
+              <>
+                <div className="text-3xl font-bold">
+                  {Math.max(0, study.daysLeft)} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span>
+                </div>
+                <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Target className="h-3 w-3" /> {t("targetBand", lang)} {study.targetBand}
+                </p>
+              </>
+            )}
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/dashboard/settings/study-plan">{t("setExamDate", lang)}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Responsive grid: 1 column on mobile, 3 columns on desktop */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {/* Stat 1: Total Words Learned */}

@@ -127,6 +127,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     { title: t("bankWord", lang), url: "/dashboard/bank", icon: LibraryBig, items: [
       { title: t("addNewWord", lang), url: "/dashboard/vocab/add" },
       { title: t("wordList", lang), url: "/dashboard/bank" },
+      { title: t("reviewToday", lang), url: "/dashboard/review" },
     ]},
     { title: t("gamification", lang), url: "/dashboard/gamification", icon: BookOpen, items: [
       { title: t("flashcards", lang), url: "/dashboard/gamification/flashcards" },
@@ -134,7 +135,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("matching", lang), url: "/dashboard/gamification/matching" },
     ]},
     { title: t("learn", lang), url: "/dashboard/learn", icon: GraduationCap },
-    { title: t("practice", lang), url: "/dashboard/practice", icon: Dumbbell },
+    { title: t("practice", lang), url: "/dashboard/practice", icon: Dumbbell, items: [
+      { title: t("practiceReading", lang), url: "/dashboard/practice/reading" },
+      { title: t("practiceListening", lang), url: "/dashboard/practice/listening" },
+      { title: t("practiceGrammar", lang), url: "/dashboard/practice/grammar" },
+      { title: t("practiceWriting", lang), url: "/dashboard/practice/writing" },
+    ]},
     { title: t("mockTest", lang), url: "/dashboard/mock-test", icon: ClipboardCheck },
     { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
     { title: t("settings", lang), url: "/dashboard/settings/security", icon: Settings2, items: [
@@ -142,6 +148,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("changeTheme", lang), url: "/dashboard/settings/theme" },
       { title: t("changeLanguage", lang), url: "/dashboard/settings/language" },
       { title: t("addApiKey", lang), url: "/dashboard/settings/api-key" },
+      { title: t("studyPlan", lang), url: "/dashboard/settings/study-plan" },
     ]},
   ];
 
