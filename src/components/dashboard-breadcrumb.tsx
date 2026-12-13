@@ -90,18 +90,18 @@ export function DashboardBreadcrumb() {
   }
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList>
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap whitespace-nowrap">
         {crumbs.map((c, i) => {
           const isLast = i === crumbs.length - 1;
           return (
             <React.Fragment key={`${c.label}-${i}`}>
-              {i > 0 && <BreadcrumbSeparator />}
-              <BreadcrumbItem>
+              {i > 0 && <BreadcrumbSeparator className="shrink-0" />}
+              <BreadcrumbItem className="min-w-0">
                 {isLast || !c.href ? (
-                  <BreadcrumbPage>{c.label}</BreadcrumbPage>
+                  <BreadcrumbPage className="max-w-[60vw] truncate sm:max-w-none">{c.label}</BreadcrumbPage>
                 ) : (
-                  <BreadcrumbLink href={c.href}>{c.label}</BreadcrumbLink>
+                  <BreadcrumbLink href={c.href} className="max-w-[35vw] truncate sm:max-w-none">{c.label}</BreadcrumbLink>
                 )}
               </BreadcrumbItem>
             </React.Fragment>

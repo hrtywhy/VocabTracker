@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, CheckCircle, HelpCircle, Volume2, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GENERIC_DISTRACTORS } from "@/data/genericDistractors";
+import { useLang } from "@/hooks/use-lang";
+import { t } from "@/lib/i18n";
 
 
 interface QuizData {
@@ -19,6 +21,7 @@ interface QuizData {
 
 export default function PracticePage() {
     const { user } = useAuth();
+    const lang = useLang();
     const router = useRouter();
 
     // Original State
@@ -313,16 +316,16 @@ export default function PracticePage() {
                 {!loading && !finished && (
                     <div className="bg-white dark:bg-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-100 dark:border-border flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
                         <div className="flex flex-col gap-1 w-full md:w-auto">
-                            <h2 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-foreground">Your Progress</h2>
-                            <p className="text-slate-400 text-xs sm:text-sm font-medium">Keep it up, you&apos;re doing great!</p>
+                            <h2 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-foreground">{t("yourProgress", lang)}</h2>
+                            <p className="text-slate-400 dark:text-muted-foreground text-xs sm:text-sm font-medium">{t("keepItUp", lang)}</p>
                         </div>
 
                         <div className="w-full md:w-1/2 flex flex-col gap-2">
                             <div className="flex justify-between items-center text-sm font-bold">
-                                <span className="text-indigo-600">{currentIndex} / {reviews.length} studied</span>
-                                <span className="text-slate-400">{progressPercentage}% complete</span>
+                                <span className="text-indigo-600">{currentIndex} / {reviews.length} {t("studied", lang)}</span>
+                                <span className="text-slate-400 dark:text-muted-foreground">{progressPercentage}% {t("complete", lang)}</span>
                             </div>
-                            <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div className="h-3 w-full bg-slate-100 dark:bg-muted rounded-full overflow-hidden">
                                 <div
                                     className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500 ease-out"
                                     style={{ width: `${progressPercentage}%` }}
@@ -338,19 +341,19 @@ export default function PracticePage() {
                 ) : finished ? (
                     <div className="bg-white dark:bg-card rounded-3xl p-12 text-center shadow-lg border border-slate-100 dark:border-border animate-in fade-in slide-in-from-bottom-4">
                         <CheckCircle className="h-24 w-24 text-emerald-500 mx-auto mb-6" />
-                        <h2 className="text-3xl font-black text-slate-800 dark:text-foreground mb-2">All Caught Up!</h2>
-                        <p className="text-slate-500 dark:text-muted-foreground mb-8 text-lg">You&apos;ve reviewed all your due words for today.</p>
+                        <h2 className="text-3xl font-black text-slate-800 dark:text-foreground mb-2">{t("allCaughtUp", lang)}</h2>
+                        <p className="text-slate-500 dark:text-muted-foreground mb-8 text-lg">{t("reviewedAll", lang)}</p>
                         <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8 py-6 text-lg font-bold shadow-xl shadow-indigo-200">
-                            Back to Dashboard
+                            {t("backToDashboard", lang)}
                         </Button>
                     </div>
                 ) : reviews.length === 0 ? (
                     <div className="bg-white dark:bg-card rounded-3xl p-12 text-center shadow-lg border border-slate-100 dark:border-border">
                         <RefreshCw className="h-20 w-20 text-indigo-200 mx-auto mb-6" />
-                        <h2 className="text-2xl font-bold text-slate-800 dark:text-foreground mb-2">No reviews due</h2>
-                        <p className="text-slate-500 dark:text-muted-foreground mb-8">Check back later or add new words to your collection.</p>
+                        <h2 className="text-2xl font-bold text-slate-800 dark:text-foreground mb-2">{t("noReviewsDue", lang)}</h2>
+                        <p className="text-slate-500 dark:text-muted-foreground mb-8">{t("checkBackLater", lang)}</p>
                         <Button onClick={() => router.push("/dashboard/vocab/add")} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8">
-                            Add New Words
+                            {t("addNewWords", lang)}
                         </Button>
                     </div>
                 ) : (
@@ -373,17 +376,17 @@ export default function PracticePage() {
                                             /* FRONT OF CARD */
                                             <div className="w-full flex-col flex items-center gap-4 sm:gap-6 animate-in fade-in zoom-in duration-300">
                                                 {/* Part of Speech Pill */}
-                                                <span className="px-3 sm:px-4 py-1 sm:py-1.5 bg-indigo-50 text-indigo-600 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider inline-block mb-2 sm:mb-4">
+                                                <span className="px-3 sm:px-4 py-1 sm:py-1.5 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-300 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider inline-block mb-2 sm:mb-4">
                                                     {currentWord.partOfSpeech}
                                                 </span>
 
                                                 {/* Main Word */}
-                                                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight mb-2">
+                                                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-foreground tracking-tight mb-2">
                                                     {currentWord.word}
                                                 </h1>
 
                                                 {/* Phonetic */}
-                                                <p className="text-base sm:text-lg md:text-xl text-slate-400 font-serif italic mb-4 sm:mb-6 md:mb-8">
+                                                <p className="text-base sm:text-lg md:text-xl text-slate-400 dark:text-muted-foreground dark:text-muted-foreground font-serif italic mb-4 sm:mb-6 md:mb-8">
                                                     {currentWord.phonetic || `/${currentWord.word.toLowerCase()}/`}
                                                 </p>
 
@@ -393,16 +396,16 @@ export default function PracticePage() {
                                                     className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-bold shadow-lg shadow-indigo-200 gap-2 sm:gap-3 transition-transform active:scale-95"
                                                 >
                                                     <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" />
-                                                    Pronounce
+                                                    {t("pronounce", lang) ?? "Pronounce"}
                                                 </Button>
 
                                                 {/* Helper Text */}
                                                 <div
-                                                    className="mt-4 sm:mt-6 md:mt-8 text-slate-400 text-xs sm:text-sm font-medium flex items-center gap-2 cursor-pointer hover:text-indigo-500 transition-colors"
+                                                    className="mt-4 sm:mt-6 md:mt-8 text-slate-400 dark:text-muted-foreground text-xs sm:text-sm font-medium flex items-center gap-2 cursor-pointer hover:text-indigo-500 transition-colors"
                                                     onClick={() => setShowAnswer(true)}
                                                 >
                                                     <HelpCircle className="w-4 h-4" />
-                                                    Click card to see definition
+                                                    {t("tapToFlip", lang)}
                                                 </div>
                                             </div>
                                         ) : (
@@ -411,8 +414,8 @@ export default function PracticePage() {
                                                 <div className="space-y-4 sm:space-y-6">
                                                     <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-foreground">{currentWord.word}</h2>
 
-                                                    <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl sm:rounded-2xl text-left border border-indigo-100">
-                                                        <p className="text-indigo-900 text-base sm:text-lg font-medium leading-relaxed">{currentWord.meaning}</p>
+                                                    <div className="bg-indigo-50 dark:bg-indigo-950/20 p-4 sm:p-6 rounded-xl sm:rounded-2xl text-left border border-indigo-100 dark:border-indigo-900/40">
+                                                        <p className="text-indigo-900 dark:text-indigo-100 text-base sm:text-lg font-medium leading-relaxed">{currentWord.meaning}</p>
                                                     </div>
 
                                                     <div className="text-left space-y-4">
@@ -431,17 +434,17 @@ export default function PracticePage() {
 
                                                 {/* RATING ACTIONS - Integrated at bottom of back card */}
                                                 <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-slate-100 dark:border-border w-full">
-                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-red-100 bg-red-50 text-red-600 hover:bg-red-100 hover:border-red-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('fail')}>
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-red-100 dark:border-red-900/40 bg-red-50 dark:bg-red-950/30 text-red-600 hover:bg-red-100 hover:border-red-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('fail')}>
                                                         <span className="font-black text-base sm:text-lg">1</span>
-                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">Review Tmrw</span>
+                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">{t("fail", lang)}</span>
                                                     </Button>
-                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-amber-100 bg-amber-50 text-amber-600 hover:bg-amber-100 hover:border-amber-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('hard')}>
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-amber-100 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-950/30 text-amber-600 hover:bg-amber-100 hover:border-amber-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('hard')}>
                                                         <span className="font-black text-base sm:text-lg">2</span>
-                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">Hard (3d)</span>
+                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">{t("hard", lang)}</span>
                                                     </Button>
-                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-emerald-100 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:border-emerald-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('easy')}>
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-emerald-100 dark:border-emerald-900/40 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 hover:bg-emerald-100 hover:border-emerald-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('easy')}>
                                                         <span className="font-black text-base sm:text-lg">3</span>
-                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">Easy (7d)</span>
+                                                        <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">{t("easy", lang)}</span>
                                                     </Button>
                                                 </div>
                                             </div>
@@ -449,8 +452,8 @@ export default function PracticePage() {
                                     </div>
 
                                     {/* Decorative gradients */}
-                                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 -z-10 pointer-events-none" />
-                                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-50/50 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 -z-10 pointer-events-none" />
+                                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50/50 dark:bg-indigo-950/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 -z-10 pointer-events-none" />
+                                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-50/50 dark:bg-purple-950/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 -z-10 pointer-events-none" />
                                 </div>
 
                                 {/* 3️⃣ Navigation Controls (Bottom of Card Container) */}
@@ -459,13 +462,13 @@ export default function PracticePage() {
                                         variant="outline"
                                         onClick={prevCard}
                                         disabled={currentIndex === 0}
-                                        className="rounded-full border-slate-200 text-slate-500 dark:text-muted-foreground hover:text-indigo-600 hover:border-indigo-200 w-10 h-10 sm:w-12 sm:h-12 p-0"
+                                        className="rounded-full border-slate-200 dark:border-border text-slate-500 dark:text-muted-foreground dark:text-muted-foreground hover:text-indigo-600 hover:border-indigo-200 w-10 h-10 sm:w-12 sm:h-12 p-0"
                                     >
                                         <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </Button>
 
-                                    <span className="text-slate-400 font-bold text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest">
-                                        Card {currentIndex + 1} of {reviews.length}
+                                    <span className="text-slate-400 dark:text-muted-foreground font-bold text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest">
+                                        {currentIndex + 1} / {reviews.length}
                                     </span>
 
                                     <Button
@@ -489,12 +492,12 @@ export default function PracticePage() {
                                     {/* Quiz Header */}
                                     <div className="text-center space-y-2 mb-8">
                                         <span className="uppercase text-xs font-bold text-indigo-500 tracking-widest bg-indigo-50 px-3 py-1 rounded-full">
-                                            Mini Quiz • Step {quizStep + 1}/3
+{t("question", lang)} • {quizStep + 1}/3
                                         </span>
                                         <h3 className="text-2xl font-black text-slate-800 dark:text-foreground tracking-tight mt-4">
-                                            {quizStep === 0 && "What does it mean?"}
-                                            {quizStep === 1 && "Fill in the blank"}
-                                            {quizStep === 2 && "True or False?"}
+                                            {quizStep === 0 && t("whatDoesItMean", lang)}
+                                            {quizStep === 1 && t("fillInBlank", lang)}
+                                            {quizStep === 2 && t("trueFalse", lang)}
                                         </h3>
                                     </div>
 
@@ -538,7 +541,7 @@ export default function PracticePage() {
                                                     type="text"
                                                     value={fillInput}
                                                     onChange={(e) => setFillInput(e.target.value)}
-                                                    placeholder="Type the missing word..."
+                                                    placeholder={t("typeMissingWord", lang)}
                                                     className={cn(
                                                         "w-full p-5 rounded-xl border-2 border-slate-200 outline-none focus:border-indigo-500 transition-all font-bold text-center text-xl shadow-sm",
                                                         quizFeedback === "correct" && "border-emerald-500 bg-emerald-50 text-emerald-700",
@@ -546,7 +549,7 @@ export default function PracticePage() {
                                                     )}
                                                 />
                                                 <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-14 text-lg rounded-xl shadow-lg shadow-indigo-200">
-                                                    Check Answer
+                                                    {t("check", lang)}
                                                 </Button>
                                             </div>
                                         </form>
@@ -572,7 +575,7 @@ export default function PracticePage() {
                                                     )}
                                                     onClick={() => handleTF(true)}
                                                 >
-                                                    True
+                                                    {t("trueLabel", lang)}
                                                 </button>
                                                 <button
                                                     className={cn(
@@ -585,7 +588,7 @@ export default function PracticePage() {
                                                     )}
                                                     onClick={() => handleTF(false)}
                                                 >
-                                                    False
+                                                    {t("falseLabel", lang)}
                                                 </button>
                                             </div>
                                         </div>
@@ -595,9 +598,9 @@ export default function PracticePage() {
                         )}
 
                         {/* 4️⃣ Footer Hint Section */}
-                        <div className="mt-6 sm:mt-8 bg-slate-100/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center border border-slate-200/50 flex items-center justify-center gap-2 text-slate-400 text-xs sm:text-sm font-medium">
+                        <div className="mt-6 sm:mt-8 bg-slate-100/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center border border-slate-200/50 flex items-center justify-center gap-2 text-slate-400 dark:text-muted-foreground text-xs sm:text-sm font-medium">
                             <Volume2 className="w-4 h-4 opacity-50" />
-                            Click the speaker icon on any card to hear pronunciation
+                            {t("speakerHint", lang)}
                         </div>
                     </>
                 )}

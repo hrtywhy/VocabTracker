@@ -6,6 +6,8 @@ import { Switch } from "@/components/ui/switch";
 import Link from "next/link";
 import { RefreshCw, Clock, Volume2, VolumeX, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/hooks/use-lang";
+import { t } from "@/lib/i18n";
 
 interface GameHeaderProps {
     level: number;
@@ -31,6 +33,9 @@ export function GameHeader({
     setAudioEnabled,
     onReset,
 }: GameHeaderProps) {
+    const lang = useLang();
+    const diffKey = difficulty.toLowerCase() as "easy" | "medium" | "hard";
+    const diffLabel = diffKey === "easy" || diffKey === "medium" || diffKey === "hard" ? t(diffKey, lang) : difficulty;
 
     const formatTime = (seconds: number) => {
         const m = Math.floor(seconds / 60);
@@ -52,7 +57,7 @@ export function GameHeader({
                 <div className="text-center md:text-left">
                     <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
                         <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                            Level {level}
+                            {t("level", lang)} {level}
                         </span>
                         {/* Audio Toggle inline with level or below? Inline helps access. */}
                         <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-muted px-2 py-0.5 rounded-full border border-slate-100 dark:border-border ml-2">
@@ -66,9 +71,9 @@ export function GameHeader({
                     </div>
 
                     <h1 className="text-2xl md:text-3xl font-black text-slate-800 dark:text-foreground tracking-tight">
-                        Difficult {difficulty} <span className="text-indigo-400">:</span> {topic}
+                        {t("difficult", lang)} {diffLabel} <span className="text-indigo-400">:</span> {topic}
                     </h1>
-                    <p className="text-slate-500 dark:text-muted-foreground mt-1 font-medium text-sm">Match items to clear the board.</p>
+                    <p className="text-slate-500 dark:text-muted-foreground mt-1 font-medium text-sm">{t("matchBoardDesc", lang)}</p>
                 </div>
             </div>
 
@@ -84,7 +89,7 @@ export function GameHeader({
                 {/* Score Circle */}
                 <div className="flex items-center justify-center w-16 h-16 rounded-full bg-indigo-50 border-2 border-indigo-100 relative">
                     <div className="flex flex-col items-center">
-                        <span className="text-xs font-bold text-indigo-300 uppercase leading-none">Score</span>
+                        <span className="text-xs font-bold text-indigo-300 uppercase leading-none">{t("score", lang)}</span>
                         <span className="text-xl font-black text-indigo-600 leading-none">{score}/{total}</span>
                     </div>
                 </div>
@@ -95,7 +100,7 @@ export function GameHeader({
                     size="icon"
                     className="rounded-full h-12 w-12 border-2 hover:bg-white dark:hover:bg-muted hover:text-indigo-600 hover:border-indigo-200 transition-all ml-2"
                     onClick={onReset}
-                    title="Reset Level"
+                    title={t("resetLevel", lang)}
                 >
                     <RefreshCw className="h-5 w-5" />
                 </Button>

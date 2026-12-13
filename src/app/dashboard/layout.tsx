@@ -2,6 +2,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import {
     SidebarInset,
     SidebarProvider,
+    SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb"
 
@@ -14,8 +15,9 @@ export default function DashboardLayout({
         <SidebarProvider>
             <AppSidebar />
             <SidebarInset>
-                <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-                    <div className="flex items-center gap-2 px-4">
+                <header className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-2 border-b border-border/60 bg-background/85 px-2 pt-[env(safe-area-inset-top)] backdrop-blur md:min-h-16 md:px-4">
+                    <SidebarTrigger className="shrink-0 md:hidden" />
+                    <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
                         <DashboardBreadcrumb />
                     </div>
                 </header>

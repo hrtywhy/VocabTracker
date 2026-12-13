@@ -8,6 +8,8 @@ import { ArrowLeft, CheckCircle2, XCircle, RefreshCcw, HelpCircle, Lightbulb } f
 import Link from "next/link";
 import confetti from "canvas-confetti";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/hooks/use-lang";
+import { t } from "@/lib/i18n";
 
 type Question = {
     id: number;
@@ -91,6 +93,7 @@ const QUESTIONS: Question[] = [
 ];
 
 export default function FillBlanksPage() {
+    const lang = useLang();
     const [answers, setAnswers] = useState<Record<number, string>>({});
     const [submitted, setSubmitted] = useState(false);
     const [score, setScore] = useState(0);
@@ -150,24 +153,24 @@ export default function FillBlanksPage() {
                 <div className="bg-white dark:bg-card rounded-[2.5rem] p-8 shadow-sm border border-indigo-50 dark:border-border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
 
                     {/* Decor Background */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 dark:bg-indigo-950/20 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
 
                     {/* Left: Title & Info */}
                     <div className="flex items-center gap-6 z-10 w-full md:w-auto">
-                        <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 h-10 w-10 text-slate-500 dark:text-muted-foreground")}>
+                        <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 dark:hover:bg-muted h-10 w-10 text-slate-500 dark:text-muted-foreground")}>
                             <ArrowLeft className="h-6 w-6" />
                         </Link>
                         <div className="text-center md:text-left">
                             <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                                <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                                    Band 9
+                                <span className="bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                                    {t("band9", lang)}
                                 </span>
                             </div>
 
                             <h1 className="text-2xl md:text-3xl font-black text-slate-800 dark:text-foreground tracking-tight">
-                                Vocab Mastery <span className="text-indigo-400">:</span> Fill Blanks
+                                {t("vocabMasteryFill", lang)}
                             </h1>
-                            <p className="text-slate-500 dark:text-muted-foreground mt-1 font-medium text-sm">Complete the sentences correctly.</p>
+                            <p className="text-slate-500 dark:text-muted-foreground mt-1 font-medium text-sm">{t("completeSentences", lang)}</p>
                         </div>
                     </div>
 
@@ -175,7 +178,7 @@ export default function FillBlanksPage() {
                     <div className="flex items-center justify-center gap-4 z-10">
                         <div className="flex items-center justify-center w-20 h-20 rounded-full bg-indigo-50 border-2 border-indigo-100 relative">
                             <div className="flex flex-col items-center">
-                                <span className="text-xs font-bold text-indigo-300 uppercase leading-none mb-1">Score</span>
+                                <span className="text-xs font-bold text-indigo-300 uppercase leading-none mb-1">{t("score", lang)}</span>
                                 <span className={cn("text-2xl font-black leading-none", score === QUESTIONS.length ? "text-green-600" : "text-indigo-600")}>
                                     {score}/{QUESTIONS.length}
                                 </span>
@@ -189,11 +192,10 @@ export default function FillBlanksPage() {
                     <div className="relative z-10">
                         <h2 className="text-xl font-bold flex items-center gap-2 mb-2">
                             <HelpCircle className="h-5 w-5 opacity-80" />
-                            How to play
+                            {t("howToPlay", lang)}
                         </h2>
                         <p className="opacity-90 leading-relaxed">
-                            Fill in the blanks with the correct Band 9 vocabulary words.
-                            Read the hints carefully to guess the word that fits perfectly in the context.
+                            {t("fillBlanksHow", lang)}
                         </p>
                     </div>
                     <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-white/10 to-transparent pointer-events-none" />
@@ -239,9 +241,9 @@ export default function FillBlanksPage() {
                                                             "h-8 border-0 border-b-2 rounded-none px-1 py-0 focus-visible:ring-0 text-center font-bold bg-transparent transition-colors w-full",
                                                             isCorrect ? "border-green-500 text-green-700 pointer-events-none" :
                                                                 isWrong ? "border-red-400 text-red-600" :
-                                                                    "border-slate-300 focus:border-indigo-50 dark:border-border0 text-indigo-900 placeholder:text-slate-300"
+                                                                    "border-slate-300 dark:border-border focus:border-indigo-500 text-indigo-900 dark:text-foreground placeholder:text-slate-300"
                                                         )}
-                                                        placeholder="type here..."
+                                                        placeholder={t("typeHere", lang)}
                                                         autoComplete="off"
                                                     />
                                                 </div>
@@ -255,7 +257,7 @@ export default function FillBlanksPage() {
                                                         onClick={() => toggleHint(q.id)}
                                                         className="text-indigo-500 hover:text-indigo-600 font-semibold flex items-center gap-1.5 transition-colors focus:outline-none"
                                                     >
-                                                        <Lightbulb className="h-4 w-4" /> Hint
+                                                        <Lightbulb className="h-4 w-4" /> {t("hint", lang)}
                                                     </button>
                                                 ) : (
                                                     <div className="text-slate-500 dark:text-muted-foreground italic flex items-start gap-2 bg-indigo-50/50 p-2 rounded-lg animate-in fade-in slide-in-from-top-1">
@@ -309,7 +311,7 @@ export default function FillBlanksPage() {
                             disabled={!allFilled}
                             onClick={checkAnswers}
                         >
-                            {allFilled ? "Check Answers" : "Fill all blanks to check"}
+                            {allFilled ? t("checkAnswers", lang) : t("fillAllBlanksShort", lang)}
                         </Button>
                     ) : (
                         <Button
@@ -319,7 +321,7 @@ export default function FillBlanksPage() {
                             onClick={resetGame}
                         >
                             <RefreshCcw className="mr-2 h-5 w-5" />
-                            Try Again / Reset
+                            {t("playAgain", lang)}
                         </Button>
                     )}
                 </div>

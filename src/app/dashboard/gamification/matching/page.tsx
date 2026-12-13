@@ -12,6 +12,8 @@ import { useAuth } from "@/context/AuthContext";
 import { auth, db } from "@/lib/firebase";
 import { collection, getDocs, limit, query } from "firebase/firestore";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/hooks/use-lang";
+import { t } from "@/lib/i18n";
 
 type WordPair = {
     id: string;
@@ -29,6 +31,7 @@ const LEVEL_CONFIG = {
 
 export default function MatchingGamePage() {
     const { user } = useAuth();
+    const lang = useLang();
 
     const [level, setLevel] = useState(1);
     const [words, setWords] = useState<WordPair[]>([]);
@@ -258,7 +261,7 @@ export default function MatchingGamePage() {
                 setGameActive(false);
                 confetti({ particleCount: 150, spread: 80, colors: ['#4ade80', '#60a5fa'] });
                 if (audioEnabled) {
-                    const msg = new SpeechSynthesisUtterance("Good Job!");
+                    const msg = new SpeechSynthesisUtterance(t("goodJob", lang));
                     window.speechSynthesis.speak(msg);
                 }
             }
@@ -298,7 +301,7 @@ export default function MatchingGamePage() {
                     {(loading) ? (
                         <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-white/80 dark:bg-background/80 rounded-3xl">
                             <Loader2 className="h-10 w-10 animate-spin text-indigo-500 mb-2" />
-                            <p className="text-slate-500 dark:text-muted-foreground font-bold">Getting New Words...</p>
+                            <p className="text-slate-500 dark:text-muted-foreground font-bold">{t("gettingNewWords", lang)}</p>
                         </div>
                     ) : (
                         <>
@@ -324,10 +327,10 @@ export default function MatchingGamePage() {
                                             <Play className="h-8 w-8 text-indigo-600 ml-1 fill-indigo-600" />
                                         </div>
                                         <div className="space-y-2">
-                                            <h2 className="text-3xl font-black text-slate-800 dark:text-foreground tracking-tight">Level {level}</h2>
-                                            <p className="text-slate-500 dark:text-muted-foreground font-medium">Topic: {config.topic}</p>
+                                            <h2 className="text-3xl font-black text-slate-800 dark:text-foreground tracking-tight">{t("level", lang)} {level}</h2>
+                                            <p className="text-slate-500 dark:text-muted-foreground font-medium">{t("topic", lang)}: {config.topic}</p>
                                             <p className="text-indigo-600 font-bold text-sm bg-indigo-50 inline-block px-3 py-1 rounded-full">
-                                                {words.length} Words • 60 Seconds
+                                                {words.length} {t("words", lang)} • 60 {t("seconds", lang)}
                                             </p>
                                         </div>
                                         <Button
@@ -335,7 +338,7 @@ export default function MatchingGamePage() {
                                             className="w-full text-lg font-bold bg-indigo-600 hover:bg-indigo-700 h-14 rounded-xl shadow-lg shadow-indigo-200 transition-transform active:scale-95"
                                             onClick={startGame}
                                         >
-                                            Start Game
+                                            {t("startGame", lang)}
                                         </Button>
                                     </Card>
                                 </div>
@@ -346,10 +349,10 @@ export default function MatchingGamePage() {
                                     <Card className="max-w-sm w-full p-8 text-center space-y-6 shadow-xl border-red-100 dark:border-red-900/40 bg-white dark:bg-card">
                                         <div className="text-5xl animate-bounce">⏰</div>
                                         <div className="space-y-2">
-                                            <h2 className="text-2xl font-black text-slate-800 dark:text-foreground">Time&apos;s Up!</h2>
-                                            <p className="text-slate-500 dark:text-muted-foreground">Don&apos;t give up! Try a new set.</p>
+                                            <h2 className="text-2xl font-black text-slate-800 dark:text-foreground">{t("timesUp", lang)}</h2>
+                                            <p className="text-slate-500 dark:text-muted-foreground">{t("dontGiveUp", lang)}</p>
                                         </div>
-                                        <Button onClick={() => fetchLevelData(level, true)} className="w-full bg-indigo-600 hover:bg-indigo-700 h-12 rounded-xl">Try Again (New Words)</Button>
+                                        <Button onClick={() => fetchLevelData(level, true)} className="w-full bg-indigo-600 hover:bg-indigo-700 h-12 rounded-xl">{t("tryAgainNewWords", lang)}</Button>
                                     </Card>
                                 </div>
                             )}
@@ -361,8 +364,8 @@ export default function MatchingGamePage() {
                                             <Trophy className="h-10 w-10 text-yellow-600 fill-yellow-600" />
                                         </div>
                                         <div>
-                                            <h2 className="text-3xl font-black text-slate-800 dark:text-foreground">Awesome! 🎉</h2>
-                                            <p className="text-slate-500 dark:text-muted-foreground">You matched all items correctly!</p>
+                                            <h2 className="text-3xl font-black text-slate-800 dark:text-foreground">{t("awesome", lang)}</h2>
+                                            <p className="text-slate-500 dark:text-muted-foreground">{t("matchedAllItems", lang)}</p>
                                         </div>
                                         <div className="space-y-3 pt-4">
                                             {level < 3 && (
@@ -370,11 +373,11 @@ export default function MatchingGamePage() {
                                                     className="w-full h-12 text-lg font-bold bg-indigo-600 hover:bg-indigo-700 rounded-xl"
                                                     onClick={() => setLevel(level + 1)}
                                                 >
-                                                    Next Level <ArrowRight className="ml-2 h-5 w-5" />
+                                                    {t("nextLevel", lang)} <ArrowRight className="ml-2 h-5 w-5" />
                                                 </Button>
                                             )}
                                             <Button variant="ghost" className="w-full rounded-xl" onClick={() => fetchLevelData(level, true)}>
-                                                Replay (New Words)
+                                                {t("replayNewWords", lang)}
                                             </Button>
                                         </div>
                                     </Card>
