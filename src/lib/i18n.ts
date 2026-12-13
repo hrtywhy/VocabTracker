@@ -264,6 +264,11 @@ export const dict = {
     notChecked: "Not checked",
     bandDisclaimer: "Band estimates come from a scaled raw score, not an official IELTS result. Writing bands are AI estimates only.",
     takeMockAgain: "Take it again",
+    activityTitle: "Study activity",
+    activeDays: "active days",
+    activities: "activities",
+    less: "Less",
+    more: "More",
   },
   id: {
     dashboard: "Dasbor",
@@ -521,6 +526,11 @@ export const dict = {
     notChecked: "Belum diperiksa",
     bandDisclaimer: "Perkiraan band dihitung dari skor mentah yang diskalakan, bukan hasil IELTS resmi. Band writing hanya perkiraan AI.",
     takeMockAgain: "Ulangi tes",
+    activityTitle: "Aktivitas belajar",
+    activeDays: "hari aktif",
+    activities: "aktivitas",
+    less: "Sedikit",
+    more: "Banyak",
   },
 } as const;
 
