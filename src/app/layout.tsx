@@ -14,7 +14,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "VocabTracker Bank - IELTS Mastery",
+  title: "VocabTracker - IELTS Mastery",
   description: "Advanced vocabulary tracking for IELTS Academic",
   applicationName: "VocabTracker",
   manifest: "/manifest.webmanifest",
