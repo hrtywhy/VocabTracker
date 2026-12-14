@@ -2,432 +2,369 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { ArrowRight, BookOpen, Brain, CheckCircle2, Clock3, Globe, Menu, MessageSquareText, Mic, Sparkles, Target, X } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, CheckCircle2, Menu, MessageSquareText, Mic, Sparkles, Target, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/hooks/use-lang";
 
 const copy = {
   en: {
+    navHome: "Home",
     navFeatures: "Features",
     navHow: "How it works",
     navFaq: "FAQ",
     login: "Log in",
-    getStarted: "Get started",
-    badge: "Built for focused IELTS prep",
-    titleA: "Learn words.",
-    titleB: "Remember them.",
-    titleC: "Use them in IELTS.",
-    subtitle: "VocabTracker helps you save vocabulary, review at the right time, and practice real IELTS skills with feedback — in one calm workspace.",
-    ctaPrimary: "Start for free",
-    ctaSecondary: "See how it works",
-    trust1: "Spaced review",
-    trust2: "Reading · Listening · Writing · Speaking",
-    trust3: "Works on phone & PWA",
-    previewTitle: "Your study space",
-    previewDue: "Review today",
-    previewWords: "5 daily words",
-    previewMock: "Mini mock test",
-    previewAi: "AI feedback",
-    stats1: "skills covered",
-    stats2: "daily words",
-    stats3: "app for it all",
-    featuresKicker: "What you get",
-    featuresTitle: "Everything you need to build real vocabulary",
-    featuresDesc: "Not just word lists. VocabTracker connects saving, remembering, and using words in exam-style practice.",
-    f1Title: "Smart word bank",
-    f1Desc: "Save words with meaning, context, level, and examples. Mark known words and focus on what you still need.",
-    f2Title: "Review that sticks",
-    f2Desc: "Spaced repetition, daily words, and a review queue help you remember words before you forget them.",
-    f3Title: "Real IELTS practice",
-    f3Desc: "Practice reading, listening, grammar, writing, and speaking with explanations and progress tracking.",
-    f4Title: "Feedback that helps",
-    f4Desc: "Get AI writing and speaking feedback with practical suggestions, so you know what to improve next.",
-    howKicker: "How it works",
-    howTitle: "A simple routine you can keep",
-    howDesc: "Small daily progress beats last-minute cramming.",
-    s1Title: "Collect",
-    s1Desc: "Add words you meet, or pick from daily curated words.",
-    s2Title: "Review",
-    s2Desc: "Do a quick review session and mark words as known when they stick.",
-    s3Title: "Practice",
-    s3Desc: "Use words in IELTS-style tasks and track your band progress.",
-    ieltsTitle: "Made for IELTS, useful for everyday English",
-    ieltsDesc: "Switch your focus in settings. Whether you are aiming for a band score or learning for daily life, your words stay organized and ready to review.",
-    ieltsBullet1: "Band trend and study plan",
-    ieltsBullet2: "Mistakes book for weak spots",
-    ieltsBullet3: "Dark mode and mobile-friendly PWA",
-    faqKicker: "FAQ",
-    faqTitle: "Questions, answered",
-    q1: "Is VocabTracker free?",
-    a1: "You can start for free and use the core vocabulary, review, and practice features.",
-    q2: "Does it work on my phone?",
-    a2: "Yes. It is mobile-friendly and can be installed as a PWA for a quick app-like experience.",
-    q3: "Is this only for IELTS?",
-    a3: "It is designed with IELTS in mind, but you can set your study focus to General English too.",
-    q4: "Can I track what I already know?",
-    a4: "Yes. You can mark words as known and use “show unknown only” to focus your learning.",
-    finalTitle: "Ready to build a vocabulary you actually remember?",
-    finalDesc: "Start small today. Your future self will thank you at test time.",
-    finalCta: "Create your account",
-    footer: "Built for learners who want steady progress.",
+    signup: "Sign up",
+    hello: "Your friendly vocab buddy",
+    title: "Learn English words,",
+    title2: "keep them for good.",
+    subtitle: "Save new words, practice a little every day, and get ready for IELTS with a space that feels light and easy to use.",
+    cta: "Start learning",
+    cta2: "See features",
+    pill1: "5 daily words",
+    pill2: "IELTS practice",
+    pill3: "Free to start",
+    quickTitle: "Quick start",
+    quickDesc: "Pick what you want to do today. One small step is enough.",
+    q1: "Word Bank",
+    q1d: "Save words with meaning and examples.",
+    q2: "Daily Review",
+    q2d: "Remember words before they fade.",
+    q3: "IELTS Practice",
+    q3d: "Reading, listening, writing, speaking.",
+    q4: "AI Feedback",
+    q4d: "See what to fix and how to improve.",
+    featTitle: "Everything in one cozy place",
+    featDesc: "Built for real study habits, not just long word lists.",
+    f1t: "Personal word bank",
+    f1d: "Collect words you meet, mark known ones, and focus on what matters.",
+    f2t: "Review that sticks",
+    f2d: "Spaced review, streaks, and daily words keep your memory fresh.",
+    f3t: "Practice for IELTS",
+    f3d: "Try reading, listening, grammar, writing, speaking, and mini mock tests.",
+    f4t: "Track your progress",
+    f4d: "See your activity, band trend, and mistakes in one clear view.",
+    howTitle: "How it works",
+    howDesc: "A simple routine you can actually keep.",
+    s1: "Collect",
+    s1d: "Add a word you found, or grab today's 5 words.",
+    s2: "Review",
+    s2d: "Do a quick review and mark words as known.",
+    s3: "Use it",
+    s3d: "Practice in real IELTS-style tasks and grow your band.",
+    whyTitle: "Made for IELTS, good for everyday English",
+    whyDesc: "Switch your focus anytime. Your words stay organized, ready to review, and easy to practice.",
+    b1: "Works on phone and as a PWA",
+    b2: "Dark mode for night study",
+    b3: "English and Bahasa Indonesia",
+    faqTitle: "FAQ",
+    faq1: "Is VocabTracker free?",
+    faq1a: "Yes, you can start free and use the core features.",
+    faq2: "Can I use it on my phone?",
+    faq2a: "Yes. It works well on mobile and can be installed like an app (PWA).",
+    faq3: "Is it only for IELTS?",
+    faq3a: "IELTS is the main focus, but you can also use it for everyday English.",
+    faq4: "Can I import my own words?",
+    faq4a: "Yes. You can add words one by one or import a list in bulk.",
+    finalTitle: "Ready to remember more words?",
+    finalDesc: "Start small today. A few words a day really add up.",
+    finalCta: "Create free account",
+    footer: "VocabTracker · learn a little every day.",
   },
   id: {
+    navHome: "Beranda",
     navFeatures: "Fitur",
     navHow: "Cara kerja",
     navFaq: "FAQ",
     login: "Masuk",
-    getStarted: "Mulai",
-    badge: "Dibuat untuk persiapan IELTS yang fokus",
-    titleA: "Pelajari kata.",
-    titleB: "Ingat kata itu.",
-    titleC: "Pakai di IELTS.",
-    subtitle: "VocabTracker membantu kamu menyimpan kosakata, mengulang di waktu yang tepat, dan berlatih skill IELTS dengan feedback — dalam satu tempat yang tenang.",
-    ctaPrimary: "Mulai gratis",
-    ctaSecondary: "Lihat cara kerjanya",
-    trust1: "Ulangan terjadwal",
-    trust2: "Reading · Listening · Writing · Speaking",
-    trust3: "Bisa di HP & PWA",
-    previewTitle: "Ruang belajarmu",
-    previewDue: "Ulasan hari ini",
-    previewWords: "5 kata harian",
-    previewMock: "Mini mock test",
-    previewAi: "Feedback AI",
-    stats1: "skill tercakup",
-    stats2: "kata harian",
-    stats3: "aplikasi untuk semuanya",
-    featuresKicker: "Yang kamu dapat",
-    featuresTitle: "Semua yang kamu butuhkan untuk membangun kosakata nyata",
-    featuresDesc: "Bukan sekadar daftar kata. VocabTracker menghubungkan menyimpan, mengingat, dan memakai kata dalam latihan gaya ujian.",
-    f1Title: "Bank kata pintar",
-    f1Desc: "Simpan kata dengan arti, konteks, level, dan contoh. Tandai kata yang sudah tahu dan fokus ke yang belum.",
-    f2Title: "Ulangan yang nempel",
-    f2Desc: "Spaced repetition, kata harian, dan antrean ulasan membantu kamu ingat sebelum lupa.",
-    f3Title: "Latihan IELTS nyata",
-    f3Desc: "Latihan reading, listening, grammar, writing, dan speaking dengan penjelasan dan pelacak progres.",
-    f4Title: "Feedback yang membantu",
-    f4Desc: "Dapatkan feedback writing dan speaking dari AI dengan saran praktis, jadi kamu tahu apa yang harus diperbaiki.",
-    howKicker: "Cara kerja",
-    howTitle: "Rutinitas sederhana yang bisa kamu jaga",
-    howDesc: "Progres kecil setiap hari lebih baik daripada belajar kebut semalam.",
-    s1Title: "Kumpulkan",
-    s1Desc: "Tambahkan kata yang kamu temui, atau pilih dari kata harian pilihan.",
-    s2Title: "Ulangi",
-    s2Desc: "Lakukan sesi ulasan singkat dan tandai kata sebagai sudah tahu saat sudah nempel.",
-    s3Title: "Latih",
-    s3Desc: "Pakai kata dalam tugas gaya IELTS dan pantau progres band-mu.",
-    ieltsTitle: "Dibuat untuk IELTS, berguna untuk bahasa Inggris sehari-hari",
-    ieltsDesc: "Ganti fokus belajarmu di pengaturan. Mau target skor band atau belajar untuk sehari-hari, kata-katamu tetap rapi dan siap diulang.",
-    ieltsBullet1: "Tren band dan rencana belajar",
-    ieltsBullet2: "Buku kesalahan untuk titik lemah",
-    ieltsBullet3: "Mode gelap dan PWA ramah HP",
-    faqKicker: "FAQ",
+    signup: "Daftar",
+    hello: "Teman kosakata yang ramah",
+    title: "Belajar kata bahasa Inggris,",
+    title2: "ingat lebih lama.",
+    subtitle: "Simpan kata baru, latihan sedikit tiap hari, dan siap IELTS dengan tampilan yang ringan dan mudah dipakai.",
+    cta: "Mulai belajar",
+    cta2: "Lihat fitur",
+    pill1: "5 kata harian",
+    pill2: "Latihan IELTS",
+    pill3: "Gratis untuk mulai",
+    quickTitle: "Mulai cepat",
+    quickDesc: "Pilih yang mau kamu lakukan hari ini. Satu langkah kecil sudah cukup.",
+    q1: "Bank Kata",
+    q1d: "Simpan kata dengan arti dan contoh.",
+    q2: "Ulasan Harian",
+    q2d: "Ingat kata sebelum terlupa.",
+    q3: "Latihan IELTS",
+    q3d: "Reading, listening, writing, speaking.",
+    q4: "Feedback AI",
+    q4d: "Lihat yang perlu diperbaiki dan cara meningkatkannya.",
+    featTitle: "Semua ada di satu tempat yang nyaman",
+    featDesc: "Dibuat untuk kebiasaan belajar nyata, bukan cuma daftar kata panjang.",
+    f1t: "Bank kata pribadi",
+    f1d: "Kumpulkan kata yang kamu temui, tandai yang sudah tahu, dan fokus ke yang penting.",
+    f2t: "Ulangan yang nempel",
+    f2d: "Spaced review, streak, dan kata harian menjaga ingatanmu tetap segar.",
+    f3t: "Latihan untuk IELTS",
+    f3d: "Coba reading, listening, grammar, writing, speaking, dan mini mock test.",
+    f4t: "Lacak progresmu",
+    f4d: "Lihat aktivitas, tren band, dan kesalahan di satu tampilan jelas.",
+    howTitle: "Cara kerjanya",
+    howDesc: "Rutinitas sederhana yang benar-benar bisa dijaga.",
+    s1: "Kumpulkan",
+    s1d: "Tambah kata yang kamu temukan, atau ambil 5 kata hari ini.",
+    s2: "Ulangi",
+    s2d: "Lakukan ulasan singkat dan tandai kata yang sudah nempel.",
+    s3: "Pakai",
+    s3d: "Latihan di tugas gaya IELTS dan naikkan band-mu.",
+    whyTitle: "Dibuat untuk IELTS, berguna untuk bahasa Inggris sehari-hari",
+    whyDesc: "Ganti fokus kapan saja. Katamu tetap rapi, siap diulang, dan mudah dilatih.",
+    b1: "Bisa di HP dan sebagai PWA",
+    b2: "Mode gelap untuk belajar malam",
+    b3: "Bahasa Inggris dan Bahasa Indonesia",
     faqTitle: "Pertanyaan umum",
-    q1: "Apakah VocabTracker gratis?",
-    a1: "Kamu bisa mulai gratis dan memakai fitur inti kosakata, ulasan, dan latihan.",
-    q2: "Apakah bisa dipakai di HP?",
-    a2: "Bisa. Tampilan ramah HP dan bisa dipasang sebagai PWA agar terasa seperti aplikasi.",
-    q3: "Apakah hanya untuk IELTS?",
-    a3: "Dirancang dengan fokus IELTS, tapi kamu juga bisa atur fokus belajar ke Bahasa Inggris Umum.",
-    q4: "Bisakah menandai kata yang sudah saya tahu?",
-    a4: "Bisa. Kamu bisa menandai kata sebagai sudah tahu dan pakai filter “hanya tampilkan yang belum tahu”.",
-    finalTitle: "Siap membangun kosakata yang benar-benar kamu ingat?",
-    finalDesc: "Mulai kecil hari ini. Diri kamu nanti akan berterima kasih saat ujian.",
-    finalCta: "Buat akunmu",
-    footer: "Dibuat untuk pelajar yang ingin progres stabil.",
+    faq1: "Apakah VocabTracker gratis?",
+    faq1a: "Ya, kamu bisa mulai gratis dan pakai fitur utamanya.",
+    faq2: "Bisa dipakai di HP?",
+    faq2a: "Bisa. Tampilan ramah mobile dan bisa dipasang seperti aplikasi (PWA).",
+    faq3: "Hanya untuk IELTS?",
+    faq3a: "Fokus utamanya IELTS, tapi juga bisa untuk bahasa Inggris sehari-hari.",
+    faq4: "Bisa impor kata sendiri?",
+    faq4a: "Bisa. Kamu bisa tambah satu per satu atau impor banyak sekaligus.",
+    finalTitle: "Siap ingat lebih banyak kata?",
+    finalDesc: "Mulai kecil hari ini. Sedikit demi sedikit jadi banyak.",
+    finalCta: "Buat akun gratis",
+    footer: "VocabTracker · belajar sedikit setiap hari.",
   },
 } as const;
 
-export default function LandingPage() {
-  const lang = useLang();
-  const t = copy[lang] ?? copy.en;
+export default function Home() {
   const [open, setOpen] = useState(false);
+  const lang = useLang();
+  const t = copy[lang];
 
-  const nav = [
-    { href: "#features", label: t.navFeatures },
-    { href: "#how", label: t.navHow },
-    { href: "#faq", label: t.navFaq },
-  ];
-
-  const features = [
-    { icon: BookOpen, title: t.f1Title, desc: t.f1Desc, tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40" },
-    { icon: Brain, title: t.f2Title, desc: t.f2Desc, tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40" },
-    { icon: Target, title: t.f3Title, desc: t.f3Desc, tone: "text-amber-600 bg-amber-50 dark:bg-amber-950/40" },
-    { icon: MessageSquareText, title: t.f4Title, desc: t.f4Desc, tone: "text-rose-600 bg-rose-50 dark:bg-rose-950/40" },
-  ];
-
-  const steps = [
-    { num: "01", title: t.s1Title, desc: t.s1Desc },
-    { num: "02", title: t.s2Title, desc: t.s2Desc },
-    { num: "03", title: t.s3Title, desc: t.s3Desc },
+  const quick = [
+    { icon: BookOpen, title: t.q1, desc: t.q1d, color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300" },
+    { icon: Brain, title: t.q2, desc: t.q2d, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
+    { icon: Target, title: t.q3, desc: t.q3d, color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
+    { icon: MessageSquareText, title: t.q4, desc: t.q4d, color: "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300" },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] text-slate-900 dark:bg-background dark:text-foreground">
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-[#fafaf8]/85 backdrop-blur dark:border-border dark:bg-background/85">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span>VocabTracker</span>
+    <div className="min-h-screen bg-[#fbfaf7] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-[#fbfaf7]/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <Image src="/logo-transparent.png" alt="VocabTracker logo" width={40} height={40} className="h-10 w-10 rounded-xl" />
+            <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">VocabTracker</span>
           </Link>
-
-          <nav className="hidden items-center gap-6 text-sm text-slate-600 dark:text-muted-foreground md:flex">
-            {nav.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-slate-900 dark:hover:text-foreground transition-colors">{n.label}</a>
-            ))}
+          <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex dark:text-slate-300">
+            <a href="#features" className="hover:text-indigo-700 dark:hover:text-indigo-300">{t.navFeatures}</a>
+            <a href="#how" className="hover:text-indigo-700 dark:hover:text-indigo-300">{t.navHow}</a>
+            <a href="#faq" className="hover:text-indigo-700 dark:hover:text-indigo-300">{t.navFaq}</a>
           </nav>
-
           <div className="hidden items-center gap-2 md:flex">
-            <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), "text-slate-700 dark:text-foreground")}>{t.login}</Link>
-            <Link href="/register" className={cn(buttonVariants(), "bg-indigo-600 text-white hover:bg-indigo-700")}>{t.getStarted}</Link>
+            <Button asChild variant="ghost" className="font-semibold"><Link href="/login">{t.login}</Link></Button>
+            <Button asChild className="rounded-full bg-indigo-600 px-5 font-semibold text-white hover:bg-indigo-700"><Link href="/signup">{t.signup}</Link></Button>
           </div>
-
-          <button className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 md:hidden dark:border-border" onClick={() => setOpen((v) => !v)} aria-label="Menu">
+          <button className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 md:hidden dark:border-slate-800" onClick={() => setOpen((v) => !v)} aria-label="Open menu">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
         {open && (
-          <div className="border-t border-slate-200 bg-[#fafaf8] px-4 py-4 md:hidden dark:border-border dark:bg-background">
-            <div className="flex flex-col gap-3 text-sm">
-              {nav.map((n) => <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="py-1 text-slate-700 dark:text-foreground">{n.label}</a>)}
-              <div className="mt-2 flex gap-2">
-                <Link href="/login" className={cn(buttonVariants({ variant: "outline" }), "flex-1")}>{t.login}</Link>
-                <Link href="/register" className={cn(buttonVariants(), "flex-1 bg-indigo-600 text-white hover:bg-indigo-700")}>{t.getStarted}</Link>
-              </div>
+          <div className="border-t border-slate-200 bg-[#fbfaf7] px-4 py-4 md:hidden dark:border-slate-800 dark:bg-slate-950">
+            <div className="flex flex-col gap-3 text-sm font-semibold">
+              <a href="#features" onClick={() => setOpen(false)}>{t.navFeatures}</a>
+              <a href="#how" onClick={() => setOpen(false)}>{t.navHow}</a>
+              <a href="#faq" onClick={() => setOpen(false)}>{t.navFaq}</a>
+              <Link href="/login" className="pt-2 text-indigo-700 dark:text-indigo-300">{t.login}</Link>
+              <Link href="/signup" className="inline-flex h-10 items-center justify-center rounded-full bg-indigo-600 font-semibold text-white">{t.signup}</Link>
             </div>
           </div>
         )}
       </header>
 
       <main>
-        {/* Hero */}
         <section className="relative overflow-hidden">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.16),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.10),_transparent_45%)]" />
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2 lg:items-center">
-            <div className="space-y-6">
-              <Badge variant="secondary" className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
-                {t.badge}
+          <div className="absolute -left-20 top-10 h-56 w-56 rounded-full bg-amber-200/60 blur-3xl dark:bg-amber-500/10" />
+          <div className="absolute right-0 top-0 h-72 w-72 rounded-full bg-indigo-200/60 blur-3xl dark:bg-indigo-500/10" />
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 md:items-center md:py-20">
+            <div>
+              <Badge className="mb-5 rounded-full bg-indigo-100 px-4 py-1.5 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <Sparkles className="mr-1.5 h-3.5 w-3.5" /> {t.hello}
               </Badge>
-              <h1 className="font-serif text-4xl font-medium leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
-                <span className="block">{t.titleA}</span>
-                <span className="block">{t.titleB}</span>
-                <span className="block text-indigo-600 dark:text-indigo-400">{t.titleC}</span>
+              <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl md:text-6xl dark:text-white">
+                {t.title}
+                <span className="block text-indigo-600 dark:text-indigo-400">{t.title2}</span>
               </h1>
-              <p className="max-w-xl text-base leading-relaxed text-slate-600 dark:text-muted-foreground sm:text-lg">{t.subtitle}</p>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "h-12 rounded-full bg-indigo-600 px-7 text-white hover:bg-indigo-700")}>
-                  {t.ctaPrimary} <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-                <a href="#how" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-full px-7")}>
-                  {t.ctaSecondary}
-                </a>
+              <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">{t.subtitle}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" className="h-12 rounded-full bg-indigo-600 px-7 font-semibold text-white hover:bg-indigo-700">
+                  <Link href="/signup">{t.cta} <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-slate-300 px-7 font-semibold dark:border-slate-700">
+                  <a href="#features">{t.cta2}</a>
+                </Button>
               </div>
-              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-sm text-slate-600 dark:text-muted-foreground">
-                {[t.trust1, t.trust2, t.trust3].map((item) => (
-                  <span key={item} className="inline-flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" /> {item}
+              <div className="mt-8 flex flex-wrap gap-2.5">
+                {[t.pill1, t.pill2, t.pill3].map((p) => (
+                  <span key={p} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> {p}
                   </span>
                 ))}
               </div>
             </div>
 
-            {/* Preview card */}
-            <div className="relative">
-              <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-indigo-100/70 to-emerald-100/60 blur-2xl dark:from-indigo-950/30 dark:to-emerald-950/20" />
-              <Card className="overflow-hidden rounded-[1.5rem] border-slate-200/80 bg-white/90 shadow-xl shadow-slate-200/40 dark:border-border dark:bg-card/90 dark:shadow-none">
-                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-border">
-                  <div>
-                    <p className="text-sm font-semibold">{t.previewTitle}</p>
-                    <p className="text-xs text-slate-500 dark:text-muted-foreground">vocabtracker.app</p>
+            <div className="relative mx-auto w-full max-w-md">
+              <div className="absolute -right-3 -top-3 h-full w-full rounded-[2rem] bg-indigo-100 dark:bg-indigo-950/30" />
+              <div className="relative rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+                <div className="mb-5 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Image src="/logo-transparent.png" alt="VocabTracker" width={44} height={44} className="h-11 w-11 rounded-2xl" />
+                    <div>
+                      <p className="text-sm font-bold">VocabTracker</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">your daily study space</p>
+                    </div>
                   </div>
-                  <div className="flex gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-                  </div>
+                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">Day 7 🔥</span>
                 </div>
-                <CardContent className="grid gap-3 p-5 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-border dark:bg-muted/40">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-medium text-slate-600 dark:text-muted-foreground">{t.previewDue}</p>
-                      <Clock3 className="h-4 w-4 text-indigo-500" />
+                <div className="space-y-3">
+                  {[
+                    { w: "resilient", m: "able to recover quickly", c: "bg-indigo-50 dark:bg-indigo-950/30" },
+                    { w: "coherent", m: "clear and easy to understand", c: "bg-amber-50 dark:bg-amber-950/20" },
+                    { w: "nuance", m: "a small but important difference", c: "bg-emerald-50 dark:bg-emerald-950/20" },
+                  ].map((item) => (
+                    <div key={item.w} className={cn("flex items-center justify-between rounded-2xl px-4 py-3", item.c)}>
+                      <div>
+                        <p className="font-bold text-slate-900 dark:text-slate-100">{item.w}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{item.m}</p>
+                      </div>
+                      <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-200">+ add</span>
                     </div>
-                    <p className="mt-3 text-3xl font-bold">12</p>
-                    <div className="mt-3 h-2 rounded-full bg-slate-200 dark:bg-muted">
-                      <div className="h-2 w-2/3 rounded-full bg-indigo-500" />
-                    </div>
-                  </div>
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-border dark:bg-muted/40">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-medium text-slate-600 dark:text-muted-foreground">{t.previewWords}</p>
-                      <Sparkles className="h-4 w-4 text-amber-500" />
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      {["resilient", "coherent", "nuance"].map((w) => (
-                        <div key={w} className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-sm dark:bg-background/60">
-                          <span className="font-medium">{w}</span>
-                          <span className="text-[10px] text-emerald-600">+ add</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 dark:border-indigo-950 dark:bg-indigo-950/20">
-                    <div className="flex items-center gap-2 text-sm font-medium text-indigo-700 dark:text-indigo-300">
-                      <Mic className="h-4 w-4" /> {t.previewAi}
-                    </div>
-                    <p className="mt-2 text-sm text-slate-600 dark:text-muted-foreground">“Clear idea. Try adding one specific example to support your point.”</p>
-                  </div>
-                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 dark:border-emerald-950 dark:bg-emerald-950/20">
-                    <div className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                      <Target className="h-4 w-4" /> {t.previewMock}
-                    </div>
-                    <p className="mt-3 text-2xl font-bold">Band 6.5 <span className="text-sm font-normal text-slate-500 dark:text-muted-foreground">target 7.0</span></p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </section>
-
-        {/* Stats */}
-        <section className="border-y border-slate-200/70 bg-white/60 dark:border-border dark:bg-card/30">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-3 sm:px-6">
-            {[
-              { value: "4", label: t.stats1 },
-              { value: "5", label: t.stats2 },
-              { value: "1", label: t.stats3 },
-            ].map((s) => (
-              <div key={s.label} className="text-center sm:text-left">
-                <p className="text-3xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400">{s.value}</p>
-                <p className="mt-1 text-sm text-slate-600 dark:text-muted-foreground">{s.label}</p>
+                  ))}
+                </div>
+                <div className="mt-4 rounded-2xl bg-slate-900 p-4 text-white dark:bg-indigo-600">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-200">Today&apos;s goal</p>
+                  <p className="mt-1 text-sm">Review 10 words · 3 done already</p>
+                  <div className="mt-3 h-2 rounded-full bg-white/20"><div className="h-2 w-1/3 rounded-full bg-emerald-400" /></div>
+                </div>
               </div>
-            ))}
+            </div>
           </div>
         </section>
 
-        {/* Features */}
-        <section id="features" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">{t.featuresKicker}</p>
-            <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight sm:text-4xl">{t.featuresTitle}</h2>
-            <p className="mt-4 text-slate-600 dark:text-muted-foreground">{t.featuresDesc}</p>
+        <section id="features" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div className="mb-8 max-w-2xl">
+            <p className="text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">{t.quickTitle}</p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t.quickDesc}</h2>
           </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {features.map((f) => (
-              <Card key={f.title} className="rounded-2xl border-slate-200/80 bg-white shadow-sm dark:border-border dark:bg-card">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {quick.map((q) => (
+              <Card key={q.title} className="rounded-3xl border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
                 <CardContent className="p-6">
-                  <div className={cn("inline-flex h-11 w-11 items-center justify-center rounded-xl", f.tone)}>
-                    <f.icon className="h-5 w-5" />
+                  <div className={cn("mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl", q.color)}>
+                    <q.icon className="h-6 w-6" />
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-muted-foreground">{f.desc}</p>
+                  <h3 className="text-lg font-bold">{q.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{q.desc}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
         </section>
 
-        {/* How it works */}
-        <section id="how" className="border-y border-slate-200/70 bg-slate-50/70 dark:border-border dark:bg-muted/20">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">{t.howKicker}</p>
-              <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight sm:text-4xl">{t.howTitle}</h2>
-              <p className="mt-4 text-slate-600 dark:text-muted-foreground">{t.howDesc}</p>
+        <section className="bg-white py-14 dark:bg-slate-900/40">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+              <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t.featTitle}</h2>
+              <p className="mt-3 text-slate-600 dark:text-slate-300">{t.featDesc}</p>
             </div>
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {steps.map((s) => (
-                <div key={s.num} className="rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-border dark:bg-card">
-                  <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{s.num}</p>
-                  <h3 className="mt-3 text-xl font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-muted-foreground">{s.desc}</p>
+            <div className="grid gap-5 md:grid-cols-2">
+              {[
+                { icon: BookOpen, title: t.f1t, desc: t.f1d },
+                { icon: Brain, title: t.f2t, desc: t.f2d },
+                { icon: Mic, title: t.f3t, desc: t.f3d },
+                { icon: Target, title: t.f4t, desc: t.f4d },
+              ].map((f) => (
+                <div key={f.title} className="flex gap-4 rounded-3xl border border-slate-200 bg-[#fbfaf7] p-6 dark:border-slate-800 dark:bg-slate-950">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+                    <f.icon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold">{f.title}</h3>
+                    <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">{f.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* IELTS / PWA */}
-        <section className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">IELTS + daily English</p>
-            <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight sm:text-4xl">{t.ieltsTitle}</h2>
-            <p className="mt-4 text-slate-600 dark:text-muted-foreground">{t.ieltsDesc}</p>
-            <ul className="mt-6 space-y-3">
-              {[t.ieltsBullet1, t.ieltsBullet2, t.ieltsBullet3].map((b) => (
-                <li key={b} className="flex items-start gap-3 text-sm text-slate-700 dark:text-foreground">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-[1.75rem] border border-slate-200/80 bg-gradient-to-br from-white to-indigo-50/50 p-6 shadow-sm dark:border-border dark:from-card dark:to-indigo-950/10">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                { icon: Globe, label: "EN / ID", desc: "Bilingual interface" },
-                { icon: BookOpen, label: "Word bank", desc: "Save & organize" },
-                { icon: Brain, label: "SRS review", desc: "Remember longer" },
-                { icon: MessageSquareText, label: "AI feedback", desc: "Writing & speaking" },
-              ].map((item) => (
-                <div key={item.label} className="rounded-2xl bg-white/80 p-4 dark:bg-background/50">
-                  <item.icon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                  <p className="mt-3 font-medium">{item.label}</p>
-                  <p className="text-sm text-slate-500 dark:text-muted-foreground">{item.desc}</p>
-                </div>
-              ))}
+        <section id="how" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div className="grid gap-10 md:grid-cols-2 md:items-center">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">{t.howTitle}</p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t.howDesc}</h2>
+              <div className="mt-8 space-y-5">
+                {[[ "1", t.s1, t.s1d], ["2", t.s2, t.s2d], ["3", t.s3, t.s3d]].map(([n, title, desc]) => (
+                  <div key={n} className="flex gap-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">{n}</div>
+                    <div>
+                      <p className="font-bold">{title}</p>
+                      <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h3 className="text-xl font-extrabold">{t.whyTitle}</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{t.whyDesc}</p>
+              <div className="mt-6 space-y-3">
+                {[t.b1, t.b2, t.b3].map((b) => (
+                  <div key={b} className="flex items-center gap-3 rounded-2xl bg-[#fbfaf7] px-4 py-3 text-sm font-medium dark:bg-slate-950">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500" /> {b}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* FAQ */}
-        <section id="faq" className="border-t border-slate-200/70 bg-white/50 dark:border-border dark:bg-card/20">
-          <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-            <p className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">{t.faqKicker}</p>
-            <h2 className="mt-3 text-center font-serif text-3xl font-medium tracking-tight sm:text-4xl">{t.faqTitle}</h2>
-            <Accordion type="single" collapsible className="mt-10">
-              {[
-                { q: t.q1, a: t.a1 },
-                { q: t.q2, a: t.a2 },
-                { q: t.q3, a: t.a3 },
-                { q: t.q4, a: t.a4 },
-              ].map((item, i) => (
-                <AccordionItem key={item.q} value={`q-${i}`}>
-                  <AccordionTrigger className="text-left text-base">{item.q}</AccordionTrigger>
-                  <AccordionContent className="text-slate-600 dark:text-muted-foreground">{item.a}</AccordionContent>
+        <section id="faq" className="bg-white py-14 dark:bg-slate-900/40">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6">
+            <h2 className="mb-8 text-center text-3xl font-extrabold tracking-tight">{t.faqTitle}</h2>
+            <Accordion type="single" collapsible className="rounded-3xl border border-slate-200 bg-[#fbfaf7] px-6 dark:border-slate-800 dark:bg-slate-950">
+              {[[ "1", t.faq1, t.faq1a], ["2", t.faq2, t.faq2a], ["3", t.faq3, t.faq3a], ["4", t.faq4, t.faq4a]].map(([id, q, a]) => (
+                <AccordionItem key={id} value={id}>
+                  <AccordionTrigger className="text-left font-semibold">{q}</AccordionTrigger>
+                  <AccordionContent className="text-slate-600 dark:text-slate-300">{a}</AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
           </div>
         </section>
 
-        {/* Final CTA */}
-        <section className="px-4 py-20 sm:px-6">
-          <div className="mx-auto max-w-5xl rounded-[2rem] bg-slate-900 px-6 py-12 text-center text-white dark:bg-indigo-950/40 dark:border dark:border-indigo-900/50 sm:px-10">
-            <h2 className="font-serif text-3xl font-medium tracking-tight sm:text-4xl">{t.finalTitle}</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-slate-300">{t.finalDesc}</p>
-            <div className="mt-8">
-              <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "h-12 rounded-full bg-white px-8 text-slate-900 hover:bg-slate-100")}>
-                {t.finalCta} <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </div>
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div className="rounded-[2rem] bg-indigo-600 px-6 py-12 text-center text-white shadow-xl shadow-indigo-200 dark:shadow-none">
+            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t.finalTitle}</h2>
+            <p className="mx-auto mt-3 max-w-xl text-indigo-100">{t.finalDesc}</p>
+            <Button asChild size="lg" className="mt-7 h-12 rounded-full bg-white px-8 font-semibold text-indigo-700 hover:bg-indigo-50">
+              <Link href="/signup">{t.finalCta} <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-200/70 px-4 py-8 dark:border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white"><Sparkles className="h-3.5 w-3.5" /></span>
-            <span>VocabTracker</span>
+      <footer className="border-t border-slate-200 py-8 dark:border-slate-800">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-500 sm:flex-row sm:px-6 dark:text-slate-400">
+          <div className="flex items-center gap-2">
+            <Image src="/logo-transparent.png" alt="VocabTracker" width={28} height={28} className="h-7 w-7 rounded-lg" />
+            <span className="font-semibold text-slate-700 dark:text-slate-200">VocabTracker</span>
           </div>
-          <p className="text-sm text-slate-500 dark:text-muted-foreground">{t.footer}</p>
+          <p>{t.footer}</p>
         </div>
       </footer>
     </div>

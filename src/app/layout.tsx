@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
 import { PwaRegister } from "@/components/pwa-register";
 
-
-const inter = Inter({ subsets: ["latin"] });
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  variable: "--font-jakarta",
 });
 
 export const metadata: Metadata = {
-  title: "VocabTracker - IELTS Mastery",
+  title: "VocabTracker | Learn, remember, use words",
   description: "Advanced vocabulary tracking for IELTS Academic",
   applicationName: "VocabTracker",
   manifest: "/manifest.webmanifest",
@@ -44,7 +42,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className={`${inter.className} ${playfair.variable} antialiased min-h-screen bg-neutral-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100`}
+        className={`${jakarta.className} ${jakarta.variable} antialiased min-h-screen bg-background text-foreground`}
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>

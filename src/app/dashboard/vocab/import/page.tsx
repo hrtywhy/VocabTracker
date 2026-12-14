@@ -7,12 +7,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, Save, Sparkles } from "lucide-react";
+import { Loader2, Save, Sparkles, BookMarked } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { addVocab } from "@/services/vocabService";
+import { addVocab, getVocabularies } from "@/services/vocabService";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 import { toast } from "sonner";
+import { VOCAB_BANK_NOTES } from "@/content/vocab-bank-notes";
 
 type Generated = {
   word: string;
@@ -37,6 +38,25 @@ export default function BulkImportPage() {
   const [progress, setProgress] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingNotes, setLoadingNotes] = useState(false);
+
+  const loadMyNotes = () => {
+    setLoadingNotes(true);
+    const prepared = VOCAB_BANK_NOTES.map((n) => ({
+      word: n.word,
+      meaning: n.meaning,
+      contextUse: n.contextUse,
+      synonyms: n.synonyms,
+      antonyms: n.antonyms,
+      partOfSpeech: n.partOfSpeech,
+      topic: n.topic,
+      level: n.level,
+    }));
+    setItems(prepared);
+    setRaw(VOCAB_BANK_NOTES.map((n) => n.word).join("\n"));
+    setLoadingNotes(false);
+    toast.success(`${prepared.length} ${t("wordsReady", lang)}`);
+  };
 
   const words = Array.from(
     new Set(
@@ -114,8 +134,18 @@ export default function BulkImportPage() {
       return;
     }
     setSaving(true);
+    let existing = new Set<string>();
+    try {
+      const current = await getVocabularies(user.uid);
+      existing = new Set(current.map((v) => v.word.trim().toLowerCase()));
+    } catch {
+      // continue; duplicates are better than losing the import
+    }
     let saved = 0;
+    let skipped = 0;
     for (const item of valid) {
+      const key = item.word.trim().toLowerCase();
+      if (existing.has(key)) { skipped += 1; continue; }
       try {
         await addVocab({
           word: item.word,
@@ -129,13 +159,15 @@ export default function BulkImportPage() {
           mastery: "new",
           createdBy: user.uid,
         });
+        existing.add(key);
         saved += 1;
       } catch {
         // keep going; report the count at the end
       }
     }
     setSaving(false);
-    toast.success(`${saved} ${t("wordsImported", lang)}`);
+    const msg = skipped > 0 ? `${saved} ${t("wordsImported", lang)} · ${skipped} ${t("skipped", lang)}` : `${saved} ${t("wordsImported", lang)}`;
+    toast.success(msg);
     if (saved > 0) router.push("/dashboard/bank");
   };
 
@@ -145,6 +177,22 @@ export default function BulkImportPage() {
         <h1 className="text-2xl font-bold tracking-tight">{t("bulkImport", lang)}</h1>
         <p className="text-sm text-muted-foreground">{t("bulkImportDesc", lang)}</p>
       </div>
+
+      <Card className="border-indigo-200 bg-indigo-50/60 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <BookMarked className="h-4 w-4 text-indigo-600" />
+            {t("myBankNotes", lang)}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-3">
+          <p className="text-sm text-muted-foreground">{t("myBankNotesDesc", lang)}</p>
+          <Button variant="outline" onClick={loadMyNotes} disabled={loadingNotes}>
+            {loadingNotes ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BookMarked className="mr-2 h-4 w-4" />}
+            {t("loadMyNotes", lang)} ({VOCAB_BANK_NOTES.length})
+          </Button>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="pb-2">
@@ -159,7 +207,7 @@ export default function BulkImportPage() {
           />
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary">
-              {words.length} / {MAX_WORDS} {t("words", lang)}
+              {Math.max(words.length, items.length)} {t("words", lang)}
             </Badge>
             <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={generate} disabled={generating || words.length === 0}>
               {generating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}

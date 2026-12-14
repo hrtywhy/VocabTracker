@@ -6,16 +6,11 @@ import { getVocabularies } from "@/services/vocabService";
 import { Vocabulary } from "@/types";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-
-
-import { Book, Clock, Flame, Target, TrendingUp, CalendarClock } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { BookOpen, Brain, CalendarClock, ChevronRight, ClipboardCheck, Clock, Dumbbell, Flame, GraduationCap, Headphones, Mic, PenLine, Target } from "lucide-react";
 import Link from "next/link";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
-import { Skeleton } from "@/components/ui/skeleton"
-import { VocabDataTable } from "@/components/vocab-data-table";
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Progress } from "@/components/ui/progress";
 import { getActivity, getDaysToExam, getPlan, getStreak, getWordsToday, type ActivityLog } from "@/lib/study-store";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
@@ -27,14 +22,9 @@ export default function Dashboard() {
   const router = useRouter();
   const [vocabs, setVocabs] = useState<Vocabulary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [study, setStudy] = useState<{
-    streak: number;
-    wordsToday: number;
-    goal: number;
-    due: number;
-    daysLeft: number | null;
-    targetBand: string;
-  }>({ streak: 0, wordsToday: 0, goal: 10, due: 0, daysLeft: null, targetBand: "6.5" });
+  const [study, setStudy] = useState({
+    streak: 0, wordsToday: 0, goal: 10, due: 0, daysLeft: null as number | null, targetBand: "6.5",
+  });
   const [activity, setActivity] = useState<ActivityLog | null>(null);
 
   const refreshStudy = () => {
@@ -60,131 +50,94 @@ export default function Dashboard() {
 
   useEffect(() => {
     refreshStudy();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, vocabs]);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login");
-      return;
-    }
+    if (!authLoading && !user) { router.push("/login"); return; }
     if (user) {
-      const fetchData = async () => {
-        try {
-          const all = await getVocabularies(user.uid);
-          setVocabs(all);
-        } catch (e) {
-          console.error(e);
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchData();
+      getVocabularies(user.uid).then(setVocabs).catch(console.error).finally(() => setLoading(false));
     }
   }, [user, authLoading, router]);
 
   if (authLoading || (!user && loading)) {
-    return (
-      <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-        <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-          <div className="bg-muted/50 aspect-video rounded-xl" />
-          <div className="bg-muted/50 aspect-video rounded-xl" />
-          <div className="bg-muted/50 aspect-video rounded-xl" />
-        </div>
-        <div className="bg-muted/50 min-h-[100vh] flex-1 rounded-xl md:min-h-min" />
-      </div>
-    )
+    return <div className="flex flex-1 flex-col gap-4 p-4 pt-0"><div className="h-40 rounded-2xl bg-muted/50" /><div className="grid gap-4 md:grid-cols-3"><div className="h-32 rounded-2xl bg-muted/50" /><div className="h-32 rounded-2xl bg-muted/50" /><div className="h-32 rounded-2xl bg-muted/50" /></div></div>;
   }
 
-  // Get current week of the month (1-4)
-  const getCurrentWeek = () => {
-    const now = new Date();
-    const dayOfMonth = now.getDate();
-    return Math.ceil(dayOfMonth / 7);
-  };
-
-  // Calculate words added per week this month
-  const getWeeklyData = () => {
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-
-    // Initialize weeks with 0
-    const weekData = [
-      { week: "W1", words: 0 },
-      { week: "W2", words: 0 },
-      { week: "W3", words: 0 },
-      { week: "W4", words: 0 },
-    ];
-
-    // Count words per week
-    vocabs.forEach(vocab => {
-      if (vocab.createdAt) {
-        const createdDate = vocab.createdAt.toDate();
-        const createdMonth = createdDate.getMonth();
-        const createdYear = createdDate.getFullYear();
-
-        // Only count words from current month
-        if (createdMonth === currentMonth && createdYear === currentYear) {
-          const dayOfMonth = createdDate.getDate();
-          const weekIndex = Math.ceil(dayOfMonth / 7) - 1; // 0-indexed
-
-          if (weekIndex >= 0 && weekIndex < 4) {
-            weekData[weekIndex].words++;
-          }
-        }
-      }
-    });
-
-    return weekData;
-  };
-
-  const currentWeek = getCurrentWeek();
-  const weeklyData = getWeeklyData();
+  const name = user?.displayName?.split(" ")[0] || (lang === "id" ? "teman" : "friend");
+  const actions = [
+    { href: "/dashboard/practice/reading", icon: BookOpen, label: lang === "id" ? "Latihan Reading" : "Reading practice", tone: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
+    { href: "/dashboard/practice/listening", icon: Headphones, label: lang === "id" ? "Latihan Listening" : "Listening practice", tone: "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300" },
+    { href: "/dashboard/practice/writing", icon: PenLine, label: lang === "id" ? "Latihan Writing" : "Writing practice", tone: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" },
+    { href: "/dashboard/practice/speaking", icon: Mic, label: lang === "id" ? "Latihan Speaking" : "Speaking practice", tone: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
+    { href: "/dashboard/mock-test", icon: ClipboardCheck, label: lang === "id" ? "Ambil Mock Test" : "Take a mock test", tone: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
+    { href: "/dashboard/bank", icon: Brain, label: lang === "id" ? "Bank Kata" : "Word bank", tone: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" },
+  ];
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pt-0">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t("dashboard", lang)}</h1>
-        <p className="text-sm text-muted-foreground">{t("dashboardSubtitle", lang)}</p>
-      </div>
-      {/* Today: review queue, streak, exam countdown */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-        <Card className="bg-muted/50 rounded-xl border-0 shadow-none">
+    <div className="flex flex-1 flex-col gap-5">
+      <section className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-amber-50 p-5 sm:p-7 dark:border-indigo-950/50 dark:from-indigo-950/30 dark:via-background dark:to-amber-950/10">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <Badge className="mb-3 rounded-full bg-white text-indigo-700 hover:bg-white dark:bg-slate-900 dark:text-indigo-300">{lang === "id" ? "Ruang belajar" : "Study space"}</Badge>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+              {lang === "id" ? `Mau belajar apa hari ini, ${name}?` : `What do you want to learn today, ${name}?`}
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {lang === "id" ? "Pilih satu langkah kecil: ulangi kata, latihan skill, atau coba mock test." : "Pick one small step: review words, practice a skill, or try a mock test."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild className="rounded-full bg-indigo-600 hover:bg-indigo-700"><Link href="/dashboard/review">{t("startReview", lang)} <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
+            <Button asChild variant="outline" className="rounded-full"><Link href="/dashboard/learn">{t("learn", lang)}</Link></Button>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {actions.map((a) => (
+            <Link key={a.href} href={a.href} className="group flex items-center gap-3 rounded-2xl border border-white/80 bg-white/80 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/70">
+              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${a.tone}`}>
+                <a.icon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-slate-900 dark:text-slate-100">{a.label}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{lang === "id" ? "Buka" : "Open"}</p>
+              </div>
+              <ChevronRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card className="rounded-2xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("reviewToday", lang)}</CardTitle>
-            <Book className="h-4 w-4 text-primary" />
+            <BookOpen className="h-4 w-4 text-indigo-600" />
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="text-3xl font-bold">{study.due}</div>
             <p className="text-xs text-muted-foreground">{study.due === 0 ? t("noReviewsDue", lang) : t("wordsDueToday", lang)}</p>
-            <Button size="sm" asChild className="bg-indigo-600 hover:bg-indigo-700">
-              <Link href="/dashboard/review">{study.due === 0 ? t("openReview", lang) : t("startReview", lang)}</Link>
-            </Button>
+            <Button size="sm" asChild className="bg-indigo-600 hover:bg-indigo-700"><Link href="/dashboard/review">{study.due === 0 ? t("openReview", lang) : t("startReview", lang)}</Link></Button>
           </CardContent>
         </Card>
 
-        <Card className="bg-muted/50 rounded-xl border-0 shadow-none">
+        <Card className="rounded-2xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("streak", lang)}</CardTitle>
             <Flame className="h-4 w-4 text-orange-500" />
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="text-3xl font-bold">
-              {study.streak} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span>
-            </div>
+            <div className="text-3xl font-bold">{study.streak} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
             <div className="space-y-1">
               <Progress value={Math.min(100, (study.wordsToday / Math.max(1, study.goal)) * 100)} />
-              <p className="text-xs text-muted-foreground">
-                {study.wordsToday} / {study.goal} {t("wordsToday", lang)}
-              </p>
+              <p className="text-xs text-muted-foreground">{study.wordsToday} / {study.goal} {t("wordsToday", lang)}</p>
             </div>
-            <Button size="sm" variant="outline" asChild>
-              <Link href="/dashboard/settings/study-plan">{t("editGoal", lang)}</Link>
-            </Button>
+            <Button size="sm" variant="outline" asChild><Link href="/dashboard/settings/study-plan">{t("editGoal", lang)}</Link></Button>
           </CardContent>
         </Card>
 
-        <Card className="bg-muted/50 rounded-xl border-0 shadow-none">
+        <Card className="rounded-2xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("examCountdown", lang)}</CardTitle>
             <CalendarClock className="h-4 w-4 text-indigo-500" />
@@ -194,17 +147,11 @@ export default function Dashboard() {
               <p className="text-sm text-muted-foreground">{t("noExamDate", lang)}</p>
             ) : (
               <>
-                <div className="text-3xl font-bold">
-                  {Math.max(0, study.daysLeft)} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span>
-                </div>
-                <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Target className="h-3 w-3" /> {t("targetBand", lang)} {study.targetBand}
-                </p>
+                <div className="text-3xl font-bold">{Math.max(0, study.daysLeft)} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
+                <p className="flex items-center gap-1 text-xs text-muted-foreground"><Target className="h-3 w-3" /> {t("targetBand", lang)} {study.targetBand}</p>
               </>
             )}
-            <Button size="sm" variant="outline" asChild>
-              <Link href="/dashboard/settings/study-plan">{t("setExamDate", lang)}</Link>
-            </Button>
+            <Button size="sm" variant="outline" asChild><Link href="/dashboard/settings/study-plan">{t("setExamDate", lang)}</Link></Button>
           </CardContent>
         </Card>
       </div>
@@ -213,104 +160,57 @@ export default function Dashboard() {
 
       {activity && <ActivityHeatmap log={activity} />}
 
-      {/* Responsive grid: 1 column on mobile, 3 columns on desktop */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        {/* Stat 1: Total Words Learned */}
-        <Card className="bg-muted/50 rounded-xl flex flex-col justify-between border-0 shadow-none min-h-[140px]">
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="rounded-2xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("totalWords", lang)}</CardTitle>
-            <Book className="h-4 w-4 text-primary" />
+            <div>
+              <CardTitle className="text-base">{lang === "id" ? "Progres singkat" : "Quick progress"}</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">{lang === "id" ? "Gambaran belajarmu saat ini." : "A small snapshot of your study."}</p>
+            </div>
+            <Dumbbell className="h-4 w-4 text-indigo-600" />
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl sm:text-4xl font-bold">{vocabs.length}</div>
-            <p className="text-xs text-muted-foreground mt-2">{t("wordsInLibrary", lang)}</p>
+          <CardContent className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl bg-muted/50 p-4">
+              <p className="text-xs text-muted-foreground">{t("totalWords", lang)}</p>
+              <p className="mt-1 text-2xl font-bold">{vocabs.length}</p>
+            </div>
+            <div className="rounded-xl bg-muted/50 p-4">
+              <p className="text-xs text-muted-foreground">{lang === "id" ? "Kata hari ini" : "Words today"}</p>
+              <p className="mt-1 text-2xl font-bold">{study.wordsToday}</p>
+            </div>
+            <div className="rounded-xl bg-muted/50 p-4">
+              <p className="text-xs text-muted-foreground">{lang === "id" ? "Streak" : "Streak"}</p>
+              <p className="mt-1 text-2xl font-bold">{study.streak}</p>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Stat 2: Weekly Progress Bar Chart */}
-        <Card className="bg-muted/50 rounded-xl flex flex-col justify-between border-0 shadow-none min-h-[140px] sm:col-span-2 lg:col-span-1">
+        <Card className="rounded-2xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("weeklyProgress", lang)}</CardTitle>
-            <TrendingUp className="h-4 w-4 text-sky-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="h-20 sm:h-24">
-              <ChartContainer
-                config={{
-                  words: {
-                    label: "Words",
-                    color: "hsl(200, 100%, 50%)", // Sky blue
-                  },
-                }}
-                className="h-full w-full"
-              >
-                <BarChart
-                  accessibilityLayer
-                  data={weeklyData}
-                  margin={{ top: 5, right: 0, left: 0, bottom: 0 }}
-                >
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis
-                    dataKey="week"
-                    tickLine={false}
-                    tickMargin={6}
-                    axisLine={false}
-                    tick={{ fontSize: 10 }}
-                  />
-                  <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent hideLabel />}
-                  />
-                  <Bar dataKey="words" fill="var(--color-words)" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ChartContainer>
+            <div>
+              <CardTitle className="text-base">{lang === "id" ? "Lanjutkan belajar" : "Continue learning"}</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">{lang === "id" ? "Jalur cepat ke fitur yang paling sering dipakai." : "Quick paths to the things you use most."}</p>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">{t("currentlyWeek", lang)} {currentWeek}</p>
-          </CardContent>
-        </Card>
-
-        {/* Stat 3: Words Reviewed */}
-        <Card className="bg-muted/50 rounded-xl flex flex-col justify-between border-0 shadow-none min-h-[140px]">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("wordsReviewed", lang)}</CardTitle>
-            <Clock className="h-4 w-4 text-amber-500" />
+            <GraduationCap className="h-4 w-4 text-indigo-600" />
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl sm:text-4xl font-bold">
-              {vocabs.filter(v => v.reviewCount > 0).length}
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">{t("wordsPracticed", lang)}</p>
+          <CardContent className="grid gap-2">
+            {[
+              { href: "/dashboard/learn", label: t("learn", lang), icon: GraduationCap },
+              { href: "/dashboard/practice", label: t("practice", lang), icon: Dumbbell },
+              { href: "/dashboard/mock-test", label: t("mockTest", lang), icon: ClipboardCheck },
+            ].map((item) => (
+              <Link key={item.href} href={item.href} className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium hover:bg-muted/50">
+                <span className="flex items-center gap-2"><item.icon className="h-4 w-4 text-muted-foreground" />{item.label}</span>
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              </Link>
+            ))}
           </CardContent>
         </Card>
       </div>
 
-      {/* Vocabulary Bank Section - Responsive */}
-      <div className="bg-muted/50 min-h-[50vh] flex-1 rounded-xl md:min-h-min p-4 sm:p-6 border-0 shadow-none">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 gap-2">
-          <div>
-            <h3 className="text-base sm:text-lg font-semibold tracking-tight">{t("vocabularyBank", lang)}</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">{t("vocabularyBankDesc", lang)}</p>
-          </div>
-        </div>
-        {loading ? (
-          <div className="space-y-4">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-64 w-full" />
-          </div>
-        ) : (
-          <div className="overflow-x-auto -mx-4 sm:mx-0">
-            <div className="min-w-full inline-block align-middle">
-              {vocabs.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
-                  <p>{t("noWordsYet", lang)}</p>
-                  <Link href="/dashboard/vocab/add" className="mt-4"><Button>{t("addFirstWord", lang)}</Button></Link>
-                </div>
-              ) : (
-                <VocabDataTable data={vocabs} />
-              )}
-            </div>
-          </div>
-        )}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Clock className="h-3.5 w-3.5" />
+        <span>{lang === "id" ? "Tips: sedikit tapi rutin. 10 kata per hari sudah bagus." : "Tip: small and steady wins. 10 words a day is enough."}</span>
       </div>
     </div>
   );

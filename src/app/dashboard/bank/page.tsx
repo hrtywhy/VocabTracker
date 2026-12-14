@@ -9,7 +9,8 @@ import { WordCard } from "@/components/vocab/word-card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Upload } from "lucide-react";
+import Link from "next/link";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 
@@ -67,7 +68,17 @@ export default function VocabListPage() {
     };
 
     return (
-        <div className="space-y-6 sm:space-y-8 p-3 sm:p-4 md:p-8 w-full max-w-7xl mx-auto min-h-screen">
+        <div className="space-y-6 sm:space-y-8 w-full max-w-7xl mx-auto">
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight">{t("bankWord", lang)}</h1>
+                    <p className="text-sm text-muted-foreground">{t("wordList", lang)}</p>
+                </div>
+                <Button asChild variant="outline">
+                    <Link href="/dashboard/vocab/import"><Upload className="mr-2 h-4 w-4" />{t("bulkImport", lang)}</Link>
+                </Button>
+            </div>
 
             {/* 1. Top Control Bar */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 bg-white dark:bg-card p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-100 dark:border-border min-h-[110px]">
