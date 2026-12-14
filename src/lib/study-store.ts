@@ -1,6 +1,7 @@
 "use client";
 
 import type { Question } from "@/content/ielts";
+import type { UserProfile } from "@/lib/profile-store";
 
 // Local study data: plan, daily activity, practice scores, mistakes, lessons.
 // Stored per signed-in user on this device (same approach as the AI key setting).
@@ -215,12 +216,18 @@ export function clearMistakes(uid: string) {
 
 /** Everything that is synced to the user's Firestore document. */
 export function exportStudyData(uid: string) {
+  let profile: UserProfile | null = null;
+  try {
+    const raw = localStorage.getItem(`vt_profile_${uid}`);
+    if (raw) profile = JSON.parse(raw) as UserProfile;
+  } catch { /* ignore */ }
   return {
     plan: getPlan(uid),
     activity: getActivity(uid),
     scores: getScores(uid),
     lessons: getCompletedLessons(uid),
     mistakes: getMistakes(uid),
+    profile,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -264,5 +271,12 @@ export function mergeStudyData(uid: string, remote: Partial<StudyPayload> | null
       mistakesKey(uid),
       Array.from(map.values()).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 300)
     );
+  }
+  const remoteProfile = (remote as { profile?: Partial<UserProfile> | null }).profile;
+  if (remoteProfile && typeof remoteProfile === "object") {
+    try {
+      const localRaw = localStorage.getItem(`vt_profile_${uid}`);
+      if (!localRaw) localStorage.setItem(`vt_profile_${uid}`, JSON.stringify(remoteProfile));
+    } catch { /* ignore */ }
   }
 }

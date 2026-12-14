@@ -13,6 +13,9 @@ import {
   SquareTerminal,
 } from "lucide-react"
 
+import { useAuth } from "@/context/AuthContext"
+import { getProfile } from "@/lib/profile-store"
+
 import { NavMain } from "@/components/nav-main"
 import { TeamSwitcher } from "@/components/team-switcher"
 import {
@@ -122,6 +125,8 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const lang = useLang();
+  const { user } = useAuth();
+  const profile = React.useMemo(() => (user ? getProfile(user.uid) : null), [user]);
   const navMain = [
     { title: t("dashboard", lang), url: "/dashboard", icon: SquareTerminal, isActive: true },
     { title: t("bankWord", lang), url: "/dashboard/bank", icon: LibraryBig, items: [
@@ -146,19 +151,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     ]},
     { title: t("mockTest", lang), url: "/dashboard/mock-test", icon: ClipboardCheck },
     { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
-    { title: t("settings", lang), url: "/dashboard/settings/security", icon: Settings2, items: [
+    { title: t("settings", lang), url: "/dashboard/settings/account", icon: Settings2, items: [
+      { title: t("accountProfile", lang), url: "/dashboard/settings/account" },
       { title: t("security", lang), url: "/dashboard/settings/security" },
+      { title: t("studyPlan", lang), url: "/dashboard/settings/study-plan" },
       { title: t("changeTheme", lang), url: "/dashboard/settings/theme" },
       { title: t("changeLanguage", lang), url: "/dashboard/settings/language" },
       { title: t("addApiKey", lang), url: "/dashboard/settings/api-key" },
-      { title: t("studyPlan", lang), url: "/dashboard/settings/study-plan" },
     ]},
   ];
 
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <TeamSwitcher teams={[{ name: profile?.displayName || data.teams[0].name, logo: GalleryVerticalEnd }]} />
+        {profile?.username && <p className="px-2 pb-1 text-xs text-muted-foreground truncate">@{profile.username}</p>}
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={navMain} />

@@ -11,6 +11,7 @@
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { exportStudyData, mergeStudyData, setStudyChangeHandler } from "@/lib/study-store";
+import { setProfileChangeHandler } from "@/lib/profile-store";
 
 export type SyncState = "idle" | "syncing" | "synced" | "error";
 
@@ -79,6 +80,9 @@ export async function startStudySync(uid: string) {
   if (!handlerInstalled) {
     handlerInstalled = true;
     setStudyChangeHandler((changedUid) => {
+      if (activeUid === changedUid) scheduleStudyPush(changedUid);
+    });
+    setProfileChangeHandler((changedUid) => {
       if (activeUid === changedUid) scheduleStudyPush(changedUid);
     });
   }

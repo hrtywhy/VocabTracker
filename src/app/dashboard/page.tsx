@@ -19,6 +19,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { Progress } from "@/components/ui/progress";
 import { getActivity, getDaysToExam, getPlan, getStreak, getWordsToday, type ActivityLog } from "@/lib/study-store";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
+import { DailyWordsCard } from "@/components/study/daily-words-card";
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -36,7 +37,7 @@ export default function Dashboard() {
   }>({ streak: 0, wordsToday: 0, goal: 10, due: 0, daysLeft: null, targetBand: "6.5" });
   const [activity, setActivity] = useState<ActivityLog | null>(null);
 
-  useEffect(() => {
+  const refreshStudy = () => {
     if (!user) return;
     const plan = getPlan(user.uid);
     const log = getActivity(user.uid);
@@ -55,6 +56,10 @@ export default function Dashboard() {
       daysLeft: getDaysToExam(plan),
       targetBand: plan.targetBand,
     });
+  };
+
+  useEffect(() => {
+    refreshStudy();
   }, [user, vocabs]);
 
   useEffect(() => {
@@ -203,6 +208,8 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <DailyWordsCard onDone={refreshStudy} />
 
       {activity && <ActivityHeatmap log={activity} />}
 
