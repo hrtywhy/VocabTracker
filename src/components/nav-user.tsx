@@ -3,6 +3,7 @@
 import {
     ChevronsUpDown,
     LogOut,
+    Settings2,
 } from "lucide-react"
 
 import {
@@ -27,6 +28,8 @@ import {
 import { signOut } from "firebase/auth"
 import { auth } from "@/lib/firebase"
 import { useRouter } from "next/navigation"
+import { useLang } from "@/hooks/use-lang"
+import { t } from "@/lib/i18n"
 
 export function NavUser({
     user,
@@ -39,6 +42,7 @@ export function NavUser({
 }) {
     const { isMobile } = useSidebar()
     const router = useRouter()
+    const lang = useLang()
 
     const handleLogout = async () => {
         await signOut(auth)
@@ -84,9 +88,13 @@ export function NavUser({
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => router.push('/dashboard/settings/account')}>
+                            <Settings2 className="mr-2 h-4 w-4" />
+                            {t("account", lang)}
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={handleLogout}>
                             <LogOut className="mr-2 h-4 w-4" />
-                            Log out
+                            {t("logout", lang)}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

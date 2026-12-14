@@ -146,7 +146,7 @@ export default function FillBlanksPage() {
     const allFilled = QUESTIONS.every(q => (answers[q.id] || "").trim().length > 0);
 
     return (
-        <div className="min-h-screen bg-[#f0f4f8] p-4 md:p-8 font-sans">
+        <div className="mx-auto w-full max-w-3xl p-1 sm:p-2 md:p-4 font-sans">
             <div className="max-w-4xl mx-auto space-y-8">
 
                 {/* Header Box */}

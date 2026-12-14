@@ -3,8 +3,10 @@
 import React from "react";
 import { Vocabulary } from "@/types";
 import { cn } from "@/lib/utils";
-import { Volume2, CheckCircle } from "lucide-react";
+import { Volume2, CheckCircle2, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useLang } from "@/hooks/use-lang";
+import { t } from "@/lib/i18n";
 
 interface WordCardProps {
     word: Vocabulary;
@@ -12,13 +14,14 @@ interface WordCardProps {
 }
 
 export function WordCard({ word, onToggleMastery }: WordCardProps) {
+    const lang = useLang();
     const isMastered = word.mastery === "mastered";
 
     const playAudio = (e: React.MouseEvent) => {
         e.stopPropagation();
         if ('speechSynthesis' in window) {
             const utterance = new SpeechSynthesisUtterance(word.word);
-            utterance.lang = 'en-US'; // Default to English
+            utterance.lang = 'en-US';
             window.speechSynthesis.speak(utterance);
         }
     };
@@ -74,15 +77,17 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
                             e.stopPropagation();
                             onToggleMastery(word.id, word.mastery);
                         }}
-                        className="transition-transform active:scale-90 focus:outline-none"
-                        title={isMastered ? "Mark as Learning" : "Mark as Mastered"}
+                        className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                            isMastered
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                : "border-slate-200 bg-white text-slate-500 hover:border-emerald-200 hover:text-emerald-700 dark:border-border dark:bg-card dark:text-muted-foreground"
+                        )}
+                        title={isMastered ? t("markedKnown", lang) : t("markKnown", lang)}
+                        aria-pressed={isMastered}
                     >
-                        <CheckCircle
-                            className={cn(
-                                "h-6 w-6 transition-colors duration-300",
-                                isMastered ? "text-emerald-500 fill-emerald-500" : "text-slate-300 dark:text-muted-foreground hover:text-emerald-300"
-                            )}
-                        />
+                        {isMastered ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+                        {isMastered ? t("markedKnown", lang) : t("markKnown", lang)}
                     </button>
                 </div>
             </div>

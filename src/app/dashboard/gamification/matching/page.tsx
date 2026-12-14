@@ -280,7 +280,7 @@ export default function MatchingGamePage() {
     const isComplete = matchedIds.length > 0 && matchedIds.length === words.length;
 
     return (
-        <div className="min-h-screen bg-[#f0f4f8] p-4 md:p-8 font-sans">
+        <div className="mx-auto w-full max-w-6xl p-1 sm:p-2 md:p-4 font-sans">
             <div className="max-w-5xl mx-auto space-y-6 relative">
 
                 <GameHeader

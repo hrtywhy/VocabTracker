@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WordCard } from "@/components/vocab/word-card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Eye, EyeOff } from "lucide-react";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 
@@ -17,6 +19,7 @@ export default function VocabListPage() {
     const [vocabs, setVocabs] = useState<Vocabulary[]>([]);
     const [loading, setLoading] = useState(true);
     const [filterLevel, setFilterLevel] = useState<string>("ALL");
+    const [showUnknownOnly, setShowUnknownOnly] = useState(false);
 
     useEffect(() => {
         if (user) {
@@ -30,14 +33,17 @@ export default function VocabListPage() {
 
     // Derived State
     const filteredVocabs = useMemo(() => {
-        if (filterLevel === "ALL") return vocabs;
-        return vocabs.filter(v => v.level === filterLevel);
-    }, [vocabs, filterLevel]);
+        let list = vocabs;
+        if (filterLevel !== "ALL") list = list.filter(v => v.level === filterLevel);
+        if (showUnknownOnly) list = list.filter(v => v.mastery !== "mastered");
+        return list;
+    }, [vocabs, filterLevel, showUnknownOnly]);
 
     const masteryCount = useMemo(() => {
         return vocabs.filter(v => v.mastery === "mastered").length;
     }, [vocabs]);
 
+    const unknownCount = Math.max(0, vocabs.length - masteryCount);
     const progressValue = vocabs.length > 0 ? (masteryCount / vocabs.length) * 100 : 0;
 
     // Handlers
@@ -81,14 +87,27 @@ export default function VocabListPage() {
                     </Tabs>
                 </div>
 
-                {/* Progress Indicator */}
-                <div className="flex items-center gap-4 w-full md:w-auto min-w-[200px] shrink-0">
+                {/* Progress + Unknown filter */}
+                <div className="flex w-full flex-col gap-3 md:w-auto md:min-w-[260px] shrink-0">
                     <div className="flex-1 space-y-1.5 text-right">
                         <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-muted-foreground">
                             <span>{t("mastery", lang)}</span>
                             <span>{masteryCount} / {vocabs.length}</span>
                         </div>
                         <Progress value={progressValue} className="h-2.5 bg-slate-100" indicatorClassName="bg-emerald-500" />
+                    </div>
+                    <div className="flex items-center justify-end gap-2">
+                        <span className="text-xs text-muted-foreground">{unknownCount} {t("unknownWords", lang)}</span>
+                        <Button
+                            type="button"
+                            variant={showUnknownOnly ? "default" : "outline"}
+                            size="sm"
+                            className={showUnknownOnly ? "bg-slate-900 text-white dark:bg-primary" : ""}
+                            onClick={() => setShowUnknownOnly((v) => !v)}
+                        >
+                            {showUnknownOnly ? <Eye className="mr-1.5 h-3.5 w-3.5" /> : <EyeOff className="mr-1.5 h-3.5 w-3.5" />}
+                            {showUnknownOnly ? t("showAllWords", lang) : t("showUnknownOnly", lang)}
+                        </Button>
                     </div>
                 </div>
             </div>
