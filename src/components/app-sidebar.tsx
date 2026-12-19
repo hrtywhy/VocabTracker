@@ -36,91 +36,7 @@ const data = {
       logo: GalleryVerticalEnd,
     },
   ],
-  navMain: [
-    {
-      title: "Dashboard",
-      url: "/dashboard",
-      icon: SquareTerminal,
-      isActive: true,
-    },
-    {
-      title: "Bank Word",
-      url: "/dashboard/bank",
-      icon: LibraryBig,
-      items: [
-        {
-          title: "Add New Word",
-          url: "/dashboard/vocab/add",
-        },
-        {
-          title: "Word List",
-          url: "/dashboard/bank",
-        },
-      ],
-    },
-    {
-      title: "Gamification",
-      url: "/dashboard/gamification",
-      icon: BookOpen,
-      items: [
-        {
-          title: "Flashcards",
-          url: "/dashboard/gamification/flashcards",
-        },
-        {
-          title: "Fill Blanks",
-          url: "/dashboard/gamification/fill-blanks",
-        },
-        {
-          title: "Matching",
-          url: "/dashboard/gamification/matching",
-        },
-      ],
-    },
-    {
-      title: "Learn",
-      url: "/dashboard/learn",
-      icon: GraduationCap,
-    },
-    {
-      title: "Practice",
-      url: "/dashboard/practice",
-      icon: Dumbbell,
-    },
-    {
-      title: "Mock Test",
-      url: "/dashboard/mock-test",
-      icon: ClipboardCheck,
-    },
-    {
-      title: "Resources List",
-      url: "/dashboard/resources",
-      icon: Brain,
-    },
-    {
-      title: "Settings",
-      url: "/dashboard/settings/security",
-      icon: Settings2,
-      items: [
-        {
-          title: "Security",
-          url: "/dashboard/settings/security",
-        },
-        {
-          title: "Change Theme",
-          url: "/dashboard/settings/theme",
-        },
-        {
-          title: "Change Language",
-          url: "/dashboard/settings/language",
-        },
-        {
-          title: "Add AI API KEY",
-          url: "/dashboard/settings/api-key",
-        },
-      ],
-    },
-  ],
+
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -153,10 +69,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
     { title: t("settings", lang), url: "/dashboard/settings/account", icon: Settings2, items: [
       { title: t("accountProfile", lang), url: "/dashboard/settings/account" },
-      { title: t("security", lang), url: "/dashboard/settings/security" },
-      { title: t("studyPlan", lang), url: "/dashboard/settings/study-plan" },
-      { title: t("changeTheme", lang), url: "/dashboard/settings/theme" },
-      { title: t("changeLanguage", lang), url: "/dashboard/settings/language" },
+      { title: t("themeAndLanguage", lang), url: "/dashboard/settings/appearance" },
       { title: t("addApiKey", lang), url: "/dashboard/settings/api-key" },
     ]},
   ];

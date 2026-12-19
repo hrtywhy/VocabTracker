@@ -30,6 +30,9 @@ const LABEL_KEY: Record<string, DictKey> = {
   security: "security",
   theme: "changeTheme",
   language: "changeLanguage",
+  appearance: "themeAndLanguage",
+  account: "accountProfile",
+  "study-plan": "studyPlan",
   "api-key": "addApiKey",
   "update-antonyms": "dashboard",
 };
@@ -61,7 +64,7 @@ export function DashboardBreadcrumb() {
       practice: { label: t("practice", lang), href: "/dashboard/practice" },
       "mock-test": { label: t("mockTest", lang), href: "/dashboard/mock-test" },
       resources: { label: t("resourcesList", lang), href: "/dashboard/resources" },
-      settings: { label: t("settings", lang), href: "/dashboard/settings/security" },
+      settings: { label: t("settings", lang), href: "/dashboard/settings/account" },
     };
 
     const parent = parentMap[second];

@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 import { Progress } from "@/components/ui/progress";
-import { getActivity, getDaysToExam, getPlan, getStreak, getWordsToday, type ActivityLog } from "@/lib/study-store";
+import { getActivity, getDaysToExam, getPlan, getScores, getStreak, getWordsToday, type ActivityLog } from "@/lib/study-store";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
 import { DailyWordsCard } from "@/components/study/daily-words-card";
 
@@ -26,6 +26,8 @@ export default function Dashboard() {
     streak: 0, wordsToday: 0, goal: 10, due: 0, daysLeft: null as number | null, targetBand: "6.5",
   });
   const [activity, setActivity] = useState<ActivityLog | null>(null);
+  const [currentBand, setCurrentBand] = useState<string | null>(null);
+  const [needsSetup, setNeedsSetup] = useState(false);
 
   const refreshStudy = () => {
     if (!user) return;
@@ -46,6 +48,12 @@ export default function Dashboard() {
       daysLeft: getDaysToExam(plan),
       targetBand: plan.targetBand,
     });
+    const scores = getScores(user.uid);
+    const latest = scores.find((s) => s.band);
+    setCurrentBand(latest?.band ?? null);
+    const planSet = typeof window !== "undefined" && localStorage.getItem(`vt_study_plan_${user.uid}`);
+    const setupDone = typeof window !== "undefined" && localStorage.getItem(`vt_setup_done_${user.uid}`);
+    setNeedsSetup(!planSet && !setupDone);
   };
 
   useEffect(() => {
@@ -109,7 +117,19 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      {needsSetup && (
+        <Card className="rounded-2xl border-indigo-200 bg-indigo-50/60 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold">{lang === "id" ? "Atur target belajarmu" : "Set your study goal"}</p>
+              <p className="text-sm text-muted-foreground">{lang === "id" ? "Pilih tanggal ujian, target band, dan target harian. Kamu bisa ubah kapan saja." : "Pick your exam date, target band, and daily goal. You can change it anytime."}</p>
+            </div>
+            <Button asChild className="bg-indigo-600 hover:bg-indigo-700"><Link href="/dashboard/settings/account#study-plan">{lang === "id" ? "Atur sekarang" : "Set it up"}</Link></Button>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="rounded-2xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("reviewToday", lang)}</CardTitle>
@@ -133,7 +153,27 @@ export default function Dashboard() {
               <Progress value={Math.min(100, (study.wordsToday / Math.max(1, study.goal)) * 100)} />
               <p className="text-xs text-muted-foreground">{study.wordsToday} / {study.goal} {t("wordsToday", lang)}</p>
             </div>
-            <Button size="sm" variant="outline" asChild><Link href="/dashboard/settings/study-plan">{t("editGoal", lang)}</Link></Button>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">{lang === "id" ? "Target & Skor" : "Goal & score"}</CardTitle>
+            <Target className="h-4 w-4 text-indigo-500" />
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-xs text-muted-foreground">{t("targetBand", lang)}</p>
+                <p className="text-2xl font-bold">{study.targetBand}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground">{lang === "id" ? "Skor sekarang" : "Current score"}</p>
+                <p className="text-2xl font-bold">{currentBand ?? "—"}</p>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">{t("dailyGoal", lang)}: {study.goal} {t("words", lang).toLowerCase()}</p>
+            <Button size="sm" variant="outline" asChild><Link href="/dashboard/settings/account#study-plan">{t("editGoal", lang)}</Link></Button>
           </CardContent>
         </Card>
 
@@ -146,12 +186,9 @@ export default function Dashboard() {
             {study.daysLeft === null ? (
               <p className="text-sm text-muted-foreground">{t("noExamDate", lang)}</p>
             ) : (
-              <>
-                <div className="text-3xl font-bold">{Math.max(0, study.daysLeft)} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
-                <p className="flex items-center gap-1 text-xs text-muted-foreground"><Target className="h-3 w-3" /> {t("targetBand", lang)} {study.targetBand}</p>
-              </>
+              <div className="text-3xl font-bold">{Math.max(0, study.daysLeft)} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
             )}
-            <Button size="sm" variant="outline" asChild><Link href="/dashboard/settings/study-plan">{t("setExamDate", lang)}</Link></Button>
+            <Button size="sm" variant="outline" asChild><Link href="/dashboard/settings/account#study-plan">{t("setExamDate", lang)}</Link></Button>
           </CardContent>
         </Card>
       </div>
