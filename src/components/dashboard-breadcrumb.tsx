@@ -35,6 +35,7 @@ const LABEL_KEY: Record<string, DictKey> = {
   "study-plan": "studyPlan",
   "api-key": "addApiKey",
   "update-antonyms": "dashboard",
+  "guide": "learn",
 };
 
 function label(seg: string, lang: "en" | "id") {

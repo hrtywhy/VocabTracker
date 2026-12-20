@@ -29,6 +29,30 @@ export default function Dashboard() {
   const [currentBand, setCurrentBand] = useState<string | null>(null);
   const [needsSetup, setNeedsSetup] = useState(false);
 
+  const weekDays = (() => {
+    const now = new Date();
+    const day = now.getDay(); // 0 Sun
+    const diffToMonday = (day + 6) % 7;
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+    const goal = Math.max(1, study.goal || 10);
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, "0")}-${`${d.getDate()}`.padStart(2, "0")}`;
+      const a = activity?.[key];
+      const words = a?.words ?? 0;
+      const practice = a?.practice ?? 0;
+      const lessons = a?.lessons ?? 0;
+      const any = words + practice + lessons > 0;
+      // 100% when daily word goal met; otherwise proportional, with small credit for practice/lesson.
+      const finalPct = words >= goal ? 100 : Math.min(99, Math.max(any ? 10 : 0, Math.round((words / goal) * 100) + (practice > 0 ? 15 : 0) + (lessons > 0 ? 10 : 0)));
+      const isToday = key === `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, "0")}-${`${now.getDate()}`.padStart(2, "0")}`;
+      const labels = lang === "id" ? ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const label = labels[i];
+      return { key, label, percent: finalPct, isToday, any };
+    });
+  })();
+  const weekPct = Math.round(weekDays.reduce((sum, d) => sum + d.percent, 0) / 7);
+
   const refreshStudy = () => {
     if (!user) return;
     const plan = getPlan(user.uid);
@@ -98,6 +122,7 @@ export default function Dashboard() {
           <div className="flex flex-wrap gap-2">
             <Button asChild className="rounded-full bg-indigo-600 hover:bg-indigo-700"><Link href="/dashboard/review">{t("startReview", lang)} <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
             <Button asChild variant="outline" className="rounded-full"><Link href="/dashboard/learn">{t("learn", lang)}</Link></Button>
+            <Button asChild variant="outline" className="rounded-full"><Link href="/dashboard/learn/guide">{lang === "id" ? "Panduan belajar" : "Study guide"}</Link></Button>
           </div>
         </div>
 
@@ -207,6 +232,33 @@ export default function Dashboard() {
       </div>
 
       <DailyWordsCard onDone={refreshStudy} />
+
+      <Card className="rounded-2xl">
+        <CardHeader className="pb-2">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <CardTitle className="text-base">{lang === "id" ? "Target Minggu Ini" : "Goals of the Week"}</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">{lang === "id" ? "Persentase hari kamu belajar minggu ini (Senin–Minggu)." : "Percent of days you studied this week (Mon–Sun)."}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-2xl font-bold text-indigo-600">{weekPct}%</p>
+              <p className="text-xs text-muted-foreground">{weekDays.filter((d)=>d.percent>=100).length}/7 {lang === "id" ? "hari target" : "goal days"}</p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Progress value={weekPct} />
+          <div className="grid grid-cols-7 gap-2">
+            {weekDays.map((d) => (
+              <div key={d.key} className={`rounded-xl border p-2 text-center ${d.percent >= 100 ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/20" : d.isToday ? "border-indigo-200 bg-indigo-50 dark:border-indigo-900/50 dark:bg-indigo-950/20" : "bg-muted/30"}`}>
+                <p className="text-[11px] font-medium text-muted-foreground">{d.label}</p>
+                <p className={`mt-1 text-sm font-semibold ${d.percent >= 100 ? "text-emerald-700 dark:text-emerald-300" : d.percent > 0 ? "text-indigo-700 dark:text-indigo-300" : "text-foreground"}`}>{d.percent}%</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{lang === "id" ? `100% = target harian tercapai (${study.goal} kata). Latihan/lesson juga menambah progres.` : `100% = daily goal reached (${study.goal} words). Practice/lessons also add progress.`}</p>
+        </CardContent>
+      </Card>
 
       {activity && <ActivityHeatmap log={activity} />}
 
