@@ -77,7 +77,7 @@ export default function PracticePage() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h2 className="font-semibold">{card.title}</h2>
-                    <Badge variant="secondary">{card.count}</Badge>
+                    <Badge variant="secondary">{card.count} {lang === "id" ? "set" : card.count === 1 ? "set" : "sets"}</Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">{card.desc}</p>
                   <span className="inline-flex items-center text-sm font-medium text-indigo-600 dark:text-indigo-300">

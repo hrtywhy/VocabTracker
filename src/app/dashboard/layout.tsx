@@ -5,6 +5,14 @@ import {
     SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb"
+import { AuthGate } from "@/components/auth-gate"
+import { VerifyEmailBanner } from "@/components/verify-email-banner"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+    title: "Dashboard | VocabTracker",
+    robots: { index: false, follow: false },
+}
 
 export default function DashboardLayout({
     children,
@@ -12,6 +20,7 @@ export default function DashboardLayout({
     children: React.ReactNode
 }) {
     return (
+        <AuthGate>
         <SidebarProvider>
             <AppSidebar />
             <SidebarInset>
@@ -21,10 +30,12 @@ export default function DashboardLayout({
                         <DashboardBreadcrumb />
                     </div>
                 </header>
-                <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+                <VerifyEmailBanner />
+                <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 pt-0">
                     {children}
                 </div>
             </SidebarInset>
         </SidebarProvider>
+        </AuthGate>
     )
 }

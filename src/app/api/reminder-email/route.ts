@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { DAY, LIMITS, rateLimit, requireUser, tooMany } from "@/lib/server-auth";
 
 export const runtime = "edge";
 
@@ -66,6 +67,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "missing_key" }, { status: 501 });
   }
 
+  // Signed-in users only, to their own account email, a few times a day.
+  // Without this the route was an open relay: anyone could send mail to any
+  // address from our domain.
+  const authResult = await requireUser(req);
+  if ("error" in authResult) {
+    return NextResponse.json({ ok: false, error: "unauthorized" }, { status: authResult.status });
+  }
+
   let body: Body;
   try {
     body = (await req.json()) as Body;
@@ -77,6 +86,14 @@ export async function POST(req: NextRequest) {
   const time = typeof body.time === "string" && /^\d{2}:\d{2}$/.test(body.time) ? body.time : "14:00";
   const days = Array.isArray(body.days) ? body.days.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6];
   if (!isEmail(email)) return NextResponse.json({ ok: false, error: "invalid_email" }, { status: 400 });
+  if (!authResult.email || email !== authResult.email.toLowerCase()) {
+    return NextResponse.json({ ok: false, error: "email_mismatch" }, { status: 403 });
+  }
+  if (!authResult.emailVerified) {
+    return NextResponse.json({ ok: false, error: "email_unverified" }, { status: 403 });
+  }
+  const quota = await rateLimit(authResult.uid, "reminderEmail", LIMITS.reminderEmail, DAY);
+  if (!quota.ok) return tooMany(quota.retryAfter, "reminder emails");
 
   const ics = buildIcs(time, days);
   const bytes = new TextEncoder().encode(ics);

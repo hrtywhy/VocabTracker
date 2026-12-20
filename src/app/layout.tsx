@@ -5,6 +5,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
 import { PwaRegister } from "@/components/pwa-register";
+import { SITE_URL } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -12,8 +13,17 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "VocabTracker | Learn, remember, use words",
-  description: "Advanced vocabulary tracking for IELTS Academic",
+  description: "Save English words, review them a little every day, and practise for IELTS with AI feedback. Free to start.",
+  openGraph: {
+    type: "website",
+    siteName: "VocabTracker",
+    title: "VocabTracker | Learn English words, keep them for good",
+    description: "Save words, review daily, and practise IELTS Reading, Listening, Writing and Speaking with AI feedback.",
+    images: [{ url: "/logo-source.png", width: 2048, height: 2048, alt: "VocabTracker owl mascot" }],
+  },
+  twitter: { card: "summary", images: ["/logo-source.png"] },
   applicationName: "VocabTracker",
   manifest: "/manifest.webmanifest",
   appleWebApp: {

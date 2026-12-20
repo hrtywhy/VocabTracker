@@ -1,33 +1,11 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
+import { DAY, LIMITS, rateLimit, requireUser, tooMany } from "@/lib/server-auth";
 
 export const runtime = "edge";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
-async function requireUser(req: Request): Promise<{ uid: string } | { error: string; status: number }> {
-    const header = req.headers.get("authorization") || "";
-    const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-    if (!token) return { error: "Missing Authorization bearer token", status: 401 };
-
-    const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-    if (!apiKey) return { error: "Server misconfigured: NEXT_PUBLIC_FIREBASE_API_KEY is not set", status: 500 };
-
-    // Verify Firebase ID token via Identity Toolkit (edge-compatible, no firebase-admin).
-    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: token }),
-    });
-
-    if (!res.ok) {
-        return { error: "Invalid or expired auth token", status: 401 };
-    }
-    const data = await res.json();
-    const uid = data?.users?.[0]?.localId;
-    if (!uid) return { error: "Invalid auth token", status: 401 };
-    return { uid };
-}
 
 const ALLOWED_POS = new Set(["noun", "verb", "adj", "adv", "phrase"]);
 const ALLOWED_TOPICS = new Set(["General", "Education", "Technology", "Environment", "Health", "Society"]);
@@ -64,6 +42,9 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Word is required (max 80 chars)" }, { status: 400 });
         }
 
+        const quota = await rateLimit(authResult.uid, "wordDetails", LIMITS.wordDetails, DAY);
+        if (!quota.ok) return tooMany(quota.retryAfter, "word details");
+
         const prompt = `Analyze the English word "${word}".
 Return ONLY a valid JSON object (no markdown formatting) with the following fields:
 - partOfSpeech: string (one of: "noun", "verb", "adj", "adv", "phrase")
@@ -96,7 +77,7 @@ Return ONLY a valid JSON object (no markdown formatting) with the following fiel
         }
 
         return NextResponse.json(
-            { error: "Failed to generate word data", details: lastError },
+            { error: "Failed to generate word data" },
             { status: 502 }
         );
     } catch (error) {

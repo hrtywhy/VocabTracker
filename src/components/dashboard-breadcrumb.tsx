@@ -69,7 +69,18 @@ export function DashboardBreadcrumb() {
     };
 
     const parent = parentMap[second];
-    if (!parent) {
+    const ownParent: Record<string, { label: string; href: string }> = {
+      review: { label: t("bankWord", lang), href: "/dashboard/bank" },
+      mistakes: { label: t("bankWord", lang), href: "/dashboard/bank" },
+    };
+    const childLabel: Record<string, string> = {
+      review: t("reviewToday", lang),
+      mistakes: t("mistakesBook", lang),
+    };
+    if (!parent && ownParent[second]) {
+      crumbs.push(ownParent[second]);
+      crumbs.push({ label: childLabel[second] });
+    } else if (!parent) {
       // unknown section under dashboard
       crumbs.push({ label: t("dashboard", lang), href: "/dashboard" });
       crumbs.push({ label: label(second, lang) });
@@ -87,6 +98,14 @@ export function DashboardBreadcrumb() {
       // Special case: add word lives under vocab/add but parent is Bank Word
       if (second === "vocab" && third === "add") {
         crumbs.push({ label: t("addNewWord", lang) });
+      } else if (second === "vocab" && third === "import") {
+        crumbs.push({ label: t("bulkImport", lang) });
+      } else if (second === "learn" && third === "guide") {
+        crumbs.push({ label: lang === "id" ? "Panduan belajar" : "Study guide" });
+      } else if (second === "practice") {
+        const practiceKey = { reading: "practiceReading", listening: "practiceListening", grammar: "practiceGrammar", writing: "practiceWriting", speaking: "practiceSpeaking" } as const;
+        const k = practiceKey[third as keyof typeof practiceKey];
+        crumbs.push({ label: k ? t(k, lang) : label(third, lang) });
       } else {
         crumbs.push({ label: label(third, lang) });
       }

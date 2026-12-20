@@ -81,10 +81,10 @@ export default function VocabListPage() {
             </div>
 
             {/* 1. Top Control Bar */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 bg-white dark:bg-card p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-100 dark:border-border min-h-[110px]">
+            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 sm:gap-6 bg-white dark:bg-card p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-100 dark:border-border min-h-[110px]">
 
                 {/* Level Filter */}
-                <div className="w-full md:w-auto overflow-x-auto pb-2 md:pb-0 shrink-0">
+                <div className="w-full min-w-0 max-w-full overflow-x-auto pb-2 xl:w-auto xl:pb-0">
                     <Tabs defaultValue="ALL" className="w-auto" onValueChange={setFilterLevel}>
                         <TabsList className="bg-slate-100/50 dark:bg-muted/50 p-1">
                             <TabsTrigger value="ALL" className="rounded-lg min-w-[5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm">{t("allLevels", lang)}</TabsTrigger>
@@ -99,7 +99,7 @@ export default function VocabListPage() {
                 </div>
 
                 {/* Progress + Unknown filter */}
-                <div className="flex w-full flex-col gap-3 md:w-auto md:min-w-[260px] shrink-0">
+                <div className="flex w-full flex-col gap-3 xl:w-auto xl:min-w-[260px] xl:shrink-0">
                     <div className="flex-1 space-y-1.5 text-right">
                         <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-muted-foreground">
                             <span>{t("mastery", lang)}</span>

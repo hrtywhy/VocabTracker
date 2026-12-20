@@ -94,3 +94,12 @@ VocabTracker is an advanced vocabulary tracking application designed to help use
 ## License
 
 This project is open-source and available under the [MIT License](LICENSE).
+
+## Production checklist (security fixes, Dec 2026)
+
+1. **Firestore rules**: deploy the rules in `firestore.rules` with `firebase deploy --only firestore:rules`, then confirm in the Firebase console that the live rules match.
+2. **Email verification**: Firebase console → Authentication → Templates → check the verification and password-reset emails, and add your domain under Authentication → Settings → Authorized domains.
+3. **AI usage limits**: create a KV namespace in Cloudflare (Workers & Pages → KV) and bind it to this Pages project as `RATE_LIMIT_KV` (Settings → Bindings), for both Production and Preview. Without it, limits fall back to a per-instance memory counter. Limits live in `src/lib/server-auth.ts` (`LIMITS`).
+4. **Optional env vars** (Pages → Settings → Variables): `NEXT_PUBLIC_CONTACT_EMAIL` (shown on Contact, Privacy and Terms), `NEXT_PUBLIC_SITE_URL` (when you move to a custom domain).
+5. **Security headers** are in `public/_headers`. The CSP starts as `Content-Security-Policy-Report-Only`; after a week with no unexpected violations in the browser console, rename it to `Content-Security-Policy`.
+6. **robots.txt**: if Cloudflare's "Managed robots.txt" is on for the zone, it replaces the app's `robots.txt`; turn it off to use the app's rules.

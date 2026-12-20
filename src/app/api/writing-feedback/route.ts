@@ -1,29 +1,11 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
+import { DAY, LIMITS, rateLimit, requireUser, tooMany } from "@/lib/server-auth";
 
 export const runtime = "edge";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
-async function requireUser(req: Request): Promise<{ uid: string } | { error: string; status: number }> {
-    const header = req.headers.get("authorization") || "";
-    const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-    if (!token) return { error: "Missing Authorization bearer token", status: 401 };
-
-    const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-    if (!apiKey) return { error: "Server misconfigured: NEXT_PUBLIC_FIREBASE_API_KEY is not set", status: 500 };
-
-    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: token }),
-    });
-    if (!res.ok) return { error: "Invalid or expired auth token", status: 401 };
-    const data = await res.json();
-    const uid = data?.users?.[0]?.localId;
-    if (!uid) return { error: "Invalid auth token", status: 401 };
-    return { uid };
-}
 
 type Criteria = { task: number; coherence: number; vocabulary: number; grammar: number };
 type Feedback = {
@@ -96,6 +78,9 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Essay is too long (maximum 12000 characters)" }, { status: 400 });
         }
 
+        const quota = await rateLimit(authResult.uid, "writing", LIMITS.writing, DAY);
+        if (!quota.ok) return tooMany(quota.retryAfter, "writing checks");
+
         const words = essay.split(/\s+/).filter(Boolean).length;
         const instruction = `You are an experienced IELTS examiner. Assess this ${task === "task1" ? "Academic Writing Task 1" : "Writing Task 2"} answer.
 Task prompt: ${prompt || "(not provided)"}
@@ -135,7 +120,7 @@ ${essay}
             }
         }
 
-        return NextResponse.json({ error: "Failed to check writing", details: lastError }, { status: 502 });
+        return NextResponse.json({ error: "Failed to check writing" }, { status: 502 });
     } catch (error) {
         console.error("Writing feedback failed:", error);
         return NextResponse.json({ error: "Failed to check writing" }, { status: 500 });

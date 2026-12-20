@@ -44,7 +44,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth();
   const profile = React.useMemo(() => (user ? getProfile(user.uid) : null), [user]);
   const navMain = [
-    { title: t("dashboard", lang), url: "/dashboard", icon: SquareTerminal, isActive: true },
+    { title: t("dashboard", lang), url: "/dashboard", icon: SquareTerminal },
     { title: t("bankWord", lang), url: "/dashboard/bank", icon: LibraryBig, items: [
       { title: t("addNewWord", lang), url: "/dashboard/vocab/add" },
       { title: t("wordList", lang), url: "/dashboard/bank" },

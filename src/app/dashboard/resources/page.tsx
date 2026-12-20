@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
@@ -22,44 +21,39 @@ const resources: Resource[] = [
   { name: "Speaking Practice", url: "https://play.google.com/store/apps/details?id=com.rocketraven.ieltsapp&hl=en_US", note: "IELTS speaking practice app.", types: ["Apps"] },
   { name: "Stimuler", url: "https://play.google.com/store/apps/details?id=com.stimuler&hl=id", note: "Speaking practice app.", types: ["Apps"] },
 
-  { name: "The Official Cambridge Guide to IELTS", url: "https://drive.google.com/drive/u/0/folders/1uBlbrV1vzMNNrmEOC6QGiEy0c62Ncrp1", note: "Cambridge guide materials (Google Drive).", types: ["Google Drive"] },
 
   { name: "Discord Global", url: "https://discord.gg/ielts-prep-868524158743633981", note: "IELTS prep Discord community.", types: ["Group"] },
   { name: "Speaking di Perpusnas", url: "https://chat.whatsapp.com/Fu6o88wtIre2Z53OADhfv7", note: "WhatsApp speaking group.", types: ["Group"] },
 
-  { name: "Keino Campbell - Udemy", url: "https://www.udemy.com/course/ielts-band-7-preparation-course/learn/lecture/44424672#announcements", note: "IELTS Band 7 preparation course.", types: ["Course"] },
+  { name: "Keino Campbell - Udemy", url: "https://www.udemy.com/course/ielts-band-7-preparation-course/", note: "IELTS Band 7 preparation course.", types: ["Course"] },
   { name: "Mr. Campbell", url: "https://docs.google.com/spreadsheets/d/1Pu36PYM4tcLNHNmTRyUKy45EDjliZ9jL39HIXkJObWg/edit?usp=sharing", note: "Mr. Campbell resource spreadsheet.", types: ["Course"] },
-  { name: "Pare Academy English (Linktree)", url: "https://linktr.ee/pareacademyenglish", note: "Pare Academy English links.", types: ["Course"] },
-  { name: "Pare Academy English 2", url: "https://linktr.ee/pareacademy2", note: "Pare Academy English links (2).", types: ["Course"] },
-  { name: "Pare Academy English 3", url: "https://linktr.ee/pareacademy3", note: "Pare Academy English links (3).", types: ["Course"] },
+  { name: "Pare Academy English", url: "https://linktr.ee/pareacademyenglish", note: "Pare Academy course links (more pages linked from there).", types: ["Course"] },
   { name: "Spreadsheet", url: "https://docs.google.com/spreadsheets/d/1ta-6bxh5DZhMqkWh_uv8G-4aMoQDbmpTHkDk77WUaFs/edit?usp=sharing", note: "Shared IELTS resource spreadsheet.", types: ["Course"] },
 
   { name: "BBC News Podcast", url: "https://www.bbc.co.uk/programmes/p02nq0gn/episodes/downloads", note: "BBC news podcast episodes.", types: ["Listening"] },
-  { name: "Cambridge Listening", url: "https://ieltstrainingonline.com/cambridge-practice-tests-for-ielts-listening/", note: "Cambridge IELTS listening practice tests.", types: ["Listening"] },
   { name: "Daily Dictation", url: "https://dailydictation.com/", note: "Daily dictation listening practice.", types: ["Listening"] },
   { name: "IELTS Podcast", url: "https://www.ieltspodcast.com/", note: "IELTS-focused podcast lessons.", types: ["Listening"] },
   { name: "IELTS with Fiona", url: "https://ieltsetc.com/", note: "IELTS lessons and listening resources.", types: ["Listening"] },
-  { name: "Ted Talks", url: "https://www.ted.com/talks", note: "Talks for listening and ideas.", types: ["Listening"] },
-  { name: "Youtube Listening Practices", url: "https://www.youtube.com/watch?v=ozWHr7tLORI", note: "YouTube listening practice video.", types: ["Listening"] },
+  { name: "TED Talks", url: "https://www.ted.com/talks", note: "Talks for listening and ideas.", types: ["Listening"] },
+  { name: "YouTube listening practice", url: "https://www.youtube.com/watch?v=ozWHr7tLORI", note: "YouTube listening practice video.", types: ["Listening"] },
   { name: "The IELTS Listening Test", url: "https://www.youtube.com/@TheIELTSListeningTest", note: "YouTube channel for listening practice.", types: ["Listening"] },
 
-  { name: "British Council", url: "https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-practice-tests", note: "Free official practice tests.", types: ["Mockup"] },
-  { name: "Crack IELTS with ROB", url: "https://crackieltswithrob.com/", note: "IELTS practice and mock materials.", types: ["Mockup"] },
-  { name: "E2 Test Prep", url: "https://www.e2language.com/ielts", note: "IELTS prep and mock practice.", types: ["Mockup"] },
-  { name: "edX IELTS", url: "https://learning.edx.org/course/course-v1:UQx+IELTSx+1T2022/home", note: "IELTS course on edX.", types: ["Mockup"] },
-  { name: "IDP Indonesia", url: "https://ielts.idp.com/indonesia/prepare/academic-writing", note: "IDP IELTS preparation resources.", types: ["Mockup"] },
-  { name: "IELTS Buddy", url: "https://www.ieltsbuddy.com/", note: "Free IELTS lessons and practice.", types: ["Mockup"] },
-  { name: "IELTS Cathoven", url: "https://ielts.cathoven.com/ielts/dashboard", note: "IELTS practice dashboard.", types: ["Mockup"] },
-  { name: "IELTS Focus", url: "https://ieltsfocus.com/", note: "IELTS lessons and practice.", types: ["Mockup"] },
-  { name: "IELTS Hiatlaz", url: "https://test.hiatlaz.com/", note: "IELTS mock test platform.", types: ["Mockup"] },
-  { name: "IELTS Liz", url: "https://ieltsliz.com/", note: "Lessons, tips, and practice.", types: ["Mockup"] },
-  { name: "IELTS Online Test", url: "https://ieltsonlinetests.com/ielts-exam-library", note: "Online IELTS exam library.", types: ["Mockup"] },
-  { name: "IELTS Simon", url: "https://ielts-simon.study/", note: "IELTS lessons and practice.", types: ["Mockup"] },
-  { name: "IELTS Up", url: "https://ielts-up.com/", note: "IELTS practice exercises.", types: ["Mockup"] },
-  { name: "IELTS Worldly", url: "https://www.ieltsworldly.com/", note: "IELTS resources and practice.", types: ["Mockup"] },
-  { name: "Lingo Labs", url: "https://p21.lingolabs.id/", note: "IELTS practice platform.", types: ["Mockup"] },
-  { name: "Magoosh", url: "https://ielts.magoosh.com/", note: "IELTS prep and practice.", types: ["Mockup"] },
-  { name: "Practice Online (Cambridge IELTS)", url: "https://practicepteonline.com/cambridge-ielts-1-13-tests/", note: "Cambridge IELTS practice tests.", types: ["Mockup"] },
+  { name: "British Council", url: "https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-practice-tests", note: "Free official practice tests.", types: ["Mock tests"] },
+  { name: "Crack IELTS with ROB", url: "https://crackieltswithrob.com/", note: "IELTS practice and mock materials.", types: ["Mock tests"] },
+  { name: "E2 Test Prep", url: "https://www.e2language.com/ielts", note: "IELTS prep and mock practice.", types: ["Mock tests"] },
+  { name: "edX IELTS", url: "https://learning.edx.org/course/course-v1:UQx+IELTSx+1T2022/home", note: "IELTS course on edX.", types: ["Mock tests"] },
+  { name: "IDP Indonesia", url: "https://ielts.idp.com/indonesia/prepare/academic-writing", note: "IDP IELTS preparation resources.", types: ["Mock tests"] },
+  { name: "IELTS Buddy", url: "https://www.ieltsbuddy.com/", note: "Free IELTS lessons and practice.", types: ["Mock tests"] },
+  { name: "IELTS Cathoven", url: "https://ielts.cathoven.com/ielts/dashboard", note: "IELTS practice dashboard.", types: ["Mock tests"] },
+  { name: "IELTS Focus", url: "https://ieltsfocus.com/", note: "IELTS lessons and practice.", types: ["Mock tests"] },
+  { name: "IELTS Hiatlaz", url: "https://test.hiatlaz.com/", note: "IELTS mock test platform.", types: ["Mock tests"] },
+  { name: "IELTS Liz", url: "https://ieltsliz.com/", note: "Lessons, tips, and practice.", types: ["Mock tests"] },
+  { name: "IELTS Online Test", url: "https://ieltsonlinetests.com/ielts-exam-library", note: "Online IELTS exam library.", types: ["Mock tests"] },
+  { name: "IELTS Simon", url: "https://ielts-simon.study/", note: "IELTS lessons and practice.", types: ["Mock tests"] },
+  { name: "IELTS Up", url: "https://ielts-up.com/", note: "IELTS practice exercises.", types: ["Mock tests"] },
+  { name: "IELTS Worldly", url: "https://www.ieltsworldly.com/", note: "IELTS resources and practice.", types: ["Mock tests"] },
+  { name: "Lingo Labs", url: "https://p21.lingolabs.id/", note: "IELTS practice platform.", types: ["Mock tests"] },
+  { name: "Magoosh", url: "https://ielts.magoosh.com/", note: "IELTS prep and practice.", types: ["Mock tests"] },
 
   { name: "Academic Phrasebank", url: "https://www.phrasebank.manchester.ac.uk/", note: "Academic phrases for writing.", types: ["Paraphrase"] },
   { name: "Thesaurus", url: "https://www.thesaurus.com/", note: "Find synonyms and alternatives.", types: ["Paraphrase"] },
@@ -69,12 +63,11 @@ const resources: Resource[] = [
   { name: "BBC Learning English", url: "https://www.bbc.co.uk/learningenglish/", note: "Reading and English learning resources.", types: ["Reading"] },
   { name: "How to do IELTS", url: "https://howtodoielts.com/", note: "IELTS reading and study guides.", types: ["Reading"] },
 
-  { name: "Bot Speaking (Existor)", url: "http://www.existor.com/", note: "Chat bot for speaking practice.", types: ["Speaking"] },
   { name: "Cue Card IELTS", url: "https://www.ieltscuecard.com/", note: "Speaking cue cards and samples.", types: ["Speaking"] },
   { name: "English Current", url: "https://www.englishcurrent.com/", note: "English lessons and speaking topics.", types: ["Speaking"] },
-  { name: "English Speaking Success", url: "https://www.youtube.com/@EnglishSpeakingSuccess", note: "Speaking tips on YouTube.", types: ["Speaking", "Youtube"] },
+  { name: "English Speaking Success", url: "https://www.youtube.com/@EnglishSpeakingSuccess", note: "Speaking tips on YouTube.", types: ["Speaking", "YouTube"] },
   { name: "Free4Talk", url: "https://www.free4talk.com/", note: "Practice speaking with people online.", types: ["Speaking"] },
-  { name: "IELTS Advantage", url: "https://www.youtube.com/@Ieltsadvantage", note: "IELTS tips (speaking and more).", types: ["Speaking", "Youtube"] },
+  { name: "IELTS Advantage", url: "https://www.youtube.com/@Ieltsadvantage", note: "IELTS tips (speaking and more).", types: ["Speaking", "YouTube"] },
   { name: "IELTS Blog", url: "https://www.ielts-blog.com/", note: "IELTS tips, samples, and practice.", types: ["Speaking"] },
   { name: "IELTS Jacky Speaking Q&A", url: "https://www.ieltsjacky.com/support-files/buildingsspeakingqanda.pdf", note: "Speaking Q&A PDF.", types: ["Speaking"] },
   { name: "Episoden", url: "https://www.episoden.com/", note: "Video chat for speaking practice.", types: ["Speaking"] },
@@ -85,13 +78,16 @@ const resources: Resource[] = [
   { name: "IELTS Writing Checker", url: "https://ielts69.com/check-ielts-writing-evaluation-and-correction-service", note: "Writing evaluation service.", types: ["Writing"] },
   { name: "Write & Improve", url: "https://writeandimprove.com/", note: "Get feedback on your writing.", types: ["Writing"] },
   { name: "Writing9", url: "https://writing9.com/", note: "IELTS writing checker and samples.", types: ["Writing"] },
-  { name: "IELTS Info (Writing)", url: "https://www.ielts-writing.info/EXAM/", note: "IELTS writing/listening exam info.", types: ["Writing"] },
+  { name: "IELTS Info (Writing)", url: "https://www.ielts-writing.info/EXAM/", note: "IELTS Writing exam guide and sample answers.", types: ["Writing"] },
 
-  { name: "Asad Yaqub IELTS", url: "https://www.ieltsjacky.com/support-files/buildingsspeakingqanda.pdf", note: "IELTS YouTube/resource link.", types: ["Youtube"] },
-  { name: "BestMyTest", url: "https://www.youtube.com/@BestMyTest", note: "IELTS prep videos.", types: ["Youtube"] },
-  { name: "Fastrack IELTS", url: "https://www.youtube.com/@FasTrackIELTS", note: "IELTS tips and lessons.", types: ["Youtube"] },
-  { name: "Success with IELTS", url: "https://www.youtube.com/@SuccesswithIELTS", note: "IELTS lessons on YouTube.", types: ["Youtube"] },
+  { name: "Asad Yaqub IELTS", url: "https://www.youtube.com/results?search_query=Asad+Yaqub+IELTS", note: "IELTS lessons on YouTube.", types: ["YouTube"] },
+  { name: "BestMyTest", url: "https://www.youtube.com/@BestMyTest", note: "IELTS prep videos.", types: ["YouTube"] },
+  { name: "Fastrack IELTS", url: "https://www.youtube.com/@FasTrackIELTS", note: "IELTS tips and lessons.", types: ["YouTube"] },
+  { name: "Success with IELTS", url: "https://www.youtube.com/@SuccesswithIELTS", note: "IELTS lessons on YouTube.", types: ["YouTube"] },
 ];
+
+// Update this date whenever the list is reviewed.
+const LAST_CHECKED_NOTE = "List updated Dec 2026";
 
 const allTypes = ["All", ...Array.from(new Set(resources.flatMap((r) => r.types))).sort()];
 
@@ -159,7 +155,7 @@ export default function ResourcesPage() {
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{filtered.length} {filtered.length === 1 ? t("resourceShown", lang) : t("resourcesShown", lang)}</p>
+        <p className="text-xs text-muted-foreground">{LAST_CHECKED_NOTE} · {filtered.length} {filtered.length === 1 ? t("resourceShown", lang) : t("resourcesShown", lang)}</p>
       </div>
 
       {grouped.length === 0 ? (
@@ -168,35 +164,30 @@ export default function ResourcesPage() {
         grouped.map(([type, items]) => (
           <div key={type} className="space-y-3">
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{type}</h2>
-            <div className="grid gap-4 md:grid-cols-2">
+            <ul className="grid gap-2 md:grid-cols-2">
               {items.map((r) => (
-                <Card key={`${r.name}-${r.url}`}>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="text-base">
-                        {r.url ? (
-                          <a href={r.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                            {r.name}
-                          </a>
-                        ) : (
-                          <span>{r.name}</span>
-                        )}
-                      </CardTitle>
-                      <div className="flex shrink-0 flex-wrap gap-1 justify-end">
-                        {r.types.map((t) => (
-                          <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                            {t}
-                          </span>
-                        ))}
-                      </div>
+                <li key={`${r.name}-${r.url}`} className="rounded-lg border bg-card px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <a
+                      href={r.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium underline-offset-4 hover:underline"
+                    >
+                      {r.name}
+                    </a>
+                    <div className="flex shrink-0 flex-wrap justify-end gap-1">
+                      {r.types.map((t) => (
+                        <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          {t}
+                        </span>
+                      ))}
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">{r.note}</p>
-                  </CardContent>
-                </Card>
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">{r.note}</p>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))
       )}

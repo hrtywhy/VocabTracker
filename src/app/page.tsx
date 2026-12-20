@@ -10,6 +10,7 @@ import { ArrowRight, BookOpen, Brain, CheckCircle2, Menu, MessageSquareText, Mic
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/hooks/use-lang";
+import { useAuth } from "@/context/AuthContext";
 
 const copy = {
   en: {
@@ -144,12 +145,15 @@ export default function Home() {
   const [open, setOpen] = useState(false);
   const lang = useLang();
   const t = copy[lang];
+  const { user } = useAuth();
+  // Logged in → open the feature; logged out → sign up, then land on it.
+  const to = (path: string) => (user ? path : `/signup?next=${encodeURIComponent(path)}`);
 
   const quick = [
-    { icon: BookOpen, title: t.q1, desc: t.q1d, color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300" },
-    { icon: Brain, title: t.q2, desc: t.q2d, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
-    { icon: Target, title: t.q3, desc: t.q3d, color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
-    { icon: MessageSquareText, title: t.q4, desc: t.q4d, color: "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300" },
+    { icon: BookOpen, href: to("/dashboard/bank"), title: t.q1, desc: t.q1d, color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300" },
+    { icon: Brain, href: to("/dashboard/review"), title: t.q2, desc: t.q2d, color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
+    { icon: Target, href: to("/dashboard/practice"), title: t.q3, desc: t.q3d, color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
+    { icon: MessageSquareText, href: to("/dashboard/practice/writing"), title: t.q4, desc: t.q4d, color: "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300" },
   ];
 
   return (
@@ -262,7 +266,8 @@ export default function Home() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {quick.map((q) => (
-              <Card key={q.title} className="rounded-3xl border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+              <Link key={q.title} href={q.href} className="rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+              <Card className="h-full rounded-3xl border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
                 <CardContent className="p-6">
                   <div className={cn("mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl", q.color)}>
                     <q.icon className="h-6 w-6" />
@@ -271,6 +276,7 @@ export default function Home() {
                   <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{q.desc}</p>
                 </CardContent>
               </Card>
+              </Link>
             ))}
           </div>
         </section>
@@ -365,6 +371,11 @@ export default function Home() {
             <span className="font-semibold text-slate-700 dark:text-slate-200">VocabTracker</span>
           </div>
           <p>{t.footer}</p>
+          <nav aria-label="Footer" className="flex gap-4">
+            <Link href="/terms" className="hover:text-indigo-700 dark:hover:text-indigo-300">Terms</Link>
+            <Link href="/privacy" className="hover:text-indigo-700 dark:hover:text-indigo-300">Privacy</Link>
+            <Link href="/contact" className="hover:text-indigo-700 dark:hover:text-indigo-300">Contact</Link>
+          </nav>
         </div>
       </footer>
     </div>

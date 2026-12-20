@@ -1,29 +1,11 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
+import { DAY, LIMITS, rateLimit, requireUser, tooMany } from "@/lib/server-auth";
 
 export const runtime = "edge";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
-async function requireUser(req: Request): Promise<{ uid: string } | { error: string; status: number }> {
-    const header = req.headers.get("authorization") || "";
-    const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-    if (!token) return { error: "Missing Authorization bearer token", status: 401 };
-
-    const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-    if (!apiKey) return { error: "Server misconfigured: NEXT_PUBLIC_FIREBASE_API_KEY is not set", status: 500 };
-
-    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: token }),
-    });
-    if (!res.ok) return { error: "Invalid or expired auth token", status: 401 };
-    const data = await res.json();
-    const uid = data?.users?.[0]?.localId;
-    if (!uid) return { error: "Invalid auth token", status: 401 };
-    return { uid };
-}
 
 const clampBand = (value: unknown): number => {
     const n = typeof value === "number" ? value : Number(value);
@@ -68,7 +50,7 @@ export async function POST(req: Request) {
 
         const body = await req.json().catch(() => ({}));
         const audio = typeof body?.audio === "string" ? body.audio : "";
-        const mimeType = typeof body?.mimeType === "string" ? body.mimeType.slice(0, 60) : "audio/wav";
+        const mimeType = typeof body?.mimeType === "string" && /^audio\/[a-z0-9.+-]{1,40}(;[ a-z0-9=.+-]{0,40})?$/i.test(body.mimeType) ? body.mimeType : "audio/wav";
         const transcript = typeof body?.transcript === "string" ? body.transcript.trim().slice(0, 6000) : "";
         const promptText = typeof body?.prompt === "string" ? body.prompt.trim().slice(0, 1000) : "";
         const part = body?.part === 1 || body?.part === 3 ? String(body.part) : "2";
@@ -79,6 +61,8 @@ export async function POST(req: Request) {
         if (audio.length > 9_000_000) {
             return NextResponse.json({ error: "Recording is too long. Keep it under 2 minutes." }, { status: 400 });
         }
+        const quota = await rateLimit(authResult.uid, "speaking", LIMITS.speaking, DAY);
+        if (!quota.ok) return tooMany(quota.retryAfter, "speaking checks");
 
         const instruction = `You are an experienced IELTS Speaking examiner. Assess this answer for Speaking Part ${part}.
 Question or cue card: ${promptText || "(not provided)"}
@@ -120,7 +104,7 @@ ${transcript ? `Transcript supplied by the candidate:\n"""\n${transcript}\n"""` 
             }
         }
 
-        return NextResponse.json({ error: "Failed to check speaking", details: lastError }, { status: 502 });
+        return NextResponse.json({ error: "Failed to check speaking" }, { status: 502 });
     } catch (error) {
         console.error("Speaking feedback failed:", error);
         return NextResponse.json({ error: "Failed to check speaking" }, { status: 500 });

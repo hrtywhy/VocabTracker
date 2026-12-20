@@ -5,10 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "VocabTracker - IELTS Mastery",
     short_name: "VocabTracker",
     description: "Vocabulary bank, IELTS practice and study plan in one place.",
+    lang: "en",
+    categories: ["education"],
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
     background_color: "#f8fafc",
     theme_color: "#4f46e5",
     icons: [

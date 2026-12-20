@@ -48,7 +48,9 @@ export default function AccountSettingsPage() {
       displayName: stored.displayName || user.displayName || user.email?.split("@")[0] || "",
     });
     setPlan(getPlan(user.uid));
-    setReminder(getReminder(user.uid));
+    const saved = getReminder(user.uid);
+    // Default the reminder address to the account email (the only one the server will send to).
+    setReminder(saved.email ? saved : { ...saved, email: (user.email || "").toLowerCase() });
   }, [user]);
 
   useEffect(() => {
@@ -111,9 +113,23 @@ export default function AccountSettingsPage() {
     setBusy("reminder");
     try {
       saveReminder(user.uid, { ...reminder, email });
-      const res = await fetch("/api/reminder-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, time: reminder.time, days: reminder.days }) });
+      const token = await user.getIdToken();
+      const res = await fetch("/api/reminder-email", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ email, time: reminder.time, days: reminder.days }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        const code = (data as { error?: string }).error;
+        if (code === "email_mismatch") {
+          toast.error(lang === "id" ? "Pengingat email hanya bisa dikirim ke email akunmu. Untuk email lain, gunakan tombol kalender/unduh .ics." : "Email reminders can only go to your account email. For another address, use the calendar or .ics button.");
+          return;
+        }
+        if (code === "email_unverified") {
+          toast.error(lang === "id" ? "Verifikasi emailmu dulu (cek kotak masuk), lalu coba lagi." : "Verify your email first (check your inbox), then try again.");
+          return;
+        }
+        if (res.status === 429) {
+          toast.error((data as { error?: string }).error || (lang === "id" ? "Batas harian tercapai." : "Daily limit reached."));
+          return;
+        }
         if ((data as { error?: string }).error === "missing_key") {
           toast.error(lang === "id" ? "Pengiriman email belum aktif di server. Gunakan tombol kalender/unduh .ics." : "Email sending is not active on the server yet. Use the calendar or .ics button.");
           return;

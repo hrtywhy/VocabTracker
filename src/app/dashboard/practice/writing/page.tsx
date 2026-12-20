@@ -175,10 +175,11 @@ export default function WritingPracticePage() {
           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
           {loading ? t("checkingWriting", lang) : t("checkWithAi", lang)}
         </Button>
-        <Button variant="outline" asChild>
-          <a href="/dashboard/settings/api-key">{t("addApiKey", lang)}</a>
-        </Button>
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        {lang === "id" ? "Perkiraan band dari AI hanya untuk latihan, bukan skor IELTS resmi." : "AI band estimates are practice guidance, not official IELTS scores."}
+      </p>
 
       {feedback && (
         <Card>
