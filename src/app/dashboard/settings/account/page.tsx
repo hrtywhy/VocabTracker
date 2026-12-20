@@ -217,7 +217,7 @@ export default function AccountSettingsPage() {
   const days = getDaysToExam(plan);
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="mx-auto w-full max-w-2xl space-y-6">
       <div>
         <h3 className="text-lg font-medium">{t("accountProfile", lang)}</h3>
         <p className="text-sm text-muted-foreground">{t("accountProfileDesc", lang)}</p>

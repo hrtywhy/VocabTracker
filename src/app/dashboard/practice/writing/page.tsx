@@ -104,7 +104,7 @@ export default function WritingPracticePage() {
       : `${Math.floor(secondsLeft / 60)}:${`${secondsLeft % 60}`.padStart(2, "0")}`;
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pt-0 max-w-3xl">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pt-0">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t("practiceWriting", lang)}</h1>
         <p className="text-sm text-muted-foreground">{t("writingPracticeDesc", lang)}</p>

@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/hooks/use-lang";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,19 +36,16 @@ function mondayOf(dateStr: string) {
 }
 function sameMonth(a: string, b: string) { return a.slice(0,7) === b.slice(0,7); }
 
-function MrCampbellInner() {
+export function IeltsStudyPlanner() {
   const { user } = useAuth();
   const lang = useLang();
-  const searchParams = useSearchParams();
   const uid = user?.uid || "";
   const [tick, setTick] = useState(0);
   const [selectedDate, setSelectedDate] = useState(todayKey());
   const [weekStart, setWeekStart] = useState(mondayOf(todayKey()));
   const [monthCursor, setMonthCursor] = useState(todayKey().slice(0,7) + "-01");
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const initialTab = (searchParams.get("tab") || "dashboard");
-  const [tab, setTab] = useState(initialTab);
-  useEffect(() => { const t = searchParams.get("tab"); if (t) setTab(t); }, [searchParams]);
+  const [tab, setTab] = useState("dashboard");
   const [rescheduleId, setRescheduleId] = useState<string | null>(null);
   const [rescheduleDate, setRescheduleDate] = useState(todayKey());
   const [scoreSkill, setScoreSkill] = useState<CampbellSkill | "Overall">("Overall");
@@ -138,15 +134,15 @@ function MrCampbellInner() {
   const statusBadge = (t: DayTask) => t.completed ? <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300">{lang==="id"?"Selesai":"Done"}</Badge> : <Badge variant="outline" className="text-muted-foreground">{lang==="id"?"Belum":"To do"}</Badge>;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">Mr. Campbell</p>
-          <h1 className="text-2xl font-semibold tracking-tight">{lang === "id" ? "Perencana Belajar IELTS" : "IELTS Study Planner"}</h1>
-          <p className="text-sm text-muted-foreground">{lang === "id" ? "Dari kurikulum Keino Campbell ke rencana harian yang bisa kamu jalankan." : "Turn the Keino Campbell course into a daily plan you can actually follow."}</p>
-        </div>
-        <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-          <DialogTrigger asChild><Button variant="outline" size="sm"><Settings2 className="mr-2 h-4 w-4" />{lang==="id"?"Pengaturan":"Settings"}</Button></DialogTrigger>
+    <Card className="rounded-2xl border bg-card shadow-none">
+      <CardHeader className="pb-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <CardTitle className="text-base font-semibold">{lang === "id" ? "Rencana Belajar IELTS" : "IELTS Study Plan"}</CardTitle>
+            <p className="text-sm text-muted-foreground">{lang === "id" ? "Jadwal, checklist, kalender, dan progres belajarmu dalam satu tempat." : "Your schedule, checklist, calendar, and progress in one place."}</p>
+          </div>
+          <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+            <DialogTrigger asChild><Button variant="outline" size="sm"><Settings2 className="mr-2 h-4 w-4" />{lang==="id"?"Pengaturan":"Settings"}</Button></DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader><DialogTitle>{lang==="id"?"Pengaturan rencana":"Plan settings"}</DialogTitle></DialogHeader>
             <div className="grid gap-4 py-2">
@@ -191,8 +187,9 @@ function MrCampbellInner() {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
-
+        </div>
+      </CardHeader>
+      <CardContent className="pt-0">
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl bg-muted/50 p-1">
           <TabsTrigger value="dashboard">{lang==="id"?"Ringkasan":"Dashboard"}</TabsTrigger>
@@ -445,7 +442,7 @@ function MrCampbellInner() {
             <CardHeader className="pb-3">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <CardTitle className="text-base font-semibold">{lang==="id"?"Kurikulum Mr. Keino Campbell":"Mr. Keino Campbell curriculum"}</CardTitle>
+                  <CardTitle className="text-base font-semibold">{lang==="id"?"Kurikulum IELTS":"IELTS curriculum"}</CardTitle>
                   <p className="text-sm text-muted-foreground">{lang==="id"?"Urutan asli dipertahankan. Tandai lecture selesai hanya jika kamu sudah menyelesaikannya.":"Original order preserved. Mark lectures complete only when you actually completed them."}</p>
                 </div>
                 <div className="text-sm text-muted-foreground">{completedLecturesCount}/{totalLectures} {lang==="id"?"lecture selesai":"lectures done"} ({lecturePct}%)</div>
@@ -573,20 +570,13 @@ function MrCampbellInner() {
 
           <Card className="rounded-2xl border border-dashed bg-card shadow-none">
             <CardContent className="p-5 text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">{lang==="id"?"Catatan sumber kurikulum":"Curriculum source note"}</p>
-              <p className="mt-1">{lang==="id"?"Rencana ini mengikuti struktur Academic-track dari kursus Udemy \"IELTS Band 7+ Complete Prep Course\" (Keino Campbell). Section General Training tidak dijadwalkan. Tandai lecture selesai hanya jika kamu benar-benar sudah menyelesaikannya. Posisi awalmu disetel ke Section 8, Lecture 72: Guided Practice #6 (Book 7 Test 4).":"This plan follows the Academic-track structure of Keino Campbell's Udemy course \"IELTS Band 7+ Complete Prep Course\". General Training sections are excluded. Mark lectures complete only when you actually completed them. Your starting position is set to Section 8, Lecture 72: Guided Practice #6 (Book 7 Test 4)."}</p>
+              <p className="font-medium text-foreground">{lang==="id"?"Catatan kurikulum":"Curriculum note"}</p>
+              <p className="mt-1">{lang==="id"?"Rencana ini mengikuti struktur Academic-track kursus IELTS. Section General Training tidak dijadwalkan. Tandai lecture selesai hanya jika kamu benar-benar sudah menyelesaikannya. Posisi awalmu disetel ke Section 8, Lecture 72: Guided Practice #6 (Book 7 Test 4).":"This plan follows an Academic-track IELTS course structure. General Training sections are excluded. Mark lectures complete only when you actually completed them. Your starting position is set to Section 8, Lecture 72: Guided Practice #6 (Book 7 Test 4)."}</p>
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
-  );
-}
-
-export default function MrCampbellPage() {
-  return (
-    <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading...</div>}>
-      <MrCampbellInner />
-    </Suspense>
+      </CardContent>
+    </Card>
   );
 }

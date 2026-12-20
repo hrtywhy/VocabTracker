@@ -159,7 +159,7 @@ export default function MockTestPage() {
 
   if (stage === "writing") {
     return (
-      <div className="flex flex-1 flex-col gap-4 pt-0 max-w-3xl">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pt-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-bold tracking-tight">{t("mockWritingSection", lang)}</h1>
           <div className="flex items-center gap-2">
@@ -212,7 +212,7 @@ export default function MockTestPage() {
     const overall = bands.length ? (Math.round((bands.reduce((a, b) => a + b, 0) / bands.length) * 2) / 2).toFixed(1) : "-";
 
     return (
-      <div className="flex flex-1 flex-col gap-4 pt-0 max-w-3xl">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pt-0">
         <h1 className="text-2xl font-bold tracking-tight">{t("mockResult", lang)}</h1>
         <Card>
           <CardContent className="grid gap-3 py-6 sm:grid-cols-4">
@@ -251,7 +251,7 @@ export default function MockTestPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pt-0 max-w-3xl">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pt-0">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t("miniMock", lang)}</h1>
         <p className="text-sm text-muted-foreground">{t("mockDesc", lang)}</p>

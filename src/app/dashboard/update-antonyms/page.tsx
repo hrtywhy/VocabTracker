@@ -75,7 +75,7 @@ export default function UpdateAntonymsPage() {
     };
 
     return (
-        <div className="max-w-md mx-auto mt-10">
+        <div className="mx-auto mt-10 w-full max-w-md">
             <Card>
                 <CardHeader>
                     <CardTitle>Update Antonyms</CardTitle>

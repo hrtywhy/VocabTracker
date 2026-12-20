@@ -14,7 +14,7 @@ export type CampbellLecture = {
 };
 
 // Curriculum source: Keino Campbell, Esq. — "IELTS Band 7+ Complete Prep Course" (Udemy, Academic track).
-// This file contains the Academic-track planning structure used by the Mr. Campbell feature.
+// This file contains the Academic-track planning structure used by the IELTS study planner feature.
 // Sections marked "Academic" are included; General Training Reading/Writing are excluded.
 // Computer-Based Test section is optional (off by default, user can confirm).
 // Lectures are not marked completed unless the user confirms.

@@ -12,10 +12,10 @@ import Link from "next/link";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 import { Progress } from "@/components/ui/progress";
-import { getActivity, getDaysToExam, getPlan, getScores, getStreak, getWordsToday, todayKey, type ActivityLog } from "@/lib/study-store";
-import { buildPlan as buildCampbellPlan, getStudyStreak as getCampbellStreak, skillColor } from "@/lib/campbell-store";
+import { getActivity, getDaysToExam, getPlan, getScores, getStreak, getWordsToday, type ActivityLog } from "@/lib/study-store";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
 import { DailyWordsCard } from "@/components/study/daily-words-card";
+import { IeltsStudyPlanner } from "@/components/study/ielts-study-planner";
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -29,7 +29,6 @@ export default function Dashboard() {
   const [activity, setActivity] = useState<ActivityLog | null>(null);
   const [currentBand, setCurrentBand] = useState<string | null>(null);
   const [needsSetup, setNeedsSetup] = useState(false);
-  const [campbell, setCampbell] = useState<{ todayTasks: { id: string; title: string; minutes: number; completed: boolean; skill: string }[]; todaySkill?: string; todayMinutes: number; nextTitle?: string; nextMeta?: string; progressPct: number; done: number; total: number; streak: number } | null>(null);
 
   const weekDays = (() => {
     const now = new Date();
@@ -80,28 +79,6 @@ export default function Dashboard() {
     const planSet = typeof window !== "undefined" && localStorage.getItem(`vt_study_plan_${user.uid}`);
     const setupDone = typeof window !== "undefined" && localStorage.getItem(`vt_setup_done_${user.uid}`);
     setNeedsSetup(!planSet && !setupDone);
-
-    try {
-      const cp = buildCampbellPlan(user.uid);
-      const tasks = Object.values(cp.state.tasks);
-      const today = todayKey();
-      const todayTasks = tasks.filter((t) => t.date === today).sort((a,b)=>a.lectureNumber-b.lectureNumber);
-      const next = tasks.filter((t)=>!t.completed).sort((a,b)=>a.date.localeCompare(b.date) || a.lectureNumber-b.lectureNumber)[0];
-      const done = tasks.filter((t)=>t.completed).length;
-      setCampbell({
-        todayTasks: todayTasks.map((t)=>({ id: t.id, title: t.title, minutes: t.minutes, completed: t.completed, skill: t.skill })),
-        todaySkill: todayTasks.find((t)=>t.kind!=="vocab")?.skill || todayTasks[0]?.skill,
-        todayMinutes: todayTasks.reduce((n,t)=>n+t.minutes,0),
-        nextTitle: next ? `L${next.lectureNumber}: ${next.title}` : undefined,
-        nextMeta: next ? `${next.skill} · ${next.date}` : undefined,
-        progressPct: tasks.length ? Math.round((done/tasks.length)*100) : 0,
-        done,
-        total: tasks.length,
-        streak: getCampbellStreak(tasks),
-      });
-    } catch {
-      setCampbell(null);
-    }
   };
 
   useEffect(() => {
@@ -122,12 +99,12 @@ export default function Dashboard() {
 
   const name = user?.displayName?.split(" ")[0] || (lang === "id" ? "teman" : "friend");
   const actions = [
-    { href: "/dashboard/mr-campbell", icon: GraduationCap, label: "Mr. Campbell", tone: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" },
     { href: "/dashboard/practice/reading", icon: BookOpen, label: lang === "id" ? "Latihan Reading" : "Reading practice", tone: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
     { href: "/dashboard/practice/listening", icon: Headphones, label: lang === "id" ? "Latihan Listening" : "Listening practice", tone: "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300" },
     { href: "/dashboard/practice/writing", icon: PenLine, label: lang === "id" ? "Latihan Writing" : "Writing practice", tone: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" },
     { href: "/dashboard/practice/speaking", icon: Mic, label: lang === "id" ? "Latihan Speaking" : "Speaking practice", tone: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
     { href: "/dashboard/mock-test", icon: ClipboardCheck, label: lang === "id" ? "Ambil Mock Test" : "Take a mock test", tone: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
+    { href: "/dashboard/bank", icon: Brain, label: lang === "id" ? "Bank Kata" : "Word bank", tone: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" },
   ];
 
   return (
@@ -195,42 +172,42 @@ export default function Dashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
-          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
+          <CardHeader className="items-center space-y-0 pb-3 text-center">
+            <div className="mx-auto mb-2 rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"><BookOpen className="h-4 w-4" /></div>
             <div className="space-y-1">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("reviewToday", lang)}</CardTitle>
               <div className="text-3xl font-semibold tracking-tight">{study.due}</div>
             </div>
-            <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"><BookOpen className="h-4 w-4" /></div>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 text-center">
             <p className="text-xs text-muted-foreground">{study.due === 0 ? t("noReviewsDue", lang) : t("wordsDueToday", lang)}</p>
             <Button size="sm" variant={study.due > 0 ? "default" : "outline"} asChild className={study.due > 0 ? "bg-indigo-600 text-white hover:bg-indigo-700" : ""}><Link href="/dashboard/review">{study.due === 0 ? t("openReview", lang) : t("startReview", lang)}</Link></Button>
           </CardContent>
         </Card>
 
         <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
-          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
+          <CardHeader className="items-center space-y-0 pb-3 text-center">
+            <div className="mx-auto mb-2 rounded-lg bg-orange-50 p-2 text-orange-600 dark:bg-orange-950/30 dark:text-orange-400"><Flame className="h-4 w-4" /></div>
             <div className="space-y-1">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("streak", lang)}</CardTitle>
               <div className="text-3xl font-semibold tracking-tight">{study.streak} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
             </div>
-            <div className="rounded-lg bg-orange-50 p-2 text-orange-600 dark:bg-orange-950/30 dark:text-orange-400"><Flame className="h-4 w-4" /></div>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-2 text-center">
             <Progress value={Math.min(100, (study.wordsToday / Math.max(1, study.goal)) * 100)} className="h-1.5" />
             <p className="text-xs text-muted-foreground">{study.wordsToday} / {study.goal} {t("wordsToday", lang)}</p>
           </CardContent>
         </Card>
 
         <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
-          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
+          <CardHeader className="items-center space-y-0 pb-3 text-center">
+            <div className="mx-auto mb-2 rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><Target className="h-4 w-4" /></div>
             <div className="space-y-1">
               <CardTitle className="text-sm font-medium text-muted-foreground">{lang === "id" ? "Target & Skor" : "Goal & score"}</CardTitle>
               <div className="text-3xl font-semibold tracking-tight">{study.targetBand}</div>
             </div>
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><Target className="h-4 w-4" /></div>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-2 text-center">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>{lang === "id" ? "Skor sekarang" : "Current score"}</span>
               <span className="font-medium text-foreground">{currentBand ?? "—"}</span>
@@ -244,77 +221,21 @@ export default function Dashboard() {
         </Card>
 
         <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
-          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
+          <CardHeader className="items-center space-y-0 pb-3 text-center">
+            <div className="mx-auto mb-2 rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><CalendarClock className="h-4 w-4" /></div>
             <div className="space-y-1">
               <CardTitle className="text-sm font-medium text-muted-foreground">{t("examCountdown", lang)}</CardTitle>
               <div className="text-3xl font-semibold tracking-tight">{study.daysLeft === null ? "—" : Math.max(0, study.daysLeft)} {study.daysLeft !== null && <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span>}</div>
             </div>
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><CalendarClock className="h-4 w-4" /></div>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 text-center">
             <p className="text-xs text-muted-foreground">{study.daysLeft === null ? t("noExamDate", lang) : (lang === "id" ? "sampai hari ujian" : "until exam day")}</p>
             <Button size="sm" variant="ghost" asChild className="h-8 px-0 text-indigo-600 hover:bg-transparent hover:text-indigo-700 dark:text-indigo-400"><Link href="/dashboard/settings/account#study-plan">{t("setExamDate", lang)} <ChevronRight className="ml-1 h-3.5 w-3.5" /></Link></Button>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="rounded-2xl border bg-card shadow-none">
-        <CardHeader className="pb-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"><GraduationCap className="h-4 w-4" /></div>
-                <CardTitle className="text-base font-semibold">Mr. Campbell</CardTitle>
-              </div>
-              <p className="text-sm text-muted-foreground">{lang === "id" ? "Rencana belajar IELTS dari kursus Keino Campbell." : "Your IELTS study plan from the Keino Campbell course."}</p>
-            </div>
-            <Button asChild variant="outline" size="sm"><Link href="/dashboard/mr-campbell">{lang === "id" ? "Buka planner" : "Open planner"} <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{lang === "id" ? "Hari ini" : "Today"}</span>
-                {campbell?.todaySkill && <span className={`rounded-full px-2.5 py-1 font-medium ${skillColor(campbell.todaySkill as any).bg}`}>{campbell.todaySkill}</span>}
-                <span className="text-muted-foreground">{campbell?.todayMinutes ?? 0} min</span>
-              </div>
-              {campbell && campbell.todayTasks.length > 0 ? (
-                <div className="space-y-2">
-                  {campbell.todayTasks.slice(0, 3).map((task) => (
-                    <div key={task.id} className="flex items-start gap-3 rounded-xl border bg-background/40 px-3 py-2.5">
-                      <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${task.completed ? "bg-emerald-500" : "bg-slate-300"}`} />
-                      <div className="min-w-0">
-                        <p className={`text-sm ${task.completed ? "text-muted-foreground line-through" : "text-foreground"}`}>{task.title}</p>
-                        <p className="text-xs text-muted-foreground">{task.minutes} min</p>
-                      </div>
-                    </div>
-                  ))}
-                  {campbell.todayTasks.length > 3 && <p className="text-xs text-muted-foreground">+{campbell.todayTasks.length - 3} {lang === "id" ? "tugas lagi" : "more tasks"}</p>}
-                </div>
-              ) : (
-                <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{lang === "id" ? "Tidak ada tugas hari ini. Buka planner untuk melihat jadwal." : "No tasks for today. Open the planner to see your schedule."}</div>
-              )}
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              <div className="rounded-xl border bg-muted/20 p-4">
-                <p className="text-xs text-muted-foreground">{lang === "id" ? "Progres rencana" : "Plan progress"}</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight">{campbell?.progressPct ?? 0}%</p>
-                <p className="mt-1 text-xs text-muted-foreground">{campbell?.done ?? 0}/{campbell?.total ?? 0} {lang === "id" ? "tugas" : "tasks"}</p>
-              </div>
-              <div className="rounded-xl border bg-muted/20 p-4">
-                <p className="text-xs text-muted-foreground">{lang === "id" ? "Berikutnya" : "Up next"}</p>
-                <p className="mt-1 text-sm font-medium leading-5 text-foreground">{campbell?.nextTitle ?? (lang === "id" ? "Belum ada tugas" : "No upcoming task")}</p>
-                {campbell?.nextMeta && <p className="mt-1 text-xs text-muted-foreground">{campbell.nextMeta}</p>}
-              </div>
-              <div className="rounded-xl border bg-muted/20 p-4">
-                <p className="text-xs text-muted-foreground">{lang === "id" ? "Streak planner" : "Planner streak"}</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight">{campbell?.streak ?? 0}<span className="ml-1 text-sm font-normal text-muted-foreground">{lang === "id" ? "hari" : "days"}</span></p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <IeltsStudyPlanner />
 
       <DailyWordsCard onDone={refreshStudy} />
 

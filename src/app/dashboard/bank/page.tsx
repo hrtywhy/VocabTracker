@@ -68,7 +68,7 @@ export default function VocabListPage() {
     };
 
     return (
-        <div className="space-y-6 sm:space-y-8 w-full max-w-7xl mx-auto">
+        <div className="mx-auto w-full max-w-7xl space-y-6 sm:space-y-8">
 
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>

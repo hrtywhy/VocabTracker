@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export default function ApiKeySettingsPage() {
   const [key, setKey] = useState("");
   return (
-    <div className="flex flex-1 flex-col gap-4 pt-0 max-w-2xl">
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 pt-0">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Add AI API KEY</h1>
         <p className="text-sm text-muted-foreground">Connect your own AI key for AI features (saved on this device for now).</p>

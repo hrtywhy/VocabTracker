@@ -233,7 +233,7 @@ export default function SpeakingPage() {
   const hasAnyRecording = !!audioUrl;
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pt-0 max-w-3xl">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pt-0">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t("practiceSpeaking", lang)}</h1>
         <p className="text-sm text-muted-foreground">{t("speakingPracticeDesc", lang)}</p>

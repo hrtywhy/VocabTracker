@@ -46,7 +46,7 @@ export default function LearnPage() {
     const link = PRACTICE_LINK[active.id];
     const isDone = completed.includes(active.id);
     return (
-      <div className="flex flex-1 flex-col gap-4 pt-0 max-w-3xl">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pt-0">
         <Button variant="ghost" className="w-fit px-0" onClick={() => setActiveId(null)}>
           <ArrowLeft className="mr-2 h-4 w-4" /> {t("allLessons", lang)}
         </Button>

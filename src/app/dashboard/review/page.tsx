@@ -87,7 +87,7 @@ export default function ReviewPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="flex flex-1 flex-col gap-4 pt-0">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pt-0">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-64 w-full" />
       </div>
@@ -97,7 +97,7 @@ export default function ReviewPage() {
   const finished = queue !== null && index >= total;
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pt-0 max-w-3xl">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 pt-0">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("reviewToday", lang)}</h1>
