@@ -111,10 +111,10 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
   const allAdded = words.every((w) => added[w.word]);
 
   return (
-    <Card className="rounded-2xl border bg-card shadow-none">
+    <Card className="rounded-3xl border bg-card shadow-none">
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-3">
         <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+          <CardTitle className="flex items-center gap-2 text-xl font-semibold tracking-tight">
             <Sparkles className="h-4 w-4 text-amber-500" />
             {t("dailyWords", lang)}
           </CardTitle>
@@ -129,8 +129,8 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium">{word.word}</p>
-                  <Badge variant="outline" className="text-[10px]">{word.level}</Badge>
-                  <span className="text-[10px] text-muted-foreground">{word.partOfSpeech}</span>
+                  <Badge variant="outline" className="text-xs">{word.level}</Badge>
+                  <span className="text-xs text-muted-foreground">{word.partOfSpeech}</span>
                 </div>
                 <p className="text-sm text-muted-foreground">{word.meaning}</p>
                 <p className="mt-1 text-xs text-muted-foreground italic">“{word.example}”</p>

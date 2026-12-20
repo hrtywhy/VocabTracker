@@ -64,6 +64,7 @@ export default function Dashboard() {
   const [activity, setActivity] = useState<ActivityLog>({});
   const [lessonsDone, setLessonsDone] = useState<string[]>([]);
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [courseHours, setCourseHours] = useState(0);
 
   const refresh = () => {
     if (!user) return;
@@ -71,7 +72,10 @@ export default function Dashboard() {
     // and the course planner. Prefer the study plan; fall back to the planner.
     const studyPlan = getPlan(user.uid);
     const hasStudyPlan = !!localStorage.getItem(`vt_study_plan_${user.uid}`);
-    const course = getCampbellState(user.uid)?.settings;
+    const courseState = getCampbellState(user.uid);
+    const course = courseState?.settings;
+    const minutes = Object.values(courseState?.tasks ?? {}).filter((t) => t.completed).reduce((n, t) => n + (t.minutes || 0), 0);
+    setCourseHours(Math.round((minutes / 60) * 10) / 10);
     setPlan({
       ...studyPlan,
       examDate: studyPlan.examDate || course?.examDate || "",
@@ -161,7 +165,7 @@ export default function Dashboard() {
 
       {needsSetup && (
         <section aria-label={id ? "Atur rencana belajar" : "Set up your study plan"}>
-          <IeltsStudyPlanner />
+          <IeltsStudyPlanner view="dashboard" />
         </section>
       )}
 
@@ -172,8 +176,8 @@ export default function Dashboard() {
             <p className="text-sm font-medium text-muted-foreground">
               {id ? "Langkah hari ini" : "Today's step"}, {step.minutes} {id ? "menit" : "min"}
             </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{step.title}</h2>
-            <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">{step.body}</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight">{step.title}</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">{step.body}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link href={step.href} className="inline-flex h-11 items-center rounded-xl bg-foreground px-5 font-semibold text-background hover:opacity-90">
                 {step.cta}
@@ -195,7 +199,7 @@ export default function Dashboard() {
                 <span className="font-semibold">{id ? `Feedback ${SKILL_LABEL[lastFeedback.kind as SkillId]}` : `${SKILL_LABEL[lastFeedback.kind as SkillId]} feedback`}</span>
                 <span className="text-muted-foreground">{relativeDay(lastFeedback.at, lang)}</span>
               </figcaption>
-              <blockquote className="mt-3 text-[0.95rem] leading-relaxed">{lastFeedback.note}</blockquote>
+              <blockquote className="mt-3 text-sm leading-relaxed">{lastFeedback.note}</blockquote>
               {lastFeedback.band && (
                 <p className="mt-3 text-sm text-muted-foreground">
                   {id ? "Perkiraan band" : "Band estimate"} <strong className="text-foreground">{lastFeedback.band}</strong>
@@ -212,7 +216,7 @@ export default function Dashboard() {
                 <span className="rounded border border-foreground px-1.5 text-xs font-bold">{wordOfDay.level}</span>
               </div>
               <p className="mt-1 text-sm italic text-muted-foreground">{wordOfDay.partOfSpeech}</p>
-              <p className="mt-3">{wordOfDay.meaning}</p>
+              <p className="mt-3 text-sm">{wordOfDay.meaning}</p>
               <p className="mt-2 text-sm italic text-muted-foreground">{wordOfDay.example}</p>
             </article>
           ) : null}
@@ -222,7 +226,16 @@ export default function Dashboard() {
       {/* Bands per skill */}
       <section aria-labelledby="bands-title">
         <div className="mb-4 flex items-end justify-between gap-4">
-          <h2 id="bands-title" className="text-xl font-semibold tracking-tight">{id ? "Band kamu" : "Your bands"}</h2>
+          <div>
+            <h2 id="bands-title" className="text-xl font-semibold tracking-tight">{id ? "Band kamu" : "Your bands"}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {id ? "Target band " : "Goal band "}
+              <strong className="font-semibold text-foreground">{target.toFixed(1)}</strong>
+              {plan.examDate ? (id ? ` sebelum ${formatDate(plan.examDate, lang)}` : ` by ${formatDate(plan.examDate, lang)}`) : ""}
+              {overall !== null ? (id ? `, sekarang sekitar ${overall.toFixed(1)}` : `, now about ${overall.toFixed(1)}`) : ""}
+              {courseHours > 0 ? (id ? `. ${courseHours} jam belajar kursus tercatat.` : `. ${courseHours} course study hours logged.`) : "."}
+            </p>
+          </div>
           <Link href="/dashboard/mock-test" className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {id ? "Ambil mock test" : "Take a mock test"}
           </Link>
@@ -262,7 +275,7 @@ export default function Dashboard() {
                         {isWeak && <span className="mt-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">{id ? "Paling lemah" : "Weakest"}</span>}
                       </div>
                       <Meter value={r.band} target={target} weak={isWeak} />
-                      <span className="text-right font-semibold tabular-nums">{r.band.toFixed(1)}</span>
+                      <span className="text-right text-sm font-semibold tabular-nums">{r.band.toFixed(1)}</span>
                     </li>
                   );
                 })}
@@ -271,7 +284,7 @@ export default function Dashboard() {
           ) : (
             <div className="flex h-full flex-col justify-center">
               <h2 id="criteria-title" className="text-xl font-semibold tracking-tight">{id ? "Lihat apa yang menahan band-mu" : "See what holds your band back"}</h2>
-              <p className="mt-2 max-w-md text-muted-foreground">
+              <p className="mt-2 max-w-md text-sm text-muted-foreground">
                 {id
                   ? "Cek satu esai Writing atau jawaban Speaking dengan AI. Nilai per kriteria akan muncul di sini, dengan kriteria terlemah ditandai."
                   : "Check one Writing essay or Speaking answer with AI. Your score for each marking criterion appears here, with the weakest one marked."}
@@ -302,7 +315,7 @@ export default function Dashboard() {
                   <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", w.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-foreground/30 bg-background")}>
                     {w.done && <Check className="size-3.5" aria-hidden />}
                   </span>
-                  <span className={cn("flex-1", w.done && "text-muted-foreground line-through")}>{w.label}</span>
+                  <span className={cn("flex-1 text-sm", w.done && "text-muted-foreground line-through")}>{w.label}</span>
                   {w.done && <span className="sr-only">{id ? "selesai" : "done"}</span>}
                   {!w.done && (w.id === step.skill || (w.id === "review" && step.href === "/dashboard/review")) && (
                     <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">{id ? "Hari ini" : "Today"}</span>
@@ -328,8 +341,8 @@ export default function Dashboard() {
                 return (
                   <li key={`${s.at}-${s.label}`} className="flex items-center justify-between gap-4 py-3.5">
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{s.label}</p>
-                      <p className="truncate text-sm text-muted-foreground">
+                      <p className="truncate text-sm font-medium">{s.label}</p>
+                      <p className="truncate text-xs text-muted-foreground">
                         {relativeDay(s.at, lang)}
                         {skill ? `, ${SKILL_LABEL[skill]}` : s.kind === "mock" ? ", Mock test" : `, ${s.kind}`}
                         {s.total && s.kind !== "writing" && s.kind !== "speaking" && s.kind !== "mock" ? `, ${s.score}/${s.total}` : ""}
@@ -343,7 +356,7 @@ export default function Dashboard() {
               })}
             </ul>
           ) : (
-            <p className="mt-3 text-muted-foreground">{id ? "Belum ada latihan. Hasilmu akan muncul di sini." : "No practice yet. Your results will show up here."}</p>
+            <p className="mt-3 text-sm text-muted-foreground">{id ? "Belum ada latihan. Hasilmu akan muncul di sini." : "No practice yet. Your results will show up here."}</p>
           )}
         </section>
 
@@ -353,16 +366,16 @@ export default function Dashboard() {
             <h2 id="words-title" className="text-xl font-semibold tracking-tight">{id ? "Bank kata" : "Word bank"}</h2>
             <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
               <div className="rounded-2xl bg-muted/60 p-3">
-                <dt className="text-xs text-muted-foreground">{id ? "Perlu diulang" : "Due now"}</dt>
-                <dd className="text-2xl font-semibold tabular-nums">{vocabs ? due : "–"}</dd>
+                <dt className="text-xs font-medium text-muted-foreground">{id ? "Perlu diulang" : "Due now"}</dt>
+                <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{vocabs ? due : "–"}</dd>
               </div>
               <div className="rounded-2xl bg-muted/60 p-3">
-                <dt className="text-xs text-muted-foreground">{id ? "Total kata" : "Saved"}</dt>
-                <dd className="text-2xl font-semibold tabular-nums">{vocabs ? vocabs.length : "–"}</dd>
+                <dt className="text-xs font-medium text-muted-foreground">{id ? "Total kata" : "Saved"}</dt>
+                <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{vocabs ? vocabs.length : "–"}</dd>
               </div>
               <div className="rounded-2xl bg-muted/60 p-3">
-                <dt className="text-xs text-muted-foreground">{id ? "Dikuasai" : "Mastered"}</dt>
-                <dd className="text-2xl font-semibold tabular-nums">{vocabs ? mastered : "–"}</dd>
+                <dt className="text-xs font-medium text-muted-foreground">{id ? "Dikuasai" : "Mastered"}</dt>
+                <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{vocabs ? mastered : "–"}</dd>
               </div>
             </dl>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -391,19 +404,9 @@ export default function Dashboard() {
       </div>
 
       {!needsSetup && (
-        <details id="plan" className="group scroll-mt-20 rounded-3xl border bg-card">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-6 [&::-webkit-details-marker]:hidden">
-            <span>
-              <span className="block text-xl font-semibold tracking-tight">{id ? "Planner kursus" : "Course planner"}</span>
-              <span className="mt-1 block text-sm text-muted-foreground">{id ? "Jadwal, checklist harian dan kurikulum kursusmu." : "Your course schedule, daily checklist and curriculum."}</span>
-            </span>
-            <span className="text-sm font-medium text-muted-foreground group-open:hidden">{id ? "Buka" : "Open"}</span>
-            <span className="hidden text-sm font-medium text-muted-foreground group-open:inline">{id ? "Tutup" : "Close"}</span>
-          </summary>
-          <div className="px-2 pb-2 sm:px-4 sm:pb-4">
-            <IeltsStudyPlanner />
-          </div>
-        </details>
+        <section id="plan" className="scroll-mt-20" aria-label={id ? "Rencana kursus" : "Course plan"}>
+          <IeltsStudyPlanner view="dashboard" />
+        </section>
       )}
       <DailyWordsCard onDone={refresh} />
       <ActivityHeatmap log={activity} />
@@ -442,10 +445,10 @@ function BandCard({ band, target, focus, lang }: { band: SkillBand; target: numb
     >
       <span className={cn("absolute", tone.shape, SHAPE[band.skill])} aria-hidden />
       <div className="relative flex items-center justify-between">
-        <p className="font-medium">{SKILL_LABEL[band.skill]}</p>
+        <p className="text-sm font-medium">{SKILL_LABEL[band.skill]}</p>
         {focus && <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">{id ? "Fokus" : "Focus"}</span>}
       </div>
-      <p className="relative mt-3 text-4xl font-semibold tracking-tight tabular-nums">{band.band !== null ? band.band.toFixed(1) : "–"}</p>
+      <p className="relative mt-3 text-3xl font-semibold tracking-tight tabular-nums">{band.band !== null ? band.band.toFixed(1) : "–"}</p>
       <div className="relative mt-3">
         <Meter value={band.band ?? 0} target={target} />
       </div>

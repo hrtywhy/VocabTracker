@@ -76,10 +76,10 @@ export function ActivityHeatmap({ log, weeks = 26 }: { log: ActivityLog; weeks?:
   }, [log, weeks, lang]);
 
   return (
-    <Card className="rounded-2xl border bg-card shadow-none">
+    <Card className="rounded-3xl border bg-card shadow-none">
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-3">
         <div className="space-y-1">
-          <CardTitle className="text-base font-semibold">{t("activityTitle", lang)}</CardTitle>
+          <CardTitle className="text-xl font-semibold tracking-tight">{t("activityTitle", lang)}</CardTitle>
           <p className="text-sm text-muted-foreground">{lang === "id" ? "Aktivitas belajarmu dari waktu ke waktu." : "Your study activity over time."}</p>
         </div>
         <p className="text-xs text-muted-foreground tabular-nums">
@@ -92,7 +92,7 @@ export function ActivityHeatmap({ log, weeks = 26 }: { log: ActivityLog; weeks?:
             {columns.map((_, w) => {
               const label = monthLabels.find((m) => m.index === w)?.label ?? "";
               return (
-                <div key={`m-${w}`} className="w-3 text-[10px] leading-3 text-muted-foreground">
+                <div key={`m-${w}`} className="w-3 text-xs leading-3 text-muted-foreground">
                   {label}
                 </div>
               );
@@ -112,7 +112,7 @@ export function ActivityHeatmap({ log, weeks = 26 }: { log: ActivityLog; weeks?:
               </div>
             ))}
           </div>
-          <div className="mt-2 flex items-center justify-end gap-1 text-[10px] text-muted-foreground">
+          <div className="mt-2 flex items-center justify-end gap-1 text-xs text-muted-foreground">
             <span className="mr-1">{t("less", lang)}</span>
             {LEVEL_CLASS.map((cls, i) => (
               <span key={i} className={cn("h-3 w-3 rounded-[3px]", cls)} />

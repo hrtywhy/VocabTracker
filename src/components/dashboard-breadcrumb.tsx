@@ -83,7 +83,11 @@ export function DashboardBreadcrumb() {
     } else if (!parent) {
       // unknown section under dashboard
       crumbs.push({ label: t("dashboard", lang), href: "/dashboard" });
-      crumbs.push({ label: label(second, lang) });
+      const own: Record<string, string> = {
+        calendar: lang === "id" ? "Kalender" : "Calendar",
+        progress: lang === "id" ? "Progres" : "Progress",
+      };
+      crumbs.push({ label: own[second] ?? label(second, lang) });
     } else if (!third) {
       // /dashboard/<parent>
       if (second === "bank") {

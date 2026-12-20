@@ -1,17 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  BookOpen,
-  Brain,
-  ClipboardCheck,
-  Dumbbell,
-  GalleryVerticalEnd,
-  GraduationCap,
-  LibraryBig,
-  Settings2,
-  SquareTerminal,
-} from "lucide-react"
+import { BookOpen, Brain, ClipboardCheck, Dumbbell, GalleryVerticalEnd, GraduationCap, LibraryBig, Settings2, SquareTerminal, CalendarDays, TrendingUp } from "lucide-react"
 
 import { useAuth } from "@/context/AuthContext"
 import { getProfile } from "@/lib/profile-store"
@@ -45,6 +35,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const profile = React.useMemo(() => (user ? getProfile(user.uid) : null), [user]);
   const navMain = [
     { title: t("dashboard", lang), url: "/dashboard", icon: SquareTerminal },
+    { title: lang === "id" ? "Kalender" : "Calendar", url: "/dashboard/calendar", icon: CalendarDays },
+    { title: lang === "id" ? "Progres" : "Progress", url: "/dashboard/progress", icon: TrendingUp },
     { title: t("bankWord", lang), url: "/dashboard/bank", icon: LibraryBig, items: [
       { title: t("addNewWord", lang), url: "/dashboard/vocab/add" },
       { title: t("wordList", lang), url: "/dashboard/bank" },
