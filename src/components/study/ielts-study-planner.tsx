@@ -158,7 +158,7 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
                 <div className="grid gap-2">
                   <Label>{lang==="id"?"Target band":"Target band"}</Label>
                   <Select value={state.settings.targetBand} onValueChange={(v)=>onSaveSettings({targetBand:v})}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={lang==="id"?"Target band":"Target band"}><SelectValue /></SelectTrigger>
                     <SelectContent>{["5.5","6.0","6.5","7.0","7.5","8.0"].map((b)=><SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
@@ -170,7 +170,7 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
               <div className="grid gap-2">
                 <Label>{lang==="id"?"Posisi saat ini (lecture anchor)":"Current position (lecture anchor)"}</Label>
                 <Select value={state.settings.currentLectureId} onValueChange={(v)=>onSaveSettings({currentLectureId:v})}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={lang==="id"?"Posisi saat ini":"Current position"}><SelectValue /></SelectTrigger>
                   <SelectContent className="max-h-72">
                     {curriculum.map((l)=><SelectItem key={l.id} value={l.id}>L{l.lecture}: {l.title.slice(0,60)}</SelectItem>)}
                   </SelectContent>
@@ -212,8 +212,8 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
                     <p className="text-sm text-muted-foreground">{monthLabel(monthCursor, lang)}</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={()=>setMonthCursor(addDaysPublic(monthCursor.slice(0,7)+"-01", -1).slice(0,7)+"-01")}><ChevronLeft className="h-4 w-4" /></Button>
-                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={()=>{ const d=new Date(monthCursor+"T00:00:00"); d.setMonth(d.getMonth()+1); setMonthCursor(todayKey(d).slice(0,7)+"-01"); }}><ChevronRight className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" className="h-8 w-8" aria-label={lang==="id"?"Sebelumnya":"Previous"} onClick={()=>setMonthCursor(addDaysPublic(monthCursor.slice(0,7)+"-01", -1).slice(0,7)+"-01")}><ChevronLeft className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" className="h-8 w-8" aria-label={lang==="id"?"Berikutnya":"Next"} onClick={()=>{ const d=new Date(monthCursor+"T00:00:00"); d.setMonth(d.getMonth()+1); setMonthCursor(todayKey(d).slice(0,7)+"-01"); }}><ChevronRight className="h-4 w-4" /></Button>
                   </div>
                 </div>
               </CardHeader>
@@ -259,9 +259,9 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
                     <p className="text-sm text-muted-foreground">{shortDate(weekStart, lang)} – {shortDate(addDaysPublic(weekStart,6), lang)}</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={()=>setWeekStart(addDaysPublic(weekStart,-7))}><ChevronLeft className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" className="h-8 w-8" aria-label={lang==="id"?"Sebelumnya":"Previous"} onClick={()=>setWeekStart(addDaysPublic(weekStart,-7))}><ChevronLeft className="h-4 w-4" /></Button>
                     <Button variant="outline" size="sm" className="h-8 px-2 text-xs" onClick={()=>{setWeekStart(mondayOf(today)); setSelectedDate(today);}}>{lang==="id"?"Minggu ini":"This week"}</Button>
-                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={()=>setWeekStart(addDaysPublic(weekStart,7))}><ChevronRight className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" className="h-8 w-8" aria-label={lang==="id"?"Berikutnya":"Next"} onClick={()=>setWeekStart(addDaysPublic(weekStart,7))}><ChevronRight className="h-4 w-4" /></Button>
                   </div>
                 </div>
               </CardHeader>
@@ -301,9 +301,9 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
                   <p className="text-sm text-muted-foreground">{formatDateLabel(selectedDate, lang)}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="icon" className="h-8 w-8" onClick={()=>setSelectedDate(addDaysPublic(selectedDate,-1))}><ChevronLeft className="h-4 w-4" /></Button>
+                  <Button variant="outline" size="icon" className="h-8 w-8" aria-label={lang==="id"?"Sebelumnya":"Previous"} onClick={()=>setSelectedDate(addDaysPublic(selectedDate,-1))}><ChevronLeft className="h-4 w-4" /></Button>
                   <Button variant="outline" size="sm" className="h-8" onClick={()=>setSelectedDate(today)}>{lang==="id"?"Hari ini":"Today"}</Button>
-                  <Button variant="outline" size="icon" className="h-8 w-8" onClick={()=>setSelectedDate(addDaysPublic(selectedDate,1))}><ChevronRight className="h-4 w-4" /></Button>
+                  <Button variant="outline" size="icon" className="h-8 w-8" aria-label={lang==="id"?"Berikutnya":"Next"} onClick={()=>setSelectedDate(addDaysPublic(selectedDate,1))}><ChevronRight className="h-4 w-4" /></Button>
                 </div>
               </div>
             </CardHeader>
@@ -402,7 +402,7 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
               <CardContent className="space-y-4">
                 <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                   <Select value={scoreSkill} onValueChange={(v)=>setScoreSkill(v as CampbellSkill | "Overall")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={lang==="id"?"Skill":"Skill"}><SelectValue /></SelectTrigger>
                     <SelectContent>{(["Overall",...SKILLS] as const).map((s)=><SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                   <Input placeholder={lang==="id"?"Label (mis. Mock Test 1)":"Label (e.g. Mock Test 1)"} value={scoreLabel} onChange={(e)=>setScoreLabel(e.target.value)} />
@@ -528,9 +528,9 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
                   <p className="text-sm text-muted-foreground">{formatDateLabel(selectedDate, lang)}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="icon" className="h-8 w-8" onClick={()=>setSelectedDate(addDaysPublic(selectedDate,-1))}><ChevronLeft className="h-4 w-4" /></Button>
+                  <Button variant="outline" size="icon" className="h-8 w-8" aria-label={lang==="id"?"Sebelumnya":"Previous"} onClick={()=>setSelectedDate(addDaysPublic(selectedDate,-1))}><ChevronLeft className="h-4 w-4" /></Button>
                   <Button variant="outline" size="sm" className="h-8" onClick={()=>setSelectedDate(today)}>{lang==="id"?"Hari ini":"Today"}</Button>
-                  <Button variant="outline" size="icon" className="h-8 w-8" onClick={()=>setSelectedDate(addDaysPublic(selectedDate,1))}><ChevronRight className="h-4 w-4" /></Button>
+                  <Button variant="outline" size="icon" className="h-8 w-8" aria-label={lang==="id"?"Berikutnya":"Next"} onClick={()=>setSelectedDate(addDaysPublic(selectedDate,1))}><ChevronRight className="h-4 w-4" /></Button>
                 </div>
               </div>
             </CardHeader>

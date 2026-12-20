@@ -402,7 +402,7 @@ export default function ReviewPage() {
                     <Button variant="outline" className="border-amber-300 text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30" onClick={() => save("hard")}>
                       {t("rateHard", lang)}
                     </Button>
-                    <Button className="bg-green-600 hover:bg-green-700" onClick={() => save("easy")}>
+                    <Button className="bg-green-700 hover:bg-green-800" onClick={() => save("easy")}>
                       <ArrowRight className="mr-2 h-4 w-4" /> {t("rateEasy", lang)}
                     </Button>
                   </div>

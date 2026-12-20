@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Firebase admin key for scripts/set-admin.mjs
+service-account*.json
+
+# Playwright
+test-results/
+playwright-report/

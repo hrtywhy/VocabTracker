@@ -134,6 +134,25 @@ export default function BulkImportPage() {
       return;
     }
     setSaving(true);
+    // The server checks the batch size and the daily import limit first.
+    try {
+      const token = await user.getIdToken();
+      const permit = await fetch("/api/import-permit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ count: valid.length }),
+      });
+      if (!permit.ok) {
+        const data = await permit.json().catch(() => ({}));
+        toast.error(data.error || (lang === "id" ? "Import ditolak server." : "The server refused this import."));
+        setSaving(false);
+        return;
+      }
+    } catch {
+      toast.error(lang === "id" ? "Tidak bisa menghubungi server. Coba lagi." : "Couldn't reach the server. Try again.");
+      setSaving(false);
+      return;
+    }
     let existing = new Set<string>();
     try {
       const current = await getVocabularies(user.uid);

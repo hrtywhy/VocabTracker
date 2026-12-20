@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { BookOpen, Brain, ClipboardCheck, Dumbbell, GalleryVerticalEnd, GraduationCap, LibraryBig, Settings2, SquareTerminal, CalendarDays, TrendingUp, Trophy } from "lucide-react"
+import { BookOpen, Brain, ClipboardCheck, Dumbbell, GalleryVerticalEnd, GraduationCap, LibraryBig, Settings2, SquareTerminal, CalendarDays, TrendingUp, Trophy, ShieldCheck } from "lucide-react"
 
+import { useAuth } from "@/context/AuthContext"
 import { useProfile } from "@/hooks/use-profile"
 
 import { NavMain } from "@/components/nav-main"
@@ -31,6 +32,12 @@ const data = {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const lang = useLang();
   const profile = useProfile();
+  const { user } = useAuth();
+  const [isAdmin, setIsAdmin] = React.useState(false);
+  React.useEffect(() => {
+    if (!user) return;
+    user.getIdTokenResult().then((r) => setIsAdmin(r.claims.admin === true)).catch(() => undefined);
+  }, [user]);
   const navMain = [
     { title: t("dashboard", lang), url: "/dashboard", icon: SquareTerminal },
     { title: lang === "id" ? "Kalender" : "Calendar", url: "/dashboard/calendar", icon: CalendarDays },
@@ -68,6 +75,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     ]},
     { title: t("mockTest", lang), url: "/dashboard/mock-test", icon: ClipboardCheck },
     { title: lang === "id" ? "Peringkat" : "Leaderboard", url: "/dashboard/leaderboard", icon: Trophy },
+    ...(isAdmin ? [{ title: "Admin", url: "/dashboard/admin", icon: ShieldCheck }] : []),
     { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
     { title: t("settings", lang), url: "/dashboard/settings/account", icon: Settings2, items: [
       { title: t("accountProfile", lang), url: "/dashboard/settings/account" },

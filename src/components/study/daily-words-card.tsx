@@ -153,7 +153,7 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
           </Button>
           <Button
             size="sm"
-            className="bg-green-600 hover:bg-green-700"
+            className="bg-green-700 hover:bg-green-800"
             disabled={done}
             onClick={markDone}
           >

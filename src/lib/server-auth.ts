@@ -10,7 +10,7 @@
 
 import { getRequestContext } from "@cloudflare/next-on-pages";
 
-export type AuthedUser = { uid: string; email: string | null; emailVerified: boolean };
+export type AuthedUser = { uid: string; email: string | null; emailVerified: boolean; isAdmin: boolean };
 type AuthResult = AuthedUser | { error: string; status: number };
 
 export async function requireUser(req: Request): Promise<AuthResult> {
@@ -30,11 +30,15 @@ export async function requireUser(req: Request): Promise<AuthResult> {
     if (!res.ok) return { error: "Your session expired. Please log in again.", status: 401 };
 
     const data = (await res.json().catch(() => null)) as
-        | { users?: { localId?: string; email?: string; emailVerified?: boolean; disabled?: boolean }[] }
+        | { users?: { localId?: string; email?: string; emailVerified?: boolean; disabled?: boolean; customAttributes?: string }[] }
         | null;
     const u = data?.users?.[0];
     if (!u?.localId || u.disabled) return { error: "Your session expired. Please log in again.", status: 401 };
-    return { uid: u.localId, email: u.email ?? null, emailVerified: Boolean(u.emailVerified) };
+    let isAdmin = false;
+    try {
+        isAdmin = !!u.customAttributes && JSON.parse(u.customAttributes).admin === true;
+    } catch { /* malformed claims: not an admin */ }
+    return { uid: u.localId, email: u.email ?? null, emailVerified: Boolean(u.emailVerified), isAdmin };
 }
 
 type KV = {

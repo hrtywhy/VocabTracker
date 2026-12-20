@@ -10,6 +10,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
 import { PwaRegister } from "@/components/pwa-register";
+import { ErrorReporter } from "@/components/error-reporter";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -57,6 +58,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>
             <PwaRegister />
+            <ErrorReporter />
             {children}
             <Toaster />
           </AuthProvider>

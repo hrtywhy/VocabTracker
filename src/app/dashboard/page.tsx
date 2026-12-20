@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Check, Flame, Hourglass, Snowflake, Target, TrendingUp, Trophy, Sparkles } from "lucide-react";
+import { CalendarDays, Check, Flame, Hourglass, Snowflake, Target, TrendingUp, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/hooks/use-lang";
 import { getVocabularies } from "@/services/vocabService";
@@ -21,6 +21,7 @@ import { getExtras, todayKey } from "@/lib/study-store";
 import { freezesAvailable, maintainStreak, weekXp } from "@/lib/xp-store";
 import { toast } from "sonner";
 import { nudgeIfDue } from "@/lib/device-reminder";
+import { loadAnnouncement, type Announcement } from "@/lib/site-content";
 import { IeltsStudyPlanner } from "@/components/study/ielts-study-planner";
 import { DailyWordsCard } from "@/components/study/daily-words-card";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
@@ -70,6 +71,10 @@ export default function Dashboard() {
   const [activity, setActivity] = useState<ActivityLog>({});
   const [lessonsDone, setLessonsDone] = useState<string[]>([]);
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [announcement, setAnnouncement] = useState<Announcement | null>(null);
+  useEffect(() => {
+    loadAnnouncement().then((a) => setAnnouncement(a?.active ? a : null));
+  }, []);
   const [courseHours, setCourseHours] = useState(0);
 
   const refresh = () => {
@@ -171,24 +176,34 @@ export default function Dashboard() {
             <TrendingUp className="size-4 text-muted-foreground" aria-hidden />
             {id ? "Sekarang sekitar" : "Now about"} <strong className="font-semibold">{overall !== null ? overall.toFixed(1) : "–"}</strong>
           </li>
-          <li className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5" title={id ? `${freezes} pembeku streak tersedia` : `${freezes} streak ${freezes === 1 ? "freeze" : "freezes"} available`}>
-            <Flame className={cn("size-4", streak > 0 ? "text-orange-500" : "text-muted-foreground")} aria-hidden />
-            {streak}{id ? " hari beruntun" : "-day streak"}
-            {freezes > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-sky-600 dark:text-sky-400">
-                <Snowflake className="size-3.5" aria-hidden />{freezes}
-                <span className="sr-only">{id ? "pembeku streak" : "streak freezes"}</span>
-              </span>
-            )}
-          </li>
           <li>
-            <Link href="/dashboard/leaderboard" className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5 hover:bg-muted">
-              <Trophy className="size-4 text-muted-foreground" aria-hidden />
-              {xpWeek} XP {id ? "minggu ini" : "this week"}
+            <Link
+              href="/dashboard/leaderboard"
+              className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5 hover:bg-muted"
+              title={id ? `${freezes} pembeku streak tersedia` : `${freezes} streak ${freezes === 1 ? "freeze" : "freezes"} available`}
+            >
+              <Flame className={cn("size-4", streak > 0 ? "text-orange-500" : "text-muted-foreground")} aria-hidden />
+              {streak}{id ? " hari" : "-day streak"}
+              {freezes > 0 && (
+                <span className="inline-flex items-center gap-0.5 text-sky-700 dark:text-sky-400">
+                  <Snowflake className="size-3.5" aria-hidden />{freezes}
+                  <span className="sr-only">{id ? "pembeku streak" : "streak freezes"}</span>
+                </span>
+              )}
+              <span className="text-muted-foreground" aria-hidden>·</span>
+              {xpWeek} XP
             </Link>
           </li>
         </ul>
       </header>
+
+      {announcement && (id ? announcement.text_id : announcement.text_en) && (
+        <aside className="rounded-2xl border border-sky-200 bg-sky-50 px-5 py-3 text-sm text-sky-950 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">
+          {announcement.href ? (
+            <Link href={announcement.href} className="underline underline-offset-4">{id ? announcement.text_id : announcement.text_en}</Link>
+          ) : (id ? announcement.text_id : announcement.text_en)}
+        </aside>
+      )}
 
       {!needsSetup && !plan.examDate && (
         <TestDateCard

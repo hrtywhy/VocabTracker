@@ -105,6 +105,7 @@ export function ActivityHeatmap({ log, weeks = 26 }: { log: ActivityLog; weeks?:
                   <div
                     key={cell.key}
                     title={cell.label}
+                    role="img"
                     aria-label={cell.label}
                     className={cn("h-3 w-3 rounded-[3px]", LEVEL_CLASS[levelFor(cell.total)])}
                   />

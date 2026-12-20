@@ -88,12 +88,12 @@ export default function VocabListPage() {
                     <Tabs defaultValue="ALL" className="w-auto" onValueChange={setFilterLevel}>
                         <TabsList className="bg-slate-100/50 dark:bg-muted/50 p-1">
                             <TabsTrigger value="ALL" className="rounded-lg min-w-[5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm">{t("allLevels", lang)}</TabsTrigger>
-                            <TabsTrigger value="C2" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-red-600">C2</TabsTrigger>
-                            <TabsTrigger value="C1" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-red-500">C1</TabsTrigger>
-                            <TabsTrigger value="B2" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-amber-600">B2</TabsTrigger>
-                            <TabsTrigger value="B1" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-amber-500">B1</TabsTrigger>
-                            <TabsTrigger value="A2" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-green-600">A2</TabsTrigger>
-                            <TabsTrigger value="A1" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-green-500">A1</TabsTrigger>
+                            <TabsTrigger value="C2" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-red-700">C2</TabsTrigger>
+                            <TabsTrigger value="C1" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-red-700">C1</TabsTrigger>
+                            <TabsTrigger value="B2" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-amber-800">B2</TabsTrigger>
+                            <TabsTrigger value="B1" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-amber-800">B1</TabsTrigger>
+                            <TabsTrigger value="A2" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-green-800">A2</TabsTrigger>
+                            <TabsTrigger value="A1" className="rounded-lg min-w-[3.5rem] data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=active]:shadow-sm text-green-800">A1</TabsTrigger>
                         </TabsList>
                     </Tabs>
                 </div>
@@ -136,7 +136,21 @@ export default function VocabListPage() {
                 </div>
             ) : (
                 <>
-                    {filteredVocabs.length === 0 ? (
+                    {vocabs.length === 0 ? (
+                        <div className="flex min-h-[320px] w-full flex-col items-center justify-center gap-3 rounded-3xl border border-dashed bg-card px-6 py-16 text-center">
+                            <h3 className="text-xl font-semibold tracking-tight">{lang === "id" ? "Bank Kata Anda masih kosong" : "Your word bank is empty"}</h3>
+                            <p className="max-w-md text-sm text-muted-foreground">
+                                {lang === "id"
+                                    ? "Tambahkan kata yang Anda temui saat membaca atau mendengar. Setiap kata dijadwalkan untuk diulas tepat sebelum Anda lupa."
+                                    : "Add words you meet while reading or listening. Each one is scheduled for review just before you'd forget it."}
+                            </p>
+                            <div className="mt-2 flex flex-wrap justify-center gap-2">
+                                <Link href="/dashboard/vocab/add" className="inline-flex h-10 items-center rounded-xl bg-foreground px-4 text-sm font-semibold text-background">{t("addFirstWord", lang)}</Link>
+                                <Link href="/dashboard/vocab/packs" className="inline-flex h-10 items-center rounded-xl border px-4 text-sm font-medium hover:bg-muted">{lang === "id" ? "Pakai paket kata per topik" : "Start with a topic word pack"}</Link>
+                                <Link href="/dashboard/vocab/import" className="inline-flex h-10 items-center rounded-xl border px-4 text-sm font-medium hover:bg-muted">{t("bulkImport", lang)}</Link>
+                            </div>
+                        </div>
+                    ) : filteredVocabs.length === 0 ? (
                         <div className="w-full flex flex-col items-center justify-center text-center py-20 bg-white dark:bg-card rounded-3xl border border-slate-100 dark:border-border border-dashed animate-in fade-in zoom-in duration-300 min-h-[400px]">
                             <div className="bg-slate-50 dark:bg-muted p-4 rounded-full mb-4">
                                 <span className="text-4xl">🔍</span>

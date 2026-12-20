@@ -4,12 +4,22 @@ service cloud.firestore {
     function signedIn() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function isOwner() { return signedIn() && resource.data.createdBy == request.auth.uid; }
     function creatingOwn() { return signedIn() && request.resource.data.createdBy == request.auth.uid; }
+    // Size limits so no single word document can be abused for storage.
+    function validWord(d) {
+      return d.word is string && d.word.size() > 0 && d.word.size() <= 80
+        && d.meaning is string && d.meaning.size() <= 500
+        && (!('contextUse' in d) || (d.contextUse is string && d.contextUse.size() <= 600))
+        && (!('synonyms' in d) || (d.synonyms is list && d.synonyms.size() <= 10))
+        && (!('antonyms' in d) || (d.antonyms is list && d.antonyms.size() <= 10))
+        && (!('collocations' in d) || (d.collocations is list && d.collocations.size() <= 10))
+        && (!('wordForms' in d) || (d.wordForms is list && d.wordForms.size() <= 10));
+    }
 
     // Vocabularies: only the owner can read/write their own docs.
     match /vocabularies/{docId} {
-      allow create: if creatingOwn();
+      allow create: if creatingOwn() && validWord(request.resource.data);
       allow read, delete: if isOwner();
-      allow update: if isOwner() && request.resource.data.createdBy == resource.data.createdBy;
+      allow update: if isOwner() && request.resource.data.createdBy == resource.data.createdBy && validWord(request.resource.data);
     }
 
     // Daily generated vocab cache: server-side only (Admin SDK). Client access denied.

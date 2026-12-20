@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { addVocab } from "@/services/vocabService";
@@ -35,6 +35,22 @@ export default function AddVocabPage() {
         topic: "General",
         level: "B2",
     });
+
+    // Opened from "Share to VocabTracker" on a phone: a single word fills the word,
+    // a longer selection becomes the example sentence.
+    const [sharedNote, setSharedNote] = useState<string | null>(null);
+    useEffect(() => {
+        const q = new URLSearchParams(window.location.search);
+        const shared = (q.get("text") || q.get("title") || "").trim().slice(0, 600);
+        if (!shared) return;
+        const words = shared.split(/\s+/);
+        if (words.length <= 3) {
+            setFormData((f) => ({ ...f, word: shared.replace(/[^\p{L}\s'-]/gu, "").trim() }));
+        } else {
+            setFormData((f) => ({ ...f, contextUse: shared }));
+            setSharedNote(shared);
+        }
+    }, []);
 
     const [extra, setExtra] = useState<{ collocations: string[]; wordForms: string[]; phonetic: string }>({ collocations: [], wordForms: [], phonetic: "" });
 
@@ -136,7 +152,7 @@ export default function AddVocabPage() {
                     <CardTitle className="text-2xl font-bold text-slate-800">
                         Add New Vocabulary
                     </CardTitle>
-                    <Button variant="ghost" size="icon" onClick={() => router.push("/dashboard/bank")} className="h-8 w-8 text-slate-500 hover:text-slate-900">
+                    <Button variant="ghost" size="icon" aria-label="Back to word bank" onClick={() => router.push("/dashboard/bank")} className="h-8 w-8 text-slate-500 hover:text-slate-900">
                         <X className="h-4 w-4" />
                     </Button>
                 </CardHeader>
@@ -194,7 +210,7 @@ export default function AddVocabPage() {
                                         value={formData.partOfSpeech}
                                         onValueChange={(v) => handleChange("partOfSpeech", v)}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger aria-label="Part of Speech">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -212,7 +228,7 @@ export default function AddVocabPage() {
                                         value={formData.topic}
                                         onValueChange={(v) => handleChange("topic", v)}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger aria-label="Topic">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -253,6 +269,12 @@ export default function AddVocabPage() {
                                 />
                             </div>
 
+                            {sharedNote && (
+                                <p className="mt-4 rounded-xl bg-muted/50 p-3 text-sm">
+                                    Shared text was added as the example. Type the word you want to learn from it above.
+                                </p>
+                            )}
+
                             {(extra.collocations.length > 0 || extra.wordForms.length > 0) && (
                                 <div className="mt-4 space-y-1 rounded-xl border bg-muted/40 p-3 text-sm">
                                     {extra.phonetic && <p className="text-muted-foreground">{extra.phonetic}</p>}
@@ -292,7 +314,7 @@ export default function AddVocabPage() {
                                         value={formData.level}
                                         onValueChange={(v) => handleChange("level", v)}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger aria-label="CEFR Level">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>

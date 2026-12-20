@@ -201,7 +201,7 @@ export default function FillBlanksPage() {
 
                     {/* Left: Title & Info */}
                     <div className="flex items-center gap-6 z-10 w-full md:w-auto">
-                        <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 dark:hover:bg-muted h-10 w-10 text-slate-500 dark:text-muted-foreground")}>
+                        <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 dark:hover:bg-muted h-10 w-10 text-slate-500 dark:text-muted-foreground")} aria-label={lang === "id" ? "Kembali ke Games" : "Back to games"}>
                             <ArrowLeft className="h-6 w-6" />
                         </Link>
                         <div className="text-center md:text-left">
@@ -227,7 +227,7 @@ export default function FillBlanksPage() {
                     <div className="flex items-center justify-center gap-4 z-10">
                         <div className="flex items-center justify-center w-20 h-20 rounded-full bg-indigo-50 border-2 border-indigo-100 relative">
                             <div className="flex flex-col items-center">
-                                <span className="text-xs font-bold text-indigo-300 uppercase leading-none mb-1">{t("score", lang)}</span>
+                                <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase leading-none mb-1">{t("score", lang)}</span>
                                 <span className={cn("text-2xl font-black leading-none", score === QUESTIONS.length ? "text-green-600" : "text-indigo-600")}>
                                     {score}/{QUESTIONS.length}
                                 </span>
