@@ -621,3 +621,45 @@
 @media (prefers-reduced-motion: reduce) {
   .page * { transition: none !important; }
 }
+
+/* Language switch in the header: a plain bordered tag, like a dictionary's language label. */
+.langToggle {
+  height: 2.25rem;
+  min-width: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.langToggle:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.langToggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Lessons: a numbered contents list, title left and duration right, ruled lines between. */
+.lessonList {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lesson;
+  border-top: 1px solid var(--rule);
+}
+.lessonList li {
+  counter-increment: lesson;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.lessonList li::before {
+  content: counter(lesson);
+  min-width: 1.5rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lessonTitle { flex: 1; font-weight: 500; }
+.lessonMeta { color: var(--ink-muted); font-size: 0.875rem; white-space: nowrap; }

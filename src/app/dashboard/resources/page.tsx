@@ -10,7 +10,11 @@ type Resource = {
   url: string;
   note: string;
   types: string[];
+  cost?: Cost;
+  level?: string;
 };
+
+type Cost = "Free" | "Free + paid" | "Paid";
 
 const resources: Resource[] = [
   { name: "DORS.AI", url: "https://www.dors.ai/en/", note: "AI tool for practice.", types: ["Apps"] },
@@ -86,6 +90,75 @@ const resources: Resource[] = [
   { name: "Success with IELTS", url: "https://www.youtube.com/@SuccesswithIELTS", note: "IELTS lessons on YouTube.", types: ["YouTube"] },
 ];
 
+// Cost and level, reviewed Dec 2026. "Free + paid" means a useful free tier with paid extras.
+const META: Record<string, [Cost, string]> = {
+  "DORS.AI": ["Free + paid", "All levels"],
+  "EFSET": ["Free", "All levels"],
+  "ELSA": ["Free + paid", "All levels"],
+  "IELTS Vocab": ["Free + paid", "B1+"],
+  "Miracle FunBox - BBC": ["Free", "All levels"],
+  "Speaking Practice": ["Free + paid", "B1+"],
+  "Stimuler": ["Free + paid", "All levels"],
+  "Discord Global": ["Free", "All levels"],
+  "Speaking di Perpusnas": ["Free", "All levels"],
+  "Keino Campbell - Udemy": ["Paid", "B1+"],
+  "Mr. Campbell": ["Free", "B1+"],
+  "Pare Academy English": ["Free + paid", "All levels"],
+  "Spreadsheet": ["Free", "All levels"],
+  "BBC News Podcast": ["Free", "B2+"],
+  "Daily Dictation": ["Free", "All levels"],
+  "IELTS Podcast": ["Free + paid", "B1+"],
+  "IELTS with Fiona": ["Free + paid", "B1+"],
+  "TED Talks": ["Free", "B2+"],
+  "YouTube listening practice": ["Free", "B1+"],
+  "The IELTS Listening Test": ["Free", "B1+"],
+  "British Council": ["Free", "All levels"],
+  "Crack IELTS with ROB": ["Free + paid", "B1+"],
+  "E2 Test Prep": ["Free + paid", "B1+"],
+  "edX IELTS": ["Free + paid", "B1+"],
+  "IDP Indonesia": ["Free", "All levels"],
+  "IELTS Buddy": ["Free", "B1+"],
+  "IELTS Cathoven": ["Free + paid", "All levels"],
+  "IELTS Focus": ["Free", "B1+"],
+  "IELTS Hiatlaz": ["Free + paid", "B1+"],
+  "IELTS Liz": ["Free + paid", "B1+"],
+  "IELTS Online Test": ["Free + paid", "B1+"],
+  "IELTS Simon": ["Free + paid", "B2+"],
+  "IELTS Up": ["Free", "B1+"],
+  "IELTS Worldly": ["Free + paid", "B1+"],
+  "Lingo Labs": ["Free + paid", "B1+"],
+  "Magoosh": ["Free + paid", "B1+"],
+  "Academic Phrasebank": ["Free", "B2+"],
+  "Thesaurus": ["Free", "All levels"],
+  "Purdue OWL Transitions": ["Free", "B1+"],
+  "UW Writing Transitions": ["Free", "B1+"],
+  "BBC Learning English": ["Free", "All levels"],
+  "How to do IELTS": ["Free + paid", "B1+"],
+  "Cue Card IELTS": ["Free", "B1+"],
+  "English Current": ["Free", "All levels"],
+  "English Speaking Success": ["Free", "B1+"],
+  "Free4Talk": ["Free", "All levels"],
+  "IELTS Advantage": ["Free + paid", "B1+"],
+  "IELTS Blog": ["Free + paid", "B1+"],
+  "IELTS Jacky Speaking Q&A": ["Free", "B1+"],
+  "Episoden": ["Free", "All levels"],
+  "Speechace": ["Free + paid", "All levels"],
+  "Avidx": ["Free + paid", "B1+"],
+  "Engnovate": ["Free", "B1+"],
+  "IELTS Writing Checker": ["Free + paid", "B1+"],
+  "Write & Improve": ["Free", "All levels"],
+  "Writing9": ["Free + paid", "B1+"],
+  "IELTS Info (Writing)": ["Free", "B1+"],
+  "Asad Yaqub IELTS": ["Free", "B1+"],
+  "BestMyTest": ["Free", "B1+"],
+  "Fastrack IELTS": ["Free", "B1+"],
+  "Success with IELTS": ["Free", "B1+"],
+};
+for (const r of resources) {
+  const m = META[r.name];
+  if (m) { r.cost = m[0]; r.level = m[1]; }
+}
+
 // Update this date whenever the list is reviewed.
 const LAST_CHECKED_NOTE = "List updated Dec 2026";
 
@@ -95,6 +168,7 @@ export default function ResourcesPage() {
   const lang = useLang();
   const [query, setQuery] = useState("");
   const [activeType, setActiveType] = useState("All");
+  const [freeOnly, setFreeOnly] = useState(false);
   const tAll = t("all", lang);
 
   const filtered = useMemo(() => {
@@ -107,9 +181,9 @@ export default function ResourcesPage() {
         r.note.toLowerCase().includes(q) ||
         r.types.some((t) => t.toLowerCase().includes(q)) ||
         r.url.toLowerCase().includes(q);
-      return matchesType && matchesQuery;
+      return matchesType && matchesQuery && (!freeOnly || r.cost === "Free");
     });
-  }, [query, activeType]);
+  }, [query, activeType, freeOnly]);
 
   const grouped = useMemo(() => {
     const order = allTypes.filter((t) => t !== "All");
@@ -154,6 +228,14 @@ export default function ResourcesPage() {
               {t === "All" ? tAll : t}
             </button>
           ))}
+          <button
+            type="button"
+            aria-pressed={freeOnly}
+            onClick={() => setFreeOnly((v) => !v)}
+            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${freeOnly ? "border-emerald-600 bg-emerald-600 text-white" : "bg-background hover:bg-muted"}`}
+          >
+            {lang === "id" ? "Hanya gratis" : "Free only"}
+          </button>
         </div>
         <p className="text-xs text-muted-foreground">{LAST_CHECKED_NOTE} · {filtered.length} {filtered.length === 1 ? t("resourceShown", lang) : t("resourcesShown", lang)}</p>
       </div>
@@ -178,13 +260,23 @@ export default function ResourcesPage() {
                     </a>
                     <div className="flex shrink-0 flex-wrap justify-end gap-1">
                       {r.types.map((t) => (
-                        <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                           {t}
                         </span>
                       ))}
                     </div>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{r.note}</p>
+                  {(r.cost || r.level) && (
+                    <p className="mt-2 flex flex-wrap gap-2 text-xs">
+                      {r.cost && (
+                        <span className={r.cost === "Free" ? "text-emerald-700 dark:text-emerald-400" : r.cost === "Paid" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>
+                          {lang === "id" ? ({ "Free": "Gratis", "Free + paid": "Gratis + berbayar", "Paid": "Berbayar" } as const)[r.cost] : r.cost}
+                        </span>
+                      )}
+                      {r.level && <span className="text-muted-foreground">· {r.level === "All levels" && lang === "id" ? "Semua level" : r.level}</span>}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>

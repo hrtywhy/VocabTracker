@@ -14,6 +14,7 @@ import { exportStudyData, mergeStudyData, setStudyChangeHandler } from "@/lib/st
 import { setProfileChangeHandler } from "@/lib/profile-store";
 import { setReminderChangeHandler } from "@/lib/study-reminder";
 import { pushLeaderboard } from "@/lib/leaderboard";
+import { writeReminderState } from "@/lib/device-reminder";
 
 export type SyncState = "idle" | "syncing" | "synced" | "error";
 
@@ -68,6 +69,7 @@ async function pushNow(uid: string) {
     setState("synced");
     // The weekly board is best effort; a refused write must not mark sync as failed.
     pushLeaderboard(uid).catch(() => undefined);
+    writeReminderState(uid).catch(() => undefined);
   } catch {
     setState("error");
   }

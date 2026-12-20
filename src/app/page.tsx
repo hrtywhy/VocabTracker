@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { useLang } from "@/hooks/use-lang";
+import { setLang, useLang } from "@/hooks/use-lang";
+import { learnLessons } from "@/content/ielts";
 import { useAuth } from "@/context/AuthContext";
 import styles from "./landing.module.css";
 
@@ -156,6 +157,14 @@ export default function Home() {
             <a href="#faq">{t.navFaq}</a>
           </nav>
           <div className={styles.headerActions}>
+            <button
+              type="button"
+              className={styles.langToggle}
+              onClick={() => setLang(lang === "id" ? "en" : "id")}
+              aria-label={lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
+            >
+              {lang === "id" ? "EN" : "ID"}
+            </button>
             <Link href="/login" className={styles.textLink}>{t.login}</Link>
             <Link href={primary.href} className={styles.btnInk}>{user ? t.ctaLogged : t.signup}</Link>
           </div>
@@ -175,6 +184,9 @@ export default function Home() {
             <a href="#how" onClick={() => setOpen(false)}>{t.navHow}</a>
             <a href="#practice" onClick={() => setOpen(false)}>{t.navPractice}</a>
             <a href="#faq" onClick={() => setOpen(false)}>{t.navFaq}</a>
+            <button type="button" className={styles.langToggle} onClick={() => setLang(lang === "id" ? "en" : "id")}>
+              {lang === "id" ? "English" : "Bahasa Indonesia"}
+            </button>
             <Link href="/login">{t.login}</Link>
             <Link href={primary.href} className={styles.btnInk}>{user ? t.ctaLogged : t.signup}</Link>
           </nav>
@@ -277,6 +289,25 @@ export default function Home() {
               </p>
             </figure>
           </div>
+        </section>
+
+        <section id="lessons" className={styles.section}>
+          <div className={styles.practiceHead}>
+            <h2 className={styles.h2}>{lang === "id" ? "Delapan pelajaran inti, gratis" : "Eight core lessons, free"}</h2>
+            <p className={styles.sectionIntro}>
+              {lang === "id"
+                ? "Pelajaran singkat 10 sampai 15 menit tentang format tes dan cara menjawab tiap tipe soal. Masing-masing diakhiri latihan."
+                : "Short 10 to 15 minute lessons on the test format and how to answer each question type. Each ends with practice."}
+            </p>
+          </div>
+          <ol className={styles.lessonList}>
+            {learnLessons.map((l) => (
+              <li key={l.id}>
+                <span className={styles.lessonTitle}>{l.title}</span>
+                <span className={styles.lessonMeta}>{l.minutes} {lang === "id" ? "menit" : "min"}</span>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className={styles.section}>

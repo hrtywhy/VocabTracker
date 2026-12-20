@@ -743,7 +743,12 @@ export type DictKey = keyof typeof dict.en;
 export function getLang(): Lang {
   if (typeof window === "undefined") return "en";
   const v = localStorage.getItem(LANG_KEY);
-  return v === "id" ? "id" : "en";
+  if (v === "id" || v === "en") return v;
+  // Bahasa Indonesia first: visitors who never picked a language get Indonesian,
+  // unless their browser asks for English and not Indonesian.
+  const langs = (navigator.languages?.length ? navigator.languages : [navigator.language]).map((l) => l.toLowerCase());
+  if (langs.some((l) => l.startsWith("id") || l.startsWith("ms"))) return "id";
+  return langs[0]?.startsWith("en") ? "en" : "id";
 }
 
 export function t(key: DictKey, lang: Lang): string {

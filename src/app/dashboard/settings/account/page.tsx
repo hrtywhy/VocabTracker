@@ -8,6 +8,7 @@ import { auth, db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { getVocabularies, deleteVocab } from "@/services/vocabService";
 import { getProfile, saveProfile, type UserProfile, DEFAULT_PROFILE } from "@/lib/profile-store";
+import { deviceReminderOn, deviceReminderSupported, disableDeviceReminder, enableDeviceReminder, writeReminderState } from "@/lib/device-reminder";
 import { getReminder, saveReminder, type StudyReminder, DEFAULT_REMINDER, downloadReminderIcs, googleCalendarUrl } from "@/lib/study-reminder";
 import { CalendarDays, Mail } from "lucide-react";
 import { getPlan, savePlan, getDaysToExam, type StudyPlan } from "@/lib/study-store";
@@ -34,6 +35,7 @@ export default function AccountSettingsPage() {
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [plan, setPlan] = useState<StudyPlan>({ examDate: "", targetBand: "6.5", dailyGoal: 10 });
   const [reminder, setReminder] = useState<StudyReminder>(DEFAULT_REMINDER);
+  const [deviceOn, setDeviceOn] = useState(false);
   const [syncState, setSyncState] = useState<SyncState>("idle");
   const [busy, setBusy] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -48,6 +50,7 @@ export default function AccountSettingsPage() {
       displayName: stored.displayName || user.displayName || user.email?.split("@")[0] || "",
     });
     setPlan(getPlan(user.uid));
+    setDeviceOn(deviceReminderOn(user.uid));
     const saved = getReminder(user.uid);
     // Default the reminder address to the account email (the only one the server will send to).
     setReminder(saved.email ? saved : { ...saved, email: (user.email || "").toLowerCase() });
@@ -103,6 +106,7 @@ export default function AccountSettingsPage() {
     };
     saveReminder(user.uid, safe);
     setReminder(safe);
+    void writeReminderState(user.uid);
     toast.success(lang === "id" ? "Pengingat disimpan." : "Reminder saved.");
   };
 
@@ -360,6 +364,31 @@ export default function AccountSettingsPage() {
               <CalendarDays className="mr-2 h-4 w-4" />{lang === "id" ? "Tambah ke Google Calendar" : "Add to Google Calendar"}
             </Button>
             <Button variant="outline" onClick={() => { saveReminderSettings(); downloadReminderIcs({ ...reminder, time: reminder.time || "14:00" }); }}>{lang === "id" ? "Unduh .ics" : "Download .ics"}</Button>
+            {deviceReminderSupported() && (
+              <Button
+                variant="outline"
+                aria-pressed={deviceOn}
+                onClick={async () => {
+                  if (!user) return;
+                  saveReminderSettings();
+                  if (deviceOn) {
+                    await disableDeviceReminder(user.uid);
+                    setDeviceOn(false);
+                    toast(lang === "id" ? "Notifikasi di perangkat ini dimatikan." : "Notifications on this device are off.");
+                    return;
+                  }
+                  const r = await enableDeviceReminder(user.uid);
+                  setDeviceOn(r !== "denied");
+                  toast(r === "periodic"
+                    ? (lang === "id" ? "Notifikasi aktif. Anda diingatkan pada jam itu jika belum belajar hari ini." : "Notifications are on. You'll get one at that time if you haven't studied yet.")
+                    : r === "open-only"
+                      ? (lang === "id" ? "Notifikasi aktif saat aplikasi terbuka. Pasang aplikasi agar pengingat muncul di latar belakang." : "Notifications are on while the app is open. Install the app to get them in the background.")
+                      : (lang === "id" ? "Izin notifikasi ditolak. Ubah di pengaturan browser." : "Notification permission was blocked. Change it in your browser settings."));
+                }}
+              >
+                {deviceOn ? (lang === "id" ? "Matikan notifikasi perangkat" : "Turn off device notifications") : (lang === "id" ? "Notifikasi di perangkat ini" : "Notify me on this device")}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => void sendReminderEmail()} disabled={busy === "reminder"}>
               <Mail className="mr-2 h-4 w-4" />{busy === "reminder" ? (lang === "id" ? "Mengirim..." : "Sending...") : (lang === "id" ? "Kirim undangan ke email" : "Send invite to email")}
             </Button>

@@ -8,7 +8,7 @@ import { useLang } from "@/hooks/use-lang";
 import { getVocabularies } from "@/services/vocabService";
 import type { Vocabulary } from "@/types";
 import {
-  getActivity, getCompletedLessons, getDaysToExam, getPlan, getScores, getStreak,
+  getActivity, getCompletedLessons, getDaysToExam, getPlan, getScores, getStreak, savePlan,
   type ActivityLog, type SavedScore, type StudyPlan,
 } from "@/lib/study-store";
 import {
@@ -20,6 +20,7 @@ import { getDailyWords } from "@/content/daily-words";
 import { getExtras, todayKey } from "@/lib/study-store";
 import { freezesAvailable, maintainStreak, weekXp } from "@/lib/xp-store";
 import { toast } from "sonner";
+import { nudgeIfDue } from "@/lib/device-reminder";
 import { IeltsStudyPlanner } from "@/components/study/ielts-study-planner";
 import { DailyWordsCard } from "@/components/study/daily-words-card";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
@@ -98,6 +99,7 @@ export default function Dashboard() {
     if (user) {
       const r = maintainStreak(user.uid);
       if (r.used) toast(id ? "Pembeku streak dipakai untuk kemarin. Streak Anda aman." : "A streak freeze covered yesterday. Your streak is safe.");
+      nudgeIfDue(user.uid).catch(() => undefined);
       if (r.earned) toast(id ? "7 hari beruntun: Anda dapat 1 pembeku streak." : "7 days in a row: you earned a streak freeze.");
     }
     refresh();
@@ -187,6 +189,18 @@ export default function Dashboard() {
           </li>
         </ul>
       </header>
+
+      {!needsSetup && !plan.examDate && (
+        <TestDateCard
+          lang={lang}
+          target={plan.targetBand || "6.5"}
+          onSave={(examDate, targetBand) => {
+            const next = { ...getPlan(user.uid), examDate, targetBand };
+            savePlan(user.uid, next);
+            refresh();
+          }}
+        />
+      )}
 
       {needsSetup && (
         <section aria-label={id ? "Atur rencana belajar" : "Set up your study plan"}>
@@ -486,5 +500,39 @@ function BandCard({ band, target, focus, lang }: { band: SkillBand; target: numb
         )}
       </p>
     </Link>
+  );
+}
+
+function TestDateCard({ lang, target, onSave }: { lang: "en" | "id"; target: string; onSave: (examDate: string, targetBand: string) => void }) {
+  const id = lang === "id";
+  const [date, setDate] = useState("");
+  const [band, setBand] = useState(target);
+  const min = new Date().toISOString().slice(0, 10);
+  return (
+    <section aria-labelledby="testdate-title" className="rounded-3xl border bg-card p-6">
+      <h2 id="testdate-title" className="text-xl font-semibold tracking-tight">{id ? "Kapan tes IELTS Anda?" : "When is your IELTS test?"}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {id ? "Dengan tanggal tes, rencana mingguan dan hitung mundur menyesuaikan waktu yang tersisa." : "With a test date, your weekly plan and countdown fit the time you have left."}
+      </p>
+      <form
+        className="mt-4 flex flex-wrap items-end gap-3"
+        onSubmit={(e) => { e.preventDefault(); if (date) onSave(date, band); }}
+      >
+        <label className="grid gap-1 text-sm">
+          <span>{id ? "Tanggal tes" : "Test date"}</span>
+          <input type="date" required min={min} value={date} onChange={(e) => setDate(e.target.value)} className="h-10 rounded-md border bg-background px-3" />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>{id ? "Target band" : "Target band"}</span>
+          <select value={band} onChange={(e) => setBand(e.target.value)} className="h-10 rounded-md border bg-background px-3">
+            {["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5"].map((b) => <option key={b}>{b}</option>)}
+          </select>
+        </label>
+        <button type="submit" className="inline-flex h-10 items-center rounded-xl bg-foreground px-4 text-sm font-semibold text-background hover:opacity-90">
+          {id ? "Simpan" : "Save"}
+        </button>
+        <span className="text-sm text-muted-foreground">{id ? "Belum tahu? Lewati saja, bisa diatur nanti." : "Not booked yet? Skip it and set it later."}</span>
+      </form>
+    </section>
   );
 }
