@@ -211,6 +211,8 @@ export default function SpeakingPage() {
         score: Math.round(Number(data.band) * 2),
         total: 18,
         band: Number(data.band).toFixed(1),
+        criteria: data.criteria,
+        note: (data.improvements?.[0] || data.summary || "").slice(0, 220),
       });
       logActivity(user.uid, { practice: 1 });
     } catch (error) {

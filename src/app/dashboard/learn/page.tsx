@@ -12,6 +12,7 @@ import { getCompletedLessons, toggleLesson } from "@/lib/study-store";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
+import { LearnNav } from "@/components/learn/learn-nav";
 
 const PRACTICE_LINK: Record<string, { href: string; key: "practiceReading" | "practiceListening" | "practiceWriting" | "practiceGrammar" }> = {
   format: { href: "/dashboard/practice/reading", key: "practiceReading" },
@@ -33,6 +34,12 @@ export default function LearnPage() {
   useEffect(() => {
     if (user) setCompleted(getCompletedLessons(user.uid));
   }, [user]);
+
+  // Deep link from the roadmap: /dashboard/learn?lesson=<id>
+  useEffect(() => {
+    const lesson = new URLSearchParams(window.location.search).get("lesson");
+    if (lesson && learnLessons.some((l) => l.id === lesson)) setActiveId(lesson);
+  }, []);
 
   const active = learnLessons.find((l) => l.id === activeId) ?? null;
   const percent = Math.round((completed.length / learnLessons.length) * 100);
@@ -104,7 +111,8 @@ export default function LearnPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pt-0">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 pt-0">
+      <LearnNav />
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{t("learn", lang)}</h1>
         <p className="text-sm text-muted-foreground">{t("learnDesc", lang)}</p>

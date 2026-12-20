@@ -58,6 +58,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("matching", lang), url: "/dashboard/gamification/matching" },
     ]},
     { title: t("learn", lang), url: "/dashboard/learn", icon: GraduationCap, items: [
+      { title: "Roadmap", url: "/dashboard/learn/roadmap" },
+      { title: lang === "id" ? "Pelajaran" : "Lessons", url: "/dashboard/learn" },
+      { title: lang === "id" ? "Latihan per tipe soal" : "Question-type drills", url: "/dashboard/learn/drills" },
+      { title: "Editor's Challenge", url: "/dashboard/learn/editor" },
+      { title: "Transcription", url: "/dashboard/learn/transcription" },
       { title: lang === "id" ? "Panduan belajar" : "Study guide", url: "/dashboard/learn/guide" },
     ]},
     { title: t("practice", lang), url: "/dashboard/practice", icon: Dumbbell, items: [

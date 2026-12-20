@@ -3,10 +3,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, Clock, Headphones, Mic, PenLine, Target } from "lucide-react";
+import { LearnNav } from "@/components/learn/learn-nav";
 
 export default function StudyGuidePage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <LearnNav />
       <div>
         <Badge variant="secondary" className="mb-2">Panduan & aturan belajar</Badge>
         <h1 className="text-2xl font-bold tracking-tight">Panduan Belajar IELTS</h1>

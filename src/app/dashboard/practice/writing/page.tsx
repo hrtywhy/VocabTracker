@@ -88,6 +88,8 @@ export default function WritingPracticePage() {
         score: Math.round((data.band ?? 0) * 2),
         total: 18,
         band: Number(data.band ?? 0).toFixed(1),
+        criteria: data.criteria,
+        note: (data.improvements?.[0] || data.summary || "").slice(0, 220),
       });
       logActivity(user.uid, { practice: 1 });
     } catch (error) {

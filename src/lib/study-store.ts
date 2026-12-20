@@ -27,6 +27,10 @@ export type SavedScore = {
   score: number;
   total: number;
   band?: string;
+  /** Writing: task, coherence, vocabulary, grammar. Speaking: fluency, lexical, grammar, pronunciation. */
+  criteria?: Record<string, number>;
+  /** One-line takeaway from AI feedback, shown on the dashboard. */
+  note?: string;
 };
 
 export type StudyMistake = {
@@ -46,6 +50,7 @@ const activityKey = (uid: string) => `vt_activity_${uid}`;
 const scoresKey = (uid: string) => `vt_scores_${uid}`;
 const lessonsKey = (uid: string) => `vt_lessons_${uid}`;
 const mistakesKey = (uid: string) => `vt_mistakes_${uid}`;
+const doneKey = (uid: string) => `vt_done_${uid}`;
 
 // Optional handler so the cloud sync can push after every local change.
 type ChangeHandler = (uid: string) => void;
@@ -187,6 +192,19 @@ export function estimateBand(score: number, total: number): string {
 }
 
 
+/** Finished Learn-hub items: drills, Editor's Challenges, transcriptions ("drill:<id>", "editor:<id>", "trans:<id>"). */
+export function getDone(uid: string): string[] {
+  return readJson<string[]>(doneKey(uid), []);
+}
+
+export function markDone(uid: string, itemId: string) {
+  const done = new Set(getDone(uid));
+  if (done.has(itemId)) return;
+  done.add(itemId);
+  writeJson(doneKey(uid), Array.from(done));
+  notify(uid);
+}
+
 export function getMistakes(uid: string): StudyMistake[] {
   return readJson<StudyMistake[]>(mistakesKey(uid), []);
 }
@@ -227,6 +245,7 @@ export function exportStudyData(uid: string) {
     scores: getScores(uid),
     lessons: getCompletedLessons(uid),
     mistakes: getMistakes(uid),
+    done: getDone(uid),
     profile,
     updatedAt: new Date().toISOString(),
   };
@@ -271,6 +290,11 @@ export function mergeStudyData(uid: string, remote: Partial<StudyPayload> | null
       mistakesKey(uid),
       Array.from(map.values()).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 300)
     );
+  }
+  const remoteDone = (remote as { done?: unknown }).done;
+  if (Array.isArray(remoteDone)) {
+    const merged = Array.from(new Set([...getDone(uid), ...remoteDone.filter((x): x is string => typeof x === "string")]));
+    writeJson(doneKey(uid), merged.slice(0, 1000));
   }
   const remoteProfile = (remote as { profile?: Partial<UserProfile> | null }).profile;
   if (remoteProfile && typeof remoteProfile === "object") {

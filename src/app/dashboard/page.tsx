@@ -1,316 +1,462 @@
-"use client"
-import { useEffect, useState } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
-import { getVocabularies } from "@/services/vocabService";
-import { Vocabulary } from "@/types";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { BookOpen, Brain, CalendarClock, ChevronRight, ClipboardCheck, Dumbbell, Flame, GraduationCap, Headphones, Mic, PenLine, Target } from "lucide-react";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { CalendarDays, Check, Flame, Target, TrendingUp, Sparkles } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/hooks/use-lang";
-import { t } from "@/lib/i18n";
-import { Progress } from "@/components/ui/progress";
-import { getActivity, getDaysToExam, getPlan, getScores, getStreak, getWordsToday, type ActivityLog } from "@/lib/study-store";
-import { ActivityHeatmap } from "@/components/study/activity-heatmap";
-import { DailyWordsCard } from "@/components/study/daily-words-card";
+import { getVocabularies } from "@/services/vocabService";
+import type { Vocabulary } from "@/types";
+import {
+  getActivity, getCompletedLessons, getDaysToExam, getPlan, getScores, getStreak,
+  type ActivityLog, type SavedScore, type StudyPlan,
+} from "@/lib/study-store";
+import {
+  criteriaBreakdown, formatDate, overallBand, relativeDay, skillBands, SKILL_HREF, SKILL_LABEL,
+  todayStep, weakestSkill, weekPlan, type SkillBand, type SkillId,
+} from "@/lib/skill-insights";
+import { learnLessons } from "@/content/ielts";
+import { getDailyWords } from "@/content/daily-words";
+import { todayKey } from "@/lib/study-store";
 import { IeltsStudyPlanner } from "@/components/study/ielts-study-planner";
+import { DailyWordsCard } from "@/components/study/daily-words-card";
+import { ActivityHeatmap } from "@/components/study/activity-heatmap";
+import { cn } from "@/lib/utils";
+import { getCampbellState } from "@/lib/campbell-store";
+
+// Per-skill colour, used for band cards, dots and score pills.
+const TONE: Record<SkillId, { card: string; shape: string; dot: string; pill: string; ring: string }> = {
+  listening: { card: "bg-sky-50 dark:bg-sky-950/30", shape: "bg-sky-200 dark:bg-sky-800/60", dot: "bg-sky-500", pill: "bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200", ring: "ring-sky-500" },
+  reading: { card: "bg-emerald-50 dark:bg-emerald-950/30", shape: "bg-emerald-200 dark:bg-emerald-800/60", dot: "bg-emerald-600", pill: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200", ring: "ring-emerald-600" },
+  writing: { card: "bg-amber-50 dark:bg-amber-950/30", shape: "bg-amber-200 dark:bg-amber-800/60", dot: "bg-amber-500", pill: "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200", ring: "ring-amber-500" },
+  speaking: { card: "bg-rose-50 dark:bg-rose-950/30", shape: "bg-rose-200 dark:bg-rose-800/60", dot: "bg-rose-500", pill: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200", ring: "ring-rose-500" },
+};
+// A different corner shape per skill, so the cards read apart even without colour.
+const SHAPE: Record<SkillId, string> = {
+  listening: "rounded-full -right-6 -top-6 size-20",
+  reading: "rounded-tl-[2.5rem] rounded-br-[2.5rem] -right-3 -top-3 size-16 rotate-12",
+  writing: "rounded-bl-full -right-1 -top-1 size-16",
+  speaking: "rounded-md -right-3 -top-3 size-14",
+};
+
+function greeting(lang: "en" | "id") {
+  const h = new Date().getHours();
+  if (lang === "id") return h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 19 ? "Selamat sore" : "Selamat malam";
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+function dueCount(vocabs: Vocabulary[]) {
+  const now = Date.now();
+  return vocabs.filter((v) => {
+    const raw = v.nextReviewAt as unknown as { toDate?: () => Date } | null;
+    const time = raw && typeof raw.toDate === "function" ? raw.toDate().getTime() : 0;
+    return time <= now;
+  }).length;
+}
 
 export default function Dashboard() {
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
   const lang = useLang();
-  const router = useRouter();
-  const [vocabs, setVocabs] = useState<Vocabulary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [study, setStudy] = useState({
-    streak: 0, wordsToday: 0, goal: 10, due: 0, daysLeft: null as number | null, targetBand: "6.5",
-  });
-  const [activity, setActivity] = useState<ActivityLog | null>(null);
-  const [currentBand, setCurrentBand] = useState<string | null>(null);
+  const id = lang === "id";
+  const [vocabs, setVocabs] = useState<Vocabulary[] | null>(null);
+  const [plan, setPlan] = useState<StudyPlan | null>(null);
+  const [scores, setScores] = useState<SavedScore[]>([]);
+  const [activity, setActivity] = useState<ActivityLog>({});
+  const [lessonsDone, setLessonsDone] = useState<string[]>([]);
   const [needsSetup, setNeedsSetup] = useState(false);
 
-  const weekDays = (() => {
-    const now = new Date();
-    const day = now.getDay(); // 0 Sun
-    const diffToMonday = (day + 6) % 7;
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
-    const goal = Math.max(1, study.goal || 10);
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-      const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, "0")}-${`${d.getDate()}`.padStart(2, "0")}`;
-      const a = activity?.[key];
-      const words = a?.words ?? 0;
-      const practice = a?.practice ?? 0;
-      const lessons = a?.lessons ?? 0;
-      const any = words + practice + lessons > 0;
-      // 100% when daily word goal met; otherwise proportional, with small credit for practice/lesson.
-      const finalPct = words >= goal ? 100 : Math.min(99, Math.max(any ? 10 : 0, Math.round((words / goal) * 100) + (practice > 0 ? 15 : 0) + (lessons > 0 ? 10 : 0)));
-      const isToday = key === `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, "0")}-${`${now.getDate()}`.padStart(2, "0")}`;
-      const labels = lang === "id" ? ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-      const label = labels[i];
-      return { key, label, percent: finalPct, isToday, any };
-    });
-  })();
-  const weekPct = Math.round(weekDays.reduce((sum, d) => sum + d.percent, 0) / 7);
-
-  const refreshStudy = () => {
+  const refresh = () => {
     if (!user) return;
-    const plan = getPlan(user.uid);
-    const log = getActivity(user.uid);
-    const now = Date.now();
-    const due = vocabs.filter((v) => {
-      const raw = v.nextReviewAt as unknown as { toDate?: () => Date } | null;
-      const time = raw && typeof raw.toDate === "function" ? raw.toDate().getTime() : 0;
-      return time <= now;
-    }).length;
-    setActivity(log);
-    setStudy({
-      streak: getStreak(log),
-      wordsToday: getWordsToday(log),
-      goal: plan.dailyGoal,
-      due,
-      daysLeft: getDaysToExam(plan),
-      targetBand: plan.targetBand,
+    // Two places can hold the test date and target: the study plan (Settings)
+    // and the course planner. Prefer the study plan; fall back to the planner.
+    const studyPlan = getPlan(user.uid);
+    const hasStudyPlan = !!localStorage.getItem(`vt_study_plan_${user.uid}`);
+    const course = getCampbellState(user.uid)?.settings;
+    setPlan({
+      ...studyPlan,
+      examDate: studyPlan.examDate || course?.examDate || "",
+      targetBand: hasStudyPlan ? studyPlan.targetBand : course?.targetBand || studyPlan.targetBand,
     });
-    const scores = getScores(user.uid);
-    const latest = scores.find((s) => s.band);
-    setCurrentBand(latest?.band ?? null);
-    const planSet = typeof window !== "undefined" && localStorage.getItem(`vt_study_plan_${user.uid}`);
-    const setupDone = typeof window !== "undefined" && localStorage.getItem(`vt_setup_done_${user.uid}`);
+    setScores(getScores(user.uid));
+    setActivity(getActivity(user.uid));
+    setLessonsDone(getCompletedLessons(user.uid).filter((l) => learnLessons.some((x) => x.id === l)));
+    const planSet = localStorage.getItem(`vt_study_plan_${user.uid}`);
+    const setupDone = localStorage.getItem(`vt_setup_done_${user.uid}`);
     setNeedsSetup(!planSet && !setupDone);
   };
 
   useEffect(() => {
-    refreshStudy();
+    refresh();
+    if (!user) return;
+    getVocabularies(user.uid).then(setVocabs).catch(() => setVocabs([]));
+    const onStorage = () => refresh();
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onStorage);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onStorage);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, vocabs]);
+  }, [user]);
 
-  useEffect(() => {
-    if (!authLoading && !user) { router.push("/login"); return; }
-    if (user) {
-      getVocabularies(user.uid).then(setVocabs).catch(console.error).finally(() => setLoading(false));
-    }
-  }, [user, authLoading, router]);
+  const target = Number(plan?.targetBand || 6.5);
+  const bands = useMemo(() => skillBands(scores), [scores]);
+  const overall = overallBand(bands);
+  const weakest = weakestSkill(bands);
+  const week = useMemo(() => weekPlan(scores, activity, lang), [scores, activity, lang]);
+  const due = vocabs ? dueCount(vocabs) : 0;
+  const step = todayStep({ bands, target, dueWords: due, week, lang });
+  const writingCriteria = criteriaBreakdown(scores, "writing");
+  const speakingCriteria = criteriaBreakdown(scores, "speaking");
+  const criteriaSkill: "writing" | "speaking" | null = writingCriteria ? "writing" : speakingCriteria ? "speaking" : null;
+  const criteria = writingCriteria ?? speakingCriteria;
+  const lastFeedback = scores.find((s) => (s.kind === "writing" || s.kind === "speaking") && s.note);
+  const daysLeft = plan ? getDaysToExam(plan) : null;
+  const streak = getStreak(activity);
+  const name = user?.displayName?.split(" ")[0] || (id ? "teman" : "there");
+  const weekday = new Date().toLocaleDateString(id ? "id-ID" : "en-GB", { weekday: "long" });
+  const wordOfDay = getDailyWords(todayKey(), 1)[0];
+  const mastered = vocabs?.filter((v) => v.mastery === "mastered").length ?? 0;
 
-  if (authLoading || (!user && loading)) {
-    return <div className="flex flex-1 flex-col gap-4 p-4 pt-0"><div className="h-40 rounded-2xl bg-muted/50" /><div className="grid gap-4 md:grid-cols-3"><div className="h-32 rounded-2xl bg-muted/50" /><div className="h-32 rounded-2xl bg-muted/50" /><div className="h-32 rounded-2xl bg-muted/50" /></div></div>;
+  if (!user || !plan) {
+    return <div className="mx-auto w-full max-w-6xl space-y-4"><div className="h-24 rounded-2xl bg-muted/50" /><div className="h-56 rounded-3xl bg-muted/50" /></div>;
   }
 
-  const name = user?.displayName?.split(" ")[0] || (lang === "id" ? "teman" : "friend");
-  const actions = [
-    { href: "/dashboard/practice/reading", icon: BookOpen, label: lang === "id" ? "Latihan Reading" : "Reading practice", tone: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
-    { href: "/dashboard/practice/listening", icon: Headphones, label: lang === "id" ? "Latihan Listening" : "Listening practice", tone: "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300" },
-    { href: "/dashboard/practice/writing", icon: PenLine, label: lang === "id" ? "Latihan Writing" : "Writing practice", tone: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" },
-    { href: "/dashboard/practice/speaking", icon: Mic, label: lang === "id" ? "Latihan Speaking" : "Speaking practice", tone: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
-    { href: "/dashboard/mock-test", icon: ClipboardCheck, label: lang === "id" ? "Ambil Mock Test" : "Take a mock test", tone: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
-    { href: "/dashboard/bank", icon: Brain, label: lang === "id" ? "Bank Kata" : "Word bank", tone: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" },
-  ];
-
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6">
-      <section className="rounded-2xl border bg-card p-6 sm:p-7">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">{lang === "id" ? "Ruang belajar" : "Study space"}</p>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              {lang === "id" ? `Halo, ${name}` : `Welcome back, ${name}`}
-            </h1>
-            <p className="text-sm leading-6 text-muted-foreground">
-              {lang === "id" ? "Pilih satu hal untuk dikerjakan sekarang. Progress kecil tetap dihitung." : "Pick one thing to work on now. Small progress still counts."}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild className="bg-indigo-600 text-white hover:bg-indigo-700"><Link href="/dashboard/review">{t("startReview", lang)} <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
-            <Button asChild variant="outline"><Link href="/dashboard/learn/guide">{lang === "id" ? "Panduan belajar" : "Study guide"}</Link></Button>
-          </div>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 pb-10">
+      {/* Greeting + plan chips */}
+      <header className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div>
+          <p className="text-sm text-muted-foreground">
+            {weekday}
+            {daysLeft !== null && daysLeft >= 0
+              ? id ? `, ${daysLeft} hari lagi menuju tes` : `, ${daysLeft} days to your test`
+              : ""}
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+            {greeting(lang)}, {name}
+          </h1>
         </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {actions.map((a) => (
-            <Link key={a.href} href={a.href} className="group flex items-center gap-3 rounded-xl border bg-background/60 p-4 transition-colors duration-150 hover:border-indigo-200 hover:bg-indigo-50/50 dark:hover:border-indigo-900/60 dark:hover:bg-indigo-950/20">
-              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${a.tone}`}>
-                <a.icon className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-foreground">{a.label}</p>
-                <p className="text-xs text-muted-foreground">{lang === "id" ? "Buka" : "Open"}</p>
-              </div>
-              <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400" />
+        <ul className="flex flex-wrap gap-2 text-sm">
+          <li>
+            <Link href="/dashboard/settings/account" className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5 hover:bg-muted">
+              <CalendarDays className="size-4 text-muted-foreground" aria-hidden />
+              {plan.examDate ? formatDate(plan.examDate, lang) : id ? "Atur tanggal tes" : "Set test date"}
             </Link>
-          ))}
+          </li>
+          <li className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5">
+            <Target className="size-4 text-muted-foreground" aria-hidden />
+            Target {target.toFixed(1)}
+          </li>
+          <li className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5">
+            <TrendingUp className="size-4 text-muted-foreground" aria-hidden />
+            {id ? "Sekarang sekitar" : "Now about"} <strong className="font-semibold">{overall !== null ? overall.toFixed(1) : "–"}</strong>
+          </li>
+          <li className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5">
+            <Flame className={cn("size-4", streak > 0 ? "text-orange-500" : "text-muted-foreground")} aria-hidden />
+            {streak}{id ? " hari beruntun" : "-day streak"}
+          </li>
+        </ul>
+      </header>
+
+      {needsSetup && (
+        <section aria-label={id ? "Atur rencana belajar" : "Set up your study plan"}>
+          <IeltsStudyPlanner />
+        </section>
+      )}
+
+      {/* Today's step */}
+      <section className="relative overflow-hidden rounded-3xl border bg-card p-6 sm:p-8">
+        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">
+              {id ? "Langkah hari ini" : "Today's step"}, {step.minutes} {id ? "menit" : "min"}
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{step.title}</h2>
+            <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">{step.body}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href={step.href} className="inline-flex h-11 items-center rounded-xl bg-foreground px-5 font-semibold text-background hover:opacity-90">
+                {step.cta}
+              </Link>
+              {step.secondary && (
+                <Link href={step.secondary.href} className="inline-flex h-11 items-center rounded-xl border px-4 font-medium hover:bg-muted">
+                  {step.secondary.label}
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {lastFeedback ? (
+            <figure className="rounded-2xl border bg-background p-5 shadow-sm">
+              <figcaption className="flex items-center gap-2 text-sm">
+                <span className={cn("grid size-7 place-items-center rounded-lg text-white", TONE[lastFeedback.kind as SkillId].dot)}>
+                  <Sparkles className="size-4" aria-hidden />
+                </span>
+                <span className="font-semibold">{id ? `Feedback ${SKILL_LABEL[lastFeedback.kind as SkillId]}` : `${SKILL_LABEL[lastFeedback.kind as SkillId]} feedback`}</span>
+                <span className="text-muted-foreground">{relativeDay(lastFeedback.at, lang)}</span>
+              </figcaption>
+              <blockquote className="mt-3 text-[0.95rem] leading-relaxed">{lastFeedback.note}</blockquote>
+              {lastFeedback.band && (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {id ? "Perkiraan band" : "Band estimate"} <strong className="text-foreground">{lastFeedback.band}</strong>
+                </p>
+              )}
+            </figure>
+          ) : wordOfDay ? (
+            <article className="rounded-2xl border bg-background p-5" aria-label={id ? "Kata hari ini" : "Word of the day"}>
+              <p className="text-sm text-muted-foreground">{id ? "Kata hari ini" : "Word of the day"}</p>
+              <div className="mt-2 flex items-baseline justify-between gap-3">
+                <p className="text-3xl font-semibold tracking-tight">
+                  <span className="bg-[linear-gradient(transparent_55%,#ffe45c_55%,#ffe45c_92%,transparent_92%)] px-1 dark:text-[#14213d]">{wordOfDay.word}</span>
+                </p>
+                <span className="rounded border border-foreground px-1.5 text-xs font-bold">{wordOfDay.level}</span>
+              </div>
+              <p className="mt-1 text-sm italic text-muted-foreground">{wordOfDay.partOfSpeech}</p>
+              <p className="mt-3">{wordOfDay.meaning}</p>
+              <p className="mt-2 text-sm italic text-muted-foreground">{wordOfDay.example}</p>
+            </article>
+          ) : null}
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {needsSetup ? (
-          <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-5 dark:border-indigo-900/50 dark:bg-indigo-950/10">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">{lang === "id" ? "Atur target belajarmu" : "Set your study goal"}</p>
-                <p className="text-sm text-muted-foreground">{lang === "id" ? "Pilih tanggal ujian, target band, dan target harian." : "Pick your exam date, target band, and daily goal."}</p>
+      {/* Bands per skill */}
+      <section aria-labelledby="bands-title">
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <h2 id="bands-title" className="text-xl font-semibold tracking-tight">{id ? "Band kamu" : "Your bands"}</h2>
+          <Link href="/dashboard/mock-test" className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            {id ? "Ambil mock test" : "Take a mock test"}
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {bands.map((b) => (
+            <BandCard key={b.skill} band={b} target={target} focus={b.skill === step.skill || (!step.skill && b.skill === weakest)} lang={lang} />
+          ))}
+        </div>
+        <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="inline-block h-3 w-0.5 bg-foreground" aria-hidden />
+          {id ? `Garis menandai target ${target.toFixed(1)}. Band = rata-rata 3 hasil terakhir.` : `The line marks your ${target.toFixed(1)} target. Each band is the average of your last 3 results.`}
+        </p>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
+        {/* Criteria */}
+        <section className="rounded-3xl border bg-card p-6" aria-labelledby="criteria-title">
+          {criteria && criteriaSkill ? (
+            <>
+              <h2 id="criteria-title" className="flex items-center gap-3 text-xl font-semibold tracking-tight">
+                <span className={cn("size-5 rounded-md", TONE[criteriaSkill].dot)} aria-hidden />
+                {id ? `Yang menahan ${SKILL_LABEL[criteriaSkill]}` : `What holds ${SKILL_LABEL[criteriaSkill]} back`}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {id
+                  ? `Rata-rata ${criteria.count} cek terakhir, per kriteria penilaian resmi.`
+                  : `Average of your last ${criteria.count} ${criteria.count === 1 ? "check" : "checks"}, by the official marking criteria.`}
+              </p>
+              <ul className="mt-4 divide-y">
+                {criteria.rows.map((r) => {
+                  const isWeak = r.key === criteria.weakestKey;
+                  return (
+                    <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_2.5rem] items-center gap-4 py-3.5">
+                      <div>
+                        <p className="text-sm">{r.label}</p>
+                        {isWeak && <span className="mt-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">{id ? "Paling lemah" : "Weakest"}</span>}
+                      </div>
+                      <Meter value={r.band} target={target} weak={isWeak} />
+                      <span className="text-right font-semibold tabular-nums">{r.band.toFixed(1)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : (
+            <div className="flex h-full flex-col justify-center">
+              <h2 id="criteria-title" className="text-xl font-semibold tracking-tight">{id ? "Lihat apa yang menahan band-mu" : "See what holds your band back"}</h2>
+              <p className="mt-2 max-w-md text-muted-foreground">
+                {id
+                  ? "Cek satu esai Writing atau jawaban Speaking dengan AI. Nilai per kriteria akan muncul di sini, dengan kriteria terlemah ditandai."
+                  : "Check one Writing essay or Speaking answer with AI. Your score for each marking criterion appears here, with the weakest one marked."}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link href={SKILL_HREF.writing} className="inline-flex h-10 items-center rounded-xl bg-foreground px-4 text-sm font-semibold text-background">{id ? "Cek Writing" : "Check a Writing essay"}</Link>
+                <Link href={SKILL_HREF.speaking} className="inline-flex h-10 items-center rounded-xl border px-4 text-sm font-medium hover:bg-muted">{id ? "Cek Speaking" : "Check a Speaking answer"}</Link>
               </div>
-              <Button asChild size="sm" className="bg-indigo-600 text-white hover:bg-indigo-700"><Link href="/dashboard/settings/account#study-plan">{lang === "id" ? "Atur sekarang" : "Set it up"}</Link></Button>
             </div>
+          )}
+        </section>
+
+        {/* This week */}
+        <section className="rounded-3xl border bg-lime-50/70 p-6 dark:bg-lime-950/20" aria-labelledby="week-title">
+          <div className="flex items-baseline justify-between">
+            <h2 id="week-title" className="text-xl font-semibold tracking-tight">{id ? "Minggu ini" : "This week"}</h2>
+            <span className="text-sm text-muted-foreground">{week.filter((w) => w.done).length} {id ? "dari" : "of"} {week.length}</span>
           </div>
-        ) : null}
-        <div className={`rounded-2xl border bg-card p-5 ${needsSetup ? "" : "lg:col-span-2"}`}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                <CalendarClock className="h-5 w-5" />
+          <div className="mt-3 grid grid-cols-5 gap-1.5" aria-hidden>
+            {week.map((w) => (
+              <span key={w.id} className={cn("h-1.5 rounded-full", w.done ? "bg-emerald-600" : "bg-foreground/10")} />
+            ))}
+          </div>
+          <ul className="mt-3 divide-y divide-foreground/10">
+            {week.map((w) => (
+              <li key={w.id}>
+                <Link href={w.href} className="flex items-center gap-3 py-3 hover:opacity-80">
+                  <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", w.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-foreground/30 bg-background")}>
+                    {w.done && <Check className="size-3.5" aria-hidden />}
+                  </span>
+                  <span className={cn("flex-1", w.done && "text-muted-foreground line-through")}>{w.label}</span>
+                  {w.done && <span className="sr-only">{id ? "selesai" : "done"}</span>}
+                  {!w.done && (w.id === step.skill || (w.id === "review" && step.href === "/dashboard/review")) && (
+                    <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">{id ? "Hari ini" : "Today"}</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
+        {/* Recent practice */}
+        <section className="rounded-3xl border bg-card p-6" aria-labelledby="recent-title">
+          <div className="flex items-baseline justify-between">
+            <h2 id="recent-title" className="text-xl font-semibold tracking-tight">{id ? "Latihan terakhir" : "Recent practice"}</h2>
+            <Link href="/dashboard/practice" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{id ? "Semua latihan" : "All practice"}</Link>
+          </div>
+          {scores.length ? (
+            <ul className="mt-3 divide-y">
+              {scores.slice(0, 5).map((s) => {
+                const skill = (["listening", "reading", "writing", "speaking"] as const).includes(s.kind as SkillId) ? (s.kind as SkillId) : null;
+                return (
+                  <li key={`${s.at}-${s.label}`} className="flex items-center justify-between gap-4 py-3.5">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{s.label}</p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {relativeDay(s.at, lang)}
+                        {skill ? `, ${SKILL_LABEL[skill]}` : s.kind === "mock" ? ", Mock test" : `, ${s.kind}`}
+                        {s.total && s.kind !== "writing" && s.kind !== "speaking" && s.kind !== "mock" ? `, ${s.score}/${s.total}` : ""}
+                      </p>
+                    </div>
+                    {s.band && (
+                      <span className={cn("shrink-0 rounded-lg px-2.5 py-1 text-sm font-semibold tabular-nums", skill ? TONE[skill].pill : "bg-muted")}>{s.band}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-3 text-muted-foreground">{id ? "Belum ada latihan. Hasilmu akan muncul di sini." : "No practice yet. Your results will show up here."}</p>
+          )}
+        </section>
+
+        <div className="flex flex-col gap-6">
+          {/* Words */}
+          <section className="rounded-3xl border bg-card p-6" aria-labelledby="words-title">
+            <h2 id="words-title" className="text-xl font-semibold tracking-tight">{id ? "Bank kata" : "Word bank"}</h2>
+            <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-2xl bg-muted/60 p-3">
+                <dt className="text-xs text-muted-foreground">{id ? "Perlu diulang" : "Due now"}</dt>
+                <dd className="text-2xl font-semibold tabular-nums">{vocabs ? due : "–"}</dd>
               </div>
-              <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">{lang === "id" ? "Pengingat belajar 35 menit" : "35-minute study reminder"}</p>
-                <p className="text-sm text-muted-foreground">{lang === "id" ? "Default 14:00. Tambah ke Google Calendar atau kirim undangan ke email." : "Default 14:00. Add to Google Calendar or send an invite by email."}</p>
+              <div className="rounded-2xl bg-muted/60 p-3">
+                <dt className="text-xs text-muted-foreground">{id ? "Total kata" : "Saved"}</dt>
+                <dd className="text-2xl font-semibold tabular-nums">{vocabs ? vocabs.length : "–"}</dd>
               </div>
+              <div className="rounded-2xl bg-muted/60 p-3">
+                <dt className="text-xs text-muted-foreground">{id ? "Dikuasai" : "Mastered"}</dt>
+                <dd className="text-2xl font-semibold tabular-nums">{vocabs ? mastered : "–"}</dd>
+              </div>
+            </dl>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/dashboard/review" className="inline-flex h-10 items-center rounded-xl bg-foreground px-4 text-sm font-semibold text-background">{id ? "Ulangi sekarang" : "Review now"}</Link>
+              <Link href="/dashboard/vocab/add" className="inline-flex h-10 items-center rounded-xl border px-4 text-sm font-medium hover:bg-muted">{id ? "Tambah kata" : "Add a word"}</Link>
             </div>
-            <Button asChild size="sm" variant="outline"><Link href="/dashboard/settings/account#study-reminder">{lang === "id" ? "Atur" : "Set up"}</Link></Button>
-          </div>
+          </section>
+
+          {/* Learn */}
+          <section className="rounded-3xl border bg-card p-6" aria-labelledby="learn-title">
+            <div className="flex items-baseline justify-between">
+              <h2 id="learn-title" className="text-xl font-semibold tracking-tight">{id ? "Roadmap belajar" : "Study roadmap"}</h2>
+              <Link href="/dashboard/learn/roadmap" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{id ? "Buka" : "Open"}</Link>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">{lessonsDone.length} {id ? "dari" : "of"} {learnLessons.length} {id ? "pelajaran selesai" : "lessons done"}</p>
+            <div className="mt-3 h-1.5 rounded-full bg-muted" aria-hidden>
+              <div className="h-1.5 rounded-full bg-foreground" style={{ width: `${(lessonsDone.length / learnLessons.length) * 100}%` }} />
+            </div>
+            <ul className="mt-4 space-y-2 text-sm">
+              <li><Link className="underline-offset-4 hover:underline" href="/dashboard/learn/drills">{id ? "Latihan per tipe soal" : "Drill one question type"}</Link></li>
+              <li><Link className="underline-offset-4 hover:underline" href="/dashboard/learn/editor">{id ? "Editor's Challenge: cari kesalahan" : "Editor's Challenge: find the mistakes"}</Link></li>
+              <li><Link className="underline-offset-4 hover:underline" href="/dashboard/learn/transcription">{id ? "Transcription: dengar lalu ketik" : "Transcription: listen and type"}</Link></li>
+            </ul>
+          </section>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
-          <CardHeader className="items-center space-y-0 pb-3 text-center">
-            <div className="mx-auto mb-2 rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"><BookOpen className="h-4 w-4" /></div>
-            <div className="space-y-1">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("reviewToday", lang)}</CardTitle>
-              <div className="text-3xl font-semibold tracking-tight">{study.due}</div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3 text-center">
-            <p className="text-xs text-muted-foreground">{study.due === 0 ? t("noReviewsDue", lang) : t("wordsDueToday", lang)}</p>
-            <Button size="sm" variant={study.due > 0 ? "default" : "outline"} asChild className={study.due > 0 ? "bg-indigo-600 text-white hover:bg-indigo-700" : ""}><Link href="/dashboard/review">{study.due === 0 ? t("openReview", lang) : t("startReview", lang)}</Link></Button>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
-          <CardHeader className="items-center space-y-0 pb-3 text-center">
-            <div className="mx-auto mb-2 rounded-lg bg-orange-50 p-2 text-orange-600 dark:bg-orange-950/30 dark:text-orange-400"><Flame className="h-4 w-4" /></div>
-            <div className="space-y-1">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("streak", lang)}</CardTitle>
-              <div className="text-3xl font-semibold tracking-tight">{study.streak} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-center">
-            <Progress value={Math.min(100, (study.wordsToday / Math.max(1, study.goal)) * 100)} className="h-1.5" />
-            <p className="text-xs text-muted-foreground">{study.wordsToday} / {study.goal} {t("wordsToday", lang)}</p>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
-          <CardHeader className="items-center space-y-0 pb-3 text-center">
-            <div className="mx-auto mb-2 rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><Target className="h-4 w-4" /></div>
-            <div className="space-y-1">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{lang === "id" ? "Target & Skor" : "Goal & score"}</CardTitle>
-              <div className="text-3xl font-semibold tracking-tight">{study.targetBand}</div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-center">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>{lang === "id" ? "Skor sekarang" : "Current score"}</span>
-              <span className="font-medium text-foreground">{currentBand ?? "—"}</span>
-            </div>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>{t("dailyGoal", lang)}</span>
-              <span className="font-medium text-foreground">{study.goal} {t("words", lang).toLowerCase()}</span>
-            </div>
-            <Button size="sm" variant="ghost" asChild className="h-8 px-0 text-indigo-600 hover:bg-transparent hover:text-indigo-700 dark:text-indigo-400"><Link href="/dashboard/settings/account#study-plan">{t("editGoal", lang)} <ChevronRight className="ml-1 h-3.5 w-3.5" /></Link></Button>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
-          <CardHeader className="items-center space-y-0 pb-3 text-center">
-            <div className="mx-auto mb-2 rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><CalendarClock className="h-4 w-4" /></div>
-            <div className="space-y-1">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{t("examCountdown", lang)}</CardTitle>
-              <div className="text-3xl font-semibold tracking-tight">{study.daysLeft === null ? "—" : Math.max(0, study.daysLeft)} {study.daysLeft !== null && <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span>}</div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3 text-center">
-            <p className="text-xs text-muted-foreground">{study.daysLeft === null ? t("noExamDate", lang) : (lang === "id" ? "sampai hari ujian" : "until exam day")}</p>
-            <Button size="sm" variant="ghost" asChild className="h-8 px-0 text-indigo-600 hover:bg-transparent hover:text-indigo-700 dark:text-indigo-400"><Link href="/dashboard/settings/account#study-plan">{t("setExamDate", lang)} <ChevronRight className="ml-1 h-3.5 w-3.5" /></Link></Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      <IeltsStudyPlanner />
-
-      <DailyWordsCard onDone={refreshStudy} />
-
-      <Card className="rounded-2xl border bg-card shadow-none">
-        <CardHeader className="pb-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1">
-              <CardTitle className="text-base font-semibold">{lang === "id" ? "Target minggu ini" : "Goals of the week"}</CardTitle>
-              <p className="text-sm text-muted-foreground">{lang === "id" ? "Persentase belajar per hari (Senin–Minggu)." : "Your study progress by day (Mon–Sun)."}</p>
-            </div>
-            <div className="sm:text-right">
-              <p className="text-2xl font-semibold tracking-tight text-foreground">{weekPct}<span className="text-base font-normal text-muted-foreground">%</span></p>
-              <p className="text-xs text-muted-foreground">{weekDays.filter((d)=>d.percent>=100).length}/7 {lang === "id" ? "hari mencapai target" : "days reached goal"}</p>
-            </div>
+      {!needsSetup && (
+        <details id="plan" className="group scroll-mt-20 rounded-3xl border bg-card">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-6 [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block text-xl font-semibold tracking-tight">{id ? "Planner kursus" : "Course planner"}</span>
+              <span className="mt-1 block text-sm text-muted-foreground">{id ? "Jadwal, checklist harian dan kurikulum kursusmu." : "Your course schedule, daily checklist and curriculum."}</span>
+            </span>
+            <span className="text-sm font-medium text-muted-foreground group-open:hidden">{id ? "Buka" : "Open"}</span>
+            <span className="hidden text-sm font-medium text-muted-foreground group-open:inline">{id ? "Tutup" : "Close"}</span>
+          </summary>
+          <div className="px-2 pb-2 sm:px-4 sm:pb-4">
+            <IeltsStudyPlanner />
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Progress value={weekPct} className="h-1.5" />
-          <div className="grid grid-cols-7 gap-2">
-            {weekDays.map((d) => (
-              <div key={d.key} className={`rounded-lg border px-1 py-3 text-center transition-colors ${d.percent >= 100 ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/50 dark:bg-emerald-950/20" : d.isToday ? "border-indigo-200 bg-indigo-50/50 dark:border-indigo-900/50 dark:bg-indigo-950/20" : "border-transparent bg-muted/40 hover:bg-muted/70"}`}>
-                <p className="text-[11px] font-medium text-muted-foreground">{d.label}</p>
-                <p className={`mt-1.5 text-sm font-semibold tabular-nums ${d.percent >= 100 ? "text-emerald-700 dark:text-emerald-300" : d.percent > 0 ? "text-foreground" : "text-muted-foreground"}`}>{d.percent}%</p>
-              </div>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">{lang === "id" ? `100% = target harian tercapai (${study.goal} kata). Latihan/lesson juga menambah progres.` : `100% = daily goal reached (${study.goal} words). Practice/lessons also add progress.`}</p>
-        </CardContent>
-      </Card>
-
-      {activity && <ActivityHeatmap log={activity} />}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="rounded-2xl border bg-card shadow-none">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold">{lang === "id" ? "Ringkasan" : "Overview"}</CardTitle>
-            <p className="text-sm text-muted-foreground">{lang === "id" ? "Angka penting dari progres belajarmu." : "Key numbers from your progress."}</p>
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border bg-muted/20 p-4 transition-colors hover:bg-muted/40">
-              <p className="text-xs text-muted-foreground">{t("totalWords", lang)}</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight">{vocabs.length}</p>
-            </div>
-            <div className="rounded-xl border bg-muted/20 p-4 transition-colors hover:bg-muted/40">
-              <p className="text-xs text-muted-foreground">{lang === "id" ? "Kata hari ini" : "Words today"}</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight">{study.wordsToday}</p>
-            </div>
-            <div className="rounded-xl border bg-muted/20 p-4 transition-colors hover:bg-muted/40">
-              <p className="text-xs text-muted-foreground">{lang === "id" ? "Streak" : "Streak"}</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight">{study.streak}<span className="ml-1 text-sm font-normal text-muted-foreground">{t("days", lang)}</span></p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-2xl border bg-card shadow-none">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold">{lang === "id" ? "Aksi cepat" : "Quick actions"}</CardTitle>
-            <p className="text-sm text-muted-foreground">{lang === "id" ? "Jalan pintas ke hal yang sering dipakai." : "Shortcuts to the things you use most."}</p>
-          </CardHeader>
-          <CardContent className="grid gap-2 sm:grid-cols-2">
-            {[
-              { href: "/dashboard/vocab/add", label: t("addNewWord", lang) },
-              { href: "/dashboard/practice/reading", label: "Reading" },
-              { href: "/dashboard/practice/listening", label: "Listening" },
-              { href: "/dashboard/learn/guide", label: lang === "id" ? "Panduan belajar" : "Study guide" },
-            ].map((item) => (
-              <Link key={item.href} href={item.href} className="group flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm text-foreground transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 dark:hover:border-indigo-900/50 dark:hover:bg-indigo-950/20">
-                <span>{item.label}</span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400" />
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
+        </details>
+      )}
+      <DailyWordsCard onDone={refresh} />
+      <ActivityHeatmap log={activity} />
     </div>
+  );
+}
+
+function Meter({ value, target, weak }: { value: number; target: number; weak?: boolean }) {
+  return (
+    <div className="relative h-1.5 rounded-full bg-muted" role="img" aria-label={`${value.toFixed(1)} of 9, target ${target.toFixed(1)}`}>
+      <div className={cn("h-1.5 rounded-full", weak ? "bg-red-500" : "bg-foreground")} style={{ width: `${(value / 9) * 100}%` }} />
+      <span className="absolute -top-1.5 h-4.5 w-0.5 bg-foreground" style={{ left: `${(target / 9) * 100}%` }} aria-hidden />
+    </div>
+  );
+}
+
+function BandCard({ band, target, focus, lang }: { band: SkillBand; target: number; focus: boolean; lang: "en" | "id" }) {
+  const id = lang === "id";
+  const tone = TONE[band.skill];
+  const gap = band.band !== null ? target - band.band : null;
+  const delta = band.band !== null && band.previous !== null ? band.band - band.previous : null;
+  const status =
+    band.band === null
+      ? id ? "Belum ada skor" : "No score yet"
+      : gap !== null && gap <= 0
+        ? id ? "Target tercapai" : "Target reached"
+        : id ? `${gap!.toFixed(1)} lagi ke target` : `${gap!.toFixed(1)} to target`;
+  return (
+    <Link
+      href={SKILL_HREF[band.skill]}
+      className={cn(
+        "relative block overflow-hidden rounded-3xl p-5 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+        tone.card,
+        focus && "ring-2 ring-foreground",
+      )}
+    >
+      <span className={cn("absolute", tone.shape, SHAPE[band.skill])} aria-hidden />
+      <div className="relative flex items-center justify-between">
+        <p className="font-medium">{SKILL_LABEL[band.skill]}</p>
+        {focus && <span className="rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">{id ? "Fokus" : "Focus"}</span>}
+      </div>
+      <p className="relative mt-3 text-4xl font-semibold tracking-tight tabular-nums">{band.band !== null ? band.band.toFixed(1) : "–"}</p>
+      <div className="relative mt-3">
+        <Meter value={band.band ?? 0} target={target} />
+      </div>
+      <p className="relative mt-3 text-sm text-muted-foreground">
+        {status}
+        {delta !== null && delta !== 0 && (
+          <span className={cn("ml-2 font-medium", delta > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400")}>
+            {delta > 0 ? "+" : ""}{delta.toFixed(1)}
+          </span>
+        )}
+      </p>
+    </Link>
   );
 }

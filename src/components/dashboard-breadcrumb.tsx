@@ -102,6 +102,14 @@ export function DashboardBreadcrumb() {
         crumbs.push({ label: t("bulkImport", lang) });
       } else if (second === "learn" && third === "guide") {
         crumbs.push({ label: lang === "id" ? "Panduan belajar" : "Study guide" });
+      } else if (second === "learn" && third === "roadmap") {
+        crumbs.push({ label: "Roadmap" });
+      } else if (second === "learn" && third === "drills") {
+        crumbs.push({ label: lang === "id" ? "Latihan per tipe soal" : "Question-type drills" });
+      } else if (second === "learn" && third === "editor") {
+        crumbs.push({ label: "Editor's Challenge" });
+      } else if (second === "learn" && third === "transcription") {
+        crumbs.push({ label: "Transcription" });
       } else if (second === "practice") {
         const practiceKey = { reading: "practiceReading", listening: "practiceListening", grammar: "practiceGrammar", writing: "practiceWriting", speaking: "practiceSpeaking" } as const;
         const k = practiceKey[third as keyof typeof practiceKey];
