@@ -6,7 +6,12 @@ export type UserProfile = {
   accent: "indigo" | "emerald" | "rose" | "amber" | "sky";
   studyFocus: "ielts" | "general";
   avatarDataUrl: string; // small data URL, optional
+  /** When this profile was last saved on any device; the newer copy wins when syncing. */
+  updatedAt?: string;
 };
+
+/** Fired on window whenever the profile changes, on this device or from the cloud. */
+export const PROFILE_EVENT = "vt:profile";
 
 export const DEFAULT_PROFILE: UserProfile = {
   displayName: "",
@@ -41,9 +46,10 @@ export function getProfile(uid: string): UserProfile {
 export function saveProfile(uid: string, profile: UserProfile) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(key(uid), JSON.stringify(profile));
+    localStorage.setItem(key(uid), JSON.stringify({ ...profile, updatedAt: new Date().toISOString() }));
   } catch {
     // ignore
   }
+  window.dispatchEvent(new CustomEvent(PROFILE_EVENT, { detail: uid }));
   notify(uid);
 }

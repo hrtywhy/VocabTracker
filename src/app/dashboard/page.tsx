@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Check, Flame, Target, TrendingUp, Sparkles } from "lucide-react";
+import { CalendarDays, Check, Flame, Hourglass, Target, TrendingUp, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/hooks/use-lang";
 import { getVocabularies } from "@/services/vocabService";
@@ -22,6 +22,8 @@ import { IeltsStudyPlanner } from "@/components/study/ielts-study-planner";
 import { DailyWordsCard } from "@/components/study/daily-words-card";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
 import { cn } from "@/lib/utils";
+import { useProfile } from "@/hooks/use-profile";
+import { STUDY_SYNC_EVENT } from "@/lib/study-sync";
 import { getCampbellState } from "@/lib/campbell-store";
 
 // Per-skill colour, used for band cards, dots and score pills.
@@ -57,6 +59,7 @@ function dueCount(vocabs: Vocabulary[]) {
 export default function Dashboard() {
   const { user } = useAuth();
   const lang = useLang();
+  const profile = useProfile();
   const id = lang === "id";
   const [vocabs, setVocabs] = useState<Vocabulary[] | null>(null);
   const [plan, setPlan] = useState<StudyPlan | null>(null);
@@ -96,9 +99,11 @@ export default function Dashboard() {
     const onStorage = () => refresh();
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", onStorage);
+    window.addEventListener(STUDY_SYNC_EVENT, onStorage);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("focus", onStorage);
+      window.removeEventListener(STUDY_SYNC_EVENT, onStorage);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
@@ -117,8 +122,7 @@ export default function Dashboard() {
   const lastFeedback = scores.find((s) => (s.kind === "writing" || s.kind === "speaking") && s.note);
   const daysLeft = plan ? getDaysToExam(plan) : null;
   const streak = getStreak(activity);
-  const name = user?.displayName?.split(" ")[0] || (id ? "teman" : "there");
-  const weekday = new Date().toLocaleDateString(id ? "id-ID" : "en-GB", { weekday: "long" });
+  const name = profile.name.split(" ")[0] || (id ? "teman" : "there");
   const wordOfDay = getDailyWords(todayKey(), 1)[0];
   const mastered = vocabs?.filter((v) => v.mastery === "mastered").length ?? 0;
 
@@ -130,17 +134,9 @@ export default function Dashboard() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 pb-10">
       {/* Greeting + plan chips */}
       <header className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            {weekday}
-            {daysLeft !== null && daysLeft >= 0
-              ? id ? `, ${daysLeft} hari lagi menuju tes` : `, ${daysLeft} days to your test`
-              : ""}
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {greeting(lang)}, {name}
-          </h1>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {greeting(lang)}, {name}
+        </h1>
         <ul className="flex flex-wrap gap-2 text-sm">
           <li>
             <Link href="/dashboard/settings/account" className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5 hover:bg-muted">
@@ -152,6 +148,14 @@ export default function Dashboard() {
             <Target className="size-4 text-muted-foreground" aria-hidden />
             Target {target.toFixed(1)}
           </li>
+          {daysLeft !== null && daysLeft >= 0 && (
+            <li className={cn("inline-flex h-9 items-center gap-2 rounded-full border px-3.5", daysLeft <= 14 ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200" : "bg-card")}>
+              <Hourglass className="size-4 text-muted-foreground" aria-hidden />
+              {daysLeft === 0
+                ? id ? "Tes hari ini" : "Test day"
+                : id ? `${daysLeft} hari lagi` : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`}
+            </li>
+          )}
           <li className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5">
             <TrendingUp className="size-4 text-muted-foreground" aria-hidden />
             {id ? "Sekarang sekitar" : "Now about"} <strong className="font-semibold">{overall !== null ? overall.toFixed(1) : "–"}</strong>

@@ -3,8 +3,7 @@
 import * as React from "react"
 import { BookOpen, Brain, ClipboardCheck, Dumbbell, GalleryVerticalEnd, GraduationCap, LibraryBig, Settings2, SquareTerminal, CalendarDays, TrendingUp } from "lucide-react"
 
-import { useAuth } from "@/context/AuthContext"
-import { getProfile } from "@/lib/profile-store"
+import { useProfile } from "@/hooks/use-profile"
 
 import { NavMain } from "@/components/nav-main"
 import { TeamSwitcher } from "@/components/team-switcher"
@@ -31,8 +30,7 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const lang = useLang();
-  const { user } = useAuth();
-  const profile = React.useMemo(() => (user ? getProfile(user.uid) : null), [user]);
+  const profile = useProfile();
   const navMain = [
     { title: t("dashboard", lang), url: "/dashboard", icon: SquareTerminal },
     { title: lang === "id" ? "Kalender" : "Calendar", url: "/dashboard/calendar", icon: CalendarDays },
@@ -76,7 +74,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={[{ name: profile?.displayName || data.teams[0].name, logo: GalleryVerticalEnd }]} />
+        <TeamSwitcher teams={[{ name: profile.name || data.teams[0].name, logo: GalleryVerticalEnd }]} />
         {profile?.username && <p className="px-2 pb-1 text-xs text-muted-foreground truncate">@{profile.username}</p>}
       </SidebarHeader>
       <SidebarContent>

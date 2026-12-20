@@ -10,6 +10,8 @@ export type StudyPlan = {
   examDate: string; // YYYY-MM-DD, empty = not set
   targetBand: string; // e.g. "6.5"
   dailyGoal: number; // words per day
+  /** When the plan was last saved on any device; the newer copy wins when syncing. */
+  updatedAt?: string;
 };
 
 export type DayActivity = {
@@ -94,7 +96,7 @@ export function getPlan(uid: string): StudyPlan {
 }
 
 export function savePlan(uid: string, plan: StudyPlan) {
-  writeJson(planKey(uid), plan);
+  writeJson(planKey(uid), { ...plan, updatedAt: new Date().toISOString() });
   notify(uid);
 }
 
@@ -232,6 +234,13 @@ export function clearMistakes(uid: string) {
   notify(uid);
 }
 
+/** True when timestamp a is later than b. A missing b counts as older; a missing a never wins. */
+function newer(a?: string, b?: string): boolean {
+  if (!a) return false;
+  if (!b) return true;
+  return a > b;
+}
+
 /** Everything that is synced to the user's Firestore document. */
 export function exportStudyData(uid: string) {
   let profile: UserProfile | null = null;
@@ -257,7 +266,8 @@ export type StudyPayload = ReturnType<typeof exportStudyData>;
 export function mergeStudyData(uid: string, remote: Partial<StudyPayload> | null | undefined) {
   if (!remote) return;
   const localPlan = getPlan(uid);
-  if (!localPlan.examDate && remote.plan?.examDate) {
+  const hasLocalPlan = typeof window !== "undefined" && !!localStorage.getItem(planKey(uid));
+  if (remote.plan && (!hasLocalPlan || newer(remote.plan.updatedAt, localPlan.updatedAt))) {
     writeJson(planKey(uid), { ...DEFAULT_PLAN, ...remote.plan });
   }
   if (remote.activity) {
@@ -300,7 +310,12 @@ export function mergeStudyData(uid: string, remote: Partial<StudyPayload> | null
   if (remoteProfile && typeof remoteProfile === "object") {
     try {
       const localRaw = localStorage.getItem(`vt_profile_${uid}`);
-      if (!localRaw) localStorage.setItem(`vt_profile_${uid}`, JSON.stringify(remoteProfile));
+      const local = localRaw ? (JSON.parse(localRaw) as Partial<UserProfile>) : null;
+      // Take the cloud copy when there is no local one, or when it was saved more recently.
+      if (!local || newer(remoteProfile.updatedAt, local.updatedAt)) {
+        localStorage.setItem(`vt_profile_${uid}`, JSON.stringify(remoteProfile));
+        window.dispatchEvent(new CustomEvent("vt:profile", { detail: uid }));
+      }
     } catch { /* ignore */ }
   }
 }

@@ -8,7 +8,7 @@
 // is already deployed for the owner's private user data. The matching game
 // filters this reserved document id out.
 
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, onSnapshot, setDoc, type Unsubscribe } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { exportStudyData, mergeStudyData, setStudyChangeHandler } from "@/lib/study-store";
 import { setProfileChangeHandler } from "@/lib/profile-store";
@@ -21,6 +21,10 @@ const listeners = new Set<(state: SyncState) => void>();
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let activeUid: string | null = null;
 let handlerInstalled = false;
+let unsubscribeLive: Unsubscribe | null = null;
+
+/** Fired on window after cloud changes are merged, so open pages can refresh. */
+export const STUDY_SYNC_EVENT = "vt:study-sync";
 
 function setState(next: SyncState) {
   state = next;
@@ -74,10 +78,32 @@ export function scheduleStudyPush(uid: string, delay = 1500) {
   }, delay);
 }
 
-/** Call once per signed-in user. Pulls the cloud copy, then pushes every local change. */
+/** Listen for changes made on other devices and merge them as they arrive. */
+function listenLive(uid: string) {
+  unsubscribeLive?.();
+  unsubscribeLive = onSnapshot(
+    studyDoc(uid),
+    (snapshot) => {
+      // Our own writes echo back first with pending writes; skip those.
+      if (!snapshot.exists() || snapshot.metadata.hasPendingWrites) return;
+      mergeStudyData(uid, snapshot.data() as Parameters<typeof mergeStudyData>[1]);
+      window.dispatchEvent(new CustomEvent(STUDY_SYNC_EVENT, { detail: uid }));
+    },
+    () => setState("error"),
+  );
+}
+
+export function stopStudySync() {
+  unsubscribeLive?.();
+  unsubscribeLive = null;
+  activeUid = null;
+}
+
+/** Call once per signed-in user. Pulls the cloud copy, keeps listening, and pushes every local change. */
 export async function startStudySync(uid: string) {
   activeUid = uid;
   await pullStudyData(uid);
+  listenLive(uid);
   if (!handlerInstalled) {
     handlerInstalled = true;
     setStudyChangeHandler((changedUid) => {

@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { User, onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { startStudySync } from "@/lib/study-sync";
+import { startStudySync, stopStudySync } from "@/lib/study-sync";
 
 interface AuthContextType {
     user: User | null;
@@ -22,6 +22,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setUser(user);
             setLoading(false);
             if (user) void startStudySync(user.uid);
+            else stopStudySync();
         });
         return () => unsubscribe();
     }, []);
