@@ -129,6 +129,19 @@ export default function Dashboard() {
         </Card>
       )}
 
+      <Card className="rounded-2xl">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300"><CalendarClock className="h-4 w-4" /></div>
+            <div>
+              <p className="font-semibold">{lang === "id" ? "Pengingat belajar 35 menit" : "35-minute study reminder"}</p>
+              <p className="text-sm text-muted-foreground">{lang === "id" ? "Default jam 14:00. Tambahkan ke Google Calendar atau kirim undangan ke emailmu." : "Default 14:00. Add it to Google Calendar or send an invite to your email."}</p>
+            </div>
+          </div>
+          <Button asChild variant="outline"><Link href="/dashboard/settings/account#study-reminder">{lang === "id" ? "Atur pengingat" : "Set reminder"}</Link></Button>
+        </CardContent>
+      </Card>
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="rounded-2xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">

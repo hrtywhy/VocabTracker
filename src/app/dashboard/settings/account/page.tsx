@@ -8,6 +8,8 @@ import { auth, db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { getVocabularies, deleteVocab } from "@/services/vocabService";
 import { getProfile, saveProfile, type UserProfile, DEFAULT_PROFILE } from "@/lib/profile-store";
+import { getReminder, saveReminder, type StudyReminder, DEFAULT_REMINDER, downloadReminderIcs, googleCalendarUrl } from "@/lib/study-reminder";
+import { CalendarDays, Mail } from "lucide-react";
 import { getPlan, savePlan, getDaysToExam, type StudyPlan } from "@/lib/study-store";
 import { getSyncState, subscribeSyncState, type SyncState } from "@/lib/study-sync";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +33,7 @@ export default function AccountSettingsPage() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [plan, setPlan] = useState<StudyPlan>({ examDate: "", targetBand: "6.5", dailyGoal: 10 });
+  const [reminder, setReminder] = useState<StudyReminder>(DEFAULT_REMINDER);
   const [syncState, setSyncState] = useState<SyncState>("idle");
   const [busy, setBusy] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -45,6 +48,7 @@ export default function AccountSettingsPage() {
       displayName: stored.displayName || user.displayName || user.email?.split("@")[0] || "",
     });
     setPlan(getPlan(user.uid));
+    setReminder(getReminder(user.uid));
   }, [user]);
 
   useEffect(() => {
@@ -85,6 +89,43 @@ export default function AccountSettingsPage() {
     savePlan(user.uid, safe);
     setPlan(safe);
     toast.success(t("studyPlanSaved", lang));
+  };
+
+  const saveReminderSettings = () => {
+    if (!user) return;
+    const safe: StudyReminder = {
+      ...reminder,
+      email: reminder.email.trim().toLowerCase(),
+      time: /^\d{2}:\d{2}$/.test(reminder.time) ? reminder.time : "14:00",
+      days: reminder.days.length ? reminder.days : [0,1,2,3,4,5,6],
+    };
+    saveReminder(user.uid, safe);
+    setReminder(safe);
+    toast.success(lang === "id" ? "Pengingat disimpan." : "Reminder saved.");
+  };
+
+  const sendReminderEmail = async () => {
+    if (!user) return;
+    const email = reminder.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast.error(lang === "id" ? "Masukkan email yang valid." : "Enter a valid email address."); return; }
+    setBusy("reminder");
+    try {
+      saveReminder(user.uid, { ...reminder, email });
+      const res = await fetch("/api/reminder-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, time: reminder.time, days: reminder.days }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if ((data as { error?: string }).error === "missing_key") {
+          toast.error(lang === "id" ? "Pengiriman email belum aktif di server. Gunakan tombol kalender/unduh .ics." : "Email sending is not active on the server yet. Use the calendar or .ics button.");
+          return;
+        }
+        throw new Error("send failed");
+      }
+      toast.success(lang === "id" ? "Undangan kalender dikirim ke email kamu." : "Calendar invite sent to your email.");
+    } catch {
+      toast.error(lang === "id" ? "Gagal mengirim undangan. Coba tombol kalender/unduh .ics." : "Could not send the invite. Try the calendar or .ics button.");
+    } finally {
+      setBusy(null);
+    }
   };
 
   const onAvatar = async (file: File | null) => {
@@ -272,6 +313,42 @@ export default function AccountSettingsPage() {
               {syncState === "synced" ? t("syncSaved", lang) : syncState === "error" ? t("syncFailed", lang) : syncState === "syncing" ? t("syncSaving", lang) : t("savedOnDevice", lang)}
             </p>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card id="study-reminder">
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2"><CalendarDays className="h-4 w-4" />{lang === "id" ? "Pengingat belajar" : "Study reminder"}</CardTitle>
+          <CardDescription>{lang === "id" ? "Atur pengingat rutin 35 menit. Tambahkan ke kalender atau kirim undangan ke emailmu." : "Set a 35-minute study reminder. Add it to your calendar or send an invite to your email."}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="reminderEmail">{lang === "id" ? "Email untuk pengingat" : "Reminder email"}</Label>
+              <Input id="reminderEmail" type="email" placeholder="you@example.com" value={reminder.email} onChange={(e) => setReminder((r) => ({ ...r, email: e.target.value }))} />
+              <p className="text-[11px] text-muted-foreground">{lang === "id" ? "Kami kirim undangan kalender (.ics). Setelah diterima, kalendermu yang mengingatkan." : "We send a calendar invite (.ics). After you accept it, your calendar does the reminding."}</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="reminderTime">{lang === "id" ? "Waktu" : "Time"}</Label>
+              <Input id="reminderTime" type="time" value={reminder.time} onChange={(e) => setReminder((r) => ({ ...r, time: e.target.value }))} />
+              <p className="text-[11px] text-muted-foreground">{lang === "id" ? "Default 14:00 (waktu lokal perangkatmu)." : "Default 14:00 (your device local time)."}</p>
+            </div>
+          </div>
+          <div className="rounded-lg border p-3 text-sm text-muted-foreground">
+            <p className="font-medium text-foreground">{lang === "id" ? "Rutinitas 35 menit" : "35-minute routine"}</p>
+            <p>Listening 10m · Shadowing 10m · Vocabulary 5m · Grammar 10m</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={saveReminderSettings} variant="outline">{lang === "id" ? "Simpan pengingat" : "Save reminder"}</Button>
+            <Button onClick={() => { saveReminderSettings(); window.open(googleCalendarUrl({ ...reminder, time: reminder.time || "14:00" }), "_blank", "noopener,noreferrer"); }} className="bg-indigo-600 hover:bg-indigo-700">
+              <CalendarDays className="mr-2 h-4 w-4" />{lang === "id" ? "Tambah ke Google Calendar" : "Add to Google Calendar"}
+            </Button>
+            <Button variant="outline" onClick={() => { saveReminderSettings(); downloadReminderIcs({ ...reminder, time: reminder.time || "14:00" }); }}>{lang === "id" ? "Unduh .ics" : "Download .ics"}</Button>
+            <Button variant="outline" onClick={() => void sendReminderEmail()} disabled={busy === "reminder"}>
+              <Mail className="mr-2 h-4 w-4" />{busy === "reminder" ? (lang === "id" ? "Mengirim..." : "Sending...") : (lang === "id" ? "Kirim undangan ke email" : "Send invite to email")}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">{lang === "id" ? "Catatan: kirim email butuh RESEND_API_KEY di server. Kalau belum aktif, pakai Google Calendar atau unduh .ics." : "Note: email sending needs RESEND_API_KEY on the server. If it's not active, use Google Calendar or download the .ics."}</p>
         </CardContent>
       </Card>
 

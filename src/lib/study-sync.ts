@@ -12,6 +12,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { exportStudyData, mergeStudyData, setStudyChangeHandler } from "@/lib/study-store";
 import { setProfileChangeHandler } from "@/lib/profile-store";
+import { setReminderChangeHandler } from "@/lib/study-reminder";
 
 export type SyncState = "idle" | "syncing" | "synced" | "error";
 
@@ -83,6 +84,9 @@ export async function startStudySync(uid: string) {
       if (activeUid === changedUid) scheduleStudyPush(changedUid);
     });
     setProfileChangeHandler((changedUid) => {
+      if (activeUid === changedUid) scheduleStudyPush(changedUid);
+    });
+    setReminderChangeHandler((changedUid) => {
       if (activeUid === changedUid) scheduleStudyPush(changedUid);
     });
   }
