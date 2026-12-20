@@ -7,12 +7,13 @@ import { Vocabulary } from "@/types";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Brain, CalendarClock, ChevronRight, ClipboardCheck, Clock, Dumbbell, Flame, GraduationCap, Headphones, Mic, PenLine, Target } from "lucide-react";
+import { BookOpen, Brain, CalendarClock, ChevronRight, ClipboardCheck, Dumbbell, Flame, GraduationCap, Headphones, Mic, PenLine, Target } from "lucide-react";
 import Link from "next/link";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 import { Progress } from "@/components/ui/progress";
-import { getActivity, getDaysToExam, getPlan, getScores, getStreak, getWordsToday, type ActivityLog } from "@/lib/study-store";
+import { getActivity, getDaysToExam, getPlan, getScores, getStreak, getWordsToday, todayKey, type ActivityLog } from "@/lib/study-store";
+import { buildPlan as buildCampbellPlan, getStudyStreak as getCampbellStreak, skillColor } from "@/lib/campbell-store";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
 import { DailyWordsCard } from "@/components/study/daily-words-card";
 
@@ -28,6 +29,7 @@ export default function Dashboard() {
   const [activity, setActivity] = useState<ActivityLog | null>(null);
   const [currentBand, setCurrentBand] = useState<string | null>(null);
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [campbell, setCampbell] = useState<{ todayTasks: { id: string; title: string; minutes: number; completed: boolean; skill: string }[]; todaySkill?: string; todayMinutes: number; nextTitle?: string; nextMeta?: string; progressPct: number; done: number; total: number; streak: number } | null>(null);
 
   const weekDays = (() => {
     const now = new Date();
@@ -78,6 +80,28 @@ export default function Dashboard() {
     const planSet = typeof window !== "undefined" && localStorage.getItem(`vt_study_plan_${user.uid}`);
     const setupDone = typeof window !== "undefined" && localStorage.getItem(`vt_setup_done_${user.uid}`);
     setNeedsSetup(!planSet && !setupDone);
+
+    try {
+      const cp = buildCampbellPlan(user.uid);
+      const tasks = Object.values(cp.state.tasks);
+      const today = todayKey();
+      const todayTasks = tasks.filter((t) => t.date === today).sort((a,b)=>a.lectureNumber-b.lectureNumber);
+      const next = tasks.filter((t)=>!t.completed).sort((a,b)=>a.date.localeCompare(b.date) || a.lectureNumber-b.lectureNumber)[0];
+      const done = tasks.filter((t)=>t.completed).length;
+      setCampbell({
+        todayTasks: todayTasks.map((t)=>({ id: t.id, title: t.title, minutes: t.minutes, completed: t.completed, skill: t.skill })),
+        todaySkill: todayTasks.find((t)=>t.kind!=="vocab")?.skill || todayTasks[0]?.skill,
+        todayMinutes: todayTasks.reduce((n,t)=>n+t.minutes,0),
+        nextTitle: next ? `L${next.lectureNumber}: ${next.title}` : undefined,
+        nextMeta: next ? `${next.skill} · ${next.date}` : undefined,
+        progressPct: tasks.length ? Math.round((done/tasks.length)*100) : 0,
+        done,
+        total: tasks.length,
+        streak: getCampbellStreak(tasks),
+      });
+    } catch {
+      setCampbell(null);
+    }
   };
 
   useEffect(() => {
@@ -234,6 +258,64 @@ export default function Dashboard() {
         </Card>
       </div>
 
+      <Card className="rounded-2xl border bg-card shadow-none">
+        <CardHeader className="pb-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"><GraduationCap className="h-4 w-4" /></div>
+                <CardTitle className="text-base font-semibold">Mr. Campbell</CardTitle>
+              </div>
+              <p className="text-sm text-muted-foreground">{lang === "id" ? "Rencana belajar IELTS dari kursus Keino Campbell." : "Your IELTS study plan from the Keino Campbell course."}</p>
+            </div>
+            <Button asChild variant="outline" size="sm"><Link href="/dashboard/mr-campbell">{lang === "id" ? "Buka planner" : "Open planner"} <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{lang === "id" ? "Hari ini" : "Today"}</span>
+                {campbell?.todaySkill && <span className={`rounded-full px-2.5 py-1 font-medium ${skillColor(campbell.todaySkill as any).bg}`}>{campbell.todaySkill}</span>}
+                <span className="text-muted-foreground">{campbell?.todayMinutes ?? 0} min</span>
+              </div>
+              {campbell && campbell.todayTasks.length > 0 ? (
+                <div className="space-y-2">
+                  {campbell.todayTasks.slice(0, 3).map((task) => (
+                    <div key={task.id} className="flex items-start gap-3 rounded-xl border bg-background/40 px-3 py-2.5">
+                      <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${task.completed ? "bg-emerald-500" : "bg-slate-300"}`} />
+                      <div className="min-w-0">
+                        <p className={`text-sm ${task.completed ? "text-muted-foreground line-through" : "text-foreground"}`}>{task.title}</p>
+                        <p className="text-xs text-muted-foreground">{task.minutes} min</p>
+                      </div>
+                    </div>
+                  ))}
+                  {campbell.todayTasks.length > 3 && <p className="text-xs text-muted-foreground">+{campbell.todayTasks.length - 3} {lang === "id" ? "tugas lagi" : "more tasks"}</p>}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{lang === "id" ? "Tidak ada tugas hari ini. Buka planner untuk melihat jadwal." : "No tasks for today. Open the planner to see your schedule."}</div>
+              )}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+              <div className="rounded-xl border bg-muted/20 p-4">
+                <p className="text-xs text-muted-foreground">{lang === "id" ? "Progres rencana" : "Plan progress"}</p>
+                <p className="mt-1 text-2xl font-semibold tracking-tight">{campbell?.progressPct ?? 0}%</p>
+                <p className="mt-1 text-xs text-muted-foreground">{campbell?.done ?? 0}/{campbell?.total ?? 0} {lang === "id" ? "tugas" : "tasks"}</p>
+              </div>
+              <div className="rounded-xl border bg-muted/20 p-4">
+                <p className="text-xs text-muted-foreground">{lang === "id" ? "Berikutnya" : "Up next"}</p>
+                <p className="mt-1 text-sm font-medium leading-5 text-foreground">{campbell?.nextTitle ?? (lang === "id" ? "Belum ada tugas" : "No upcoming task")}</p>
+                {campbell?.nextMeta && <p className="mt-1 text-xs text-muted-foreground">{campbell.nextMeta}</p>}
+              </div>
+              <div className="rounded-xl border bg-muted/20 p-4">
+                <p className="text-xs text-muted-foreground">{lang === "id" ? "Streak planner" : "Planner streak"}</p>
+                <p className="mt-1 text-2xl font-semibold tracking-tight">{campbell?.streak ?? 0}<span className="ml-1 text-sm font-normal text-muted-foreground">{lang === "id" ? "hari" : "days"}</span></p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <DailyWordsCard onDone={refreshStudy} />
 
       <Card className="rounded-2xl border bg-card shadow-none">
@@ -308,10 +390,6 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="flex items-center gap-2 rounded-xl border border-dashed px-4 py-3 text-xs text-muted-foreground">
-        <Clock className="h-3.5 w-3.5 shrink-0" />
-        <span>{lang === "id" ? "Tips: sedikit tapi rutin. 10 kata per hari sudah bagus." : "Tip: small and steady wins. 10 words a day is enough."}</span>
-      </div>
     </div>
   );
 }
