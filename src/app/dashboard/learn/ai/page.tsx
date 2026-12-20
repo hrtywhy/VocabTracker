@@ -8,8 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 import { LearnNav } from "@/components/learn/learn-nav";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type Tool = "check" | "examples" | "breakdown";
 
@@ -77,25 +80,20 @@ export default function AiToolsPage() {
         </p>
       </header>
 
-      <div role="tablist" aria-label={id ? "Pilih alat" : "Choose a tool"} className="flex flex-wrap gap-2">
-        {tools.map((x) => (
-          <button
-            key={x.id}
-            role="tab"
-            type="button"
-            aria-selected={tool === x.id}
-            onClick={() => { setTool(x.id); setResult(null); setError(null); }}
-            className={cn("rounded-full border px-4 py-2 text-sm font-medium", tool === x.id ? "border-foreground bg-foreground text-background" : "hover:bg-muted")}
-          >
-            {x.label}
-          </button>
-        ))}
-      </div>
+      <Tabs value={tool} onValueChange={(v) => { setTool(v as Tool); setResult(null); setError(null); }}>
+        <TabsList className="h-auto flex-wrap">
+          {tools.map((x) => <TabsTrigger key={x.id} value={x.id}>{x.label}</TabsTrigger>)}
+        </TabsList>
+      </Tabs>
 
-      <section className="rounded-3xl border bg-card p-6" role="tabpanel">
-        <p className="text-sm text-muted-foreground">{current.desc}</p>
+      <Card className="rounded-3xl shadow-none">
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold tracking-tight">{current.label}</CardTitle>
+          <CardDescription>{current.desc}</CardDescription>
+        </CardHeader>
+        <CardContent>
         <form
-          className="mt-5 space-y-4"
+          className="space-y-4"
           onSubmit={(e) => { e.preventDefault(); if (canRun) void run(); }}
         >
           {(tool === "check" || tool === "examples") && (
@@ -108,15 +106,17 @@ export default function AiToolsPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="ai-level">Level</Label>
-                <select id="ai-level" value={level} onChange={(e) => setLevel(e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
-                  {LEVELS.map((l) => <option key={l}>{l}</option>)}
-                </select>
+                <Select value={level} onValueChange={setLevel}>
+                  <SelectTrigger id="ai-level" className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>{LEVELS.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="ai-sit">{id ? "Situasi" : "Situation"}</Label>
-                <select id="ai-sit" value={situation} onChange={(e) => setSituation(e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
-                  {SITUATIONS.map((s) => <option key={s}>{s}</option>)}
-                </select>
+                <Select value={situation} onValueChange={setSituation}>
+                  <SelectTrigger id="ai-sit" className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>{SITUATIONS.map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
             </div>
           )}
@@ -131,11 +131,14 @@ export default function AiToolsPage() {
             {tool === "check" ? (id ? "Cek kalimat" : "Check sentence") : tool === "examples" ? (id ? "Buat contoh" : "Write examples") : (id ? "Urai kalimat" : "Break it down")}
           </Button>
         </form>
-        {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
-      </section>
+        {error && (
+          <Alert variant="destructive" className="mt-4"><AlertDescription>{error}</AlertDescription></Alert>
+        )}
+        </CardContent>
+      </Card>
 
       {result && tool === "check" && "corrected" in result && (
-        <section className="rounded-3xl border bg-card p-6" aria-live="polite">
+        <Card className="rounded-3xl p-6 shadow-none" aria-live="polite">
           <h2 className="text-xl font-semibold tracking-tight">{result.correct ? (id ? "Kalimat Anda sudah benar" : "Your sentence is correct") : (id ? "Versi yang dibetulkan" : "Corrected version")}</h2>
           {!result.correct && <p className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950/30">{result.corrected}</p>}
           {result.issues?.length > 0 && (
@@ -149,11 +152,11 @@ export default function AiToolsPage() {
             </ul>
           )}
           {(id ? result.tip_id : result.tip_en) && <p className="mt-4 text-sm text-muted-foreground">{id ? result.tip_id : result.tip_en}</p>}
-        </section>
+        </Card>
       )}
 
       {result && tool === "examples" && "examples" in result && (
-        <section className="rounded-3xl border bg-card p-6" aria-live="polite">
+        <Card className="rounded-3xl p-6 shadow-none" aria-live="polite">
           <h2 className="text-xl font-semibold tracking-tight">{word}</h2>
           <ol className="mt-4 space-y-3 text-sm">
             {result.examples.map((x, k) => (
@@ -163,11 +166,11 @@ export default function AiToolsPage() {
               </li>
             ))}
           </ol>
-        </section>
+        </Card>
       )}
 
       {result && tool === "breakdown" && "parts" in result && (
-        <section className="rounded-3xl border bg-card p-6" aria-live="polite">
+        <Card className="rounded-3xl p-6 shadow-none" aria-live="polite">
           <h2 className="text-xl font-semibold tracking-tight">{id ? "Inti kalimat" : "Core of the sentence"}</h2>
           <p className="mt-2 text-sm font-medium">{result.main}</p>
           <ol className="mt-5 space-y-3 text-sm">
@@ -180,7 +183,7 @@ export default function AiToolsPage() {
           </ol>
           <p className="mt-5 text-sm"><span className="font-semibold">{id ? "Versi sederhana: " : "In plain English: "}</span>{result.simple_en}</p>
           <p className="mt-2 text-sm"><span className="font-semibold">{id ? "Artinya: " : "Meaning in Indonesian: "}</span>{result.meaning_id}</p>
-        </section>
+        </Card>
       )}
     </div>
   );

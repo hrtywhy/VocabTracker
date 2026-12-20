@@ -1,4 +1,6 @@
 "use client";
+
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,10 +70,13 @@ export default function AppearanceSettingsPage() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="lang">{t("appLanguage", current)}</Label>
-            <select id="lang" value={lang} onChange={(e) => { setLang(e.target.value as "en" | "id"); setDirty(true); }} className="w-full rounded-md border bg-background px-3 py-2 text-sm">
-              <option value="en">English</option>
-              <option value="id">Bahasa Indonesia</option>
-            </select>
+            <Select value={lang} onValueChange={(v) => { setLang(v as "en" | "id"); setDirty(true); }}>
+              <SelectTrigger id="lang" className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="id">Bahasa Indonesia</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="flex items-center gap-3">
             <Button onClick={handleSaveLanguage} className="bg-indigo-600 hover:bg-indigo-700">{t("applySave", current)}</Button>

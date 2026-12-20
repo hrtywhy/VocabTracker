@@ -26,6 +26,12 @@ import { IeltsStudyPlanner } from "@/components/study/ielts-study-planner";
 import { DailyWordsCard } from "@/components/study/daily-words-card";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useProfile } from "@/hooks/use-profile";
 import { STUDY_SYNC_EVENT } from "@/lib/study-sync";
 import { getCampbellState } from "@/lib/campbell-store";
@@ -139,7 +145,9 @@ export default function Dashboard() {
   const freezes = user ? freezesAvailable(user.uid) : 0;
   const xpWeek = weekXp(activity);
   const name = profile.name.split(" ")[0] || (id ? "teman" : "there");
-  const wordOfDay = getDailyWords(todayKey(), 1)[0];
+  // Skip words already in the bank, so the word of the day is always new to you.
+  const owned = new Set((vocabs ?? []).map((v) => v.word.trim().toLowerCase()));
+  const wordOfDay = getDailyWords(todayKey(), 60).find((w) => !owned.has(w.word.toLowerCase()));
   const mastered = vocabs?.filter((v) => v.mastery === "mastered").length ?? 0;
 
   if (!user || !plan) {
@@ -198,11 +206,13 @@ export default function Dashboard() {
       </header>
 
       {announcement && (id ? announcement.text_id : announcement.text_en) && (
-        <aside className="rounded-2xl border border-sky-200 bg-sky-50 px-5 py-3 text-sm text-sky-950 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">
-          {announcement.href ? (
-            <Link href={announcement.href} className="underline underline-offset-4">{id ? announcement.text_id : announcement.text_en}</Link>
-          ) : (id ? announcement.text_id : announcement.text_en)}
-        </aside>
+        <Alert className="rounded-2xl">
+          <AlertDescription className="text-foreground">
+            {announcement.href ? (
+              <Link href={announcement.href} className="underline underline-offset-4">{id ? announcement.text_id : announcement.text_en}</Link>
+            ) : (id ? announcement.text_id : announcement.text_en)}
+          </AlertDescription>
+        </Alert>
       )}
 
       {!needsSetup && !plan.examDate && (
@@ -524,30 +534,32 @@ function TestDateCard({ lang, target, onSave }: { lang: "en" | "id"; target: str
   const [band, setBand] = useState(target);
   const min = new Date().toISOString().slice(0, 10);
   return (
-    <section aria-labelledby="testdate-title" className="rounded-3xl border bg-card p-6">
-      <h2 id="testdate-title" className="text-xl font-semibold tracking-tight">{id ? "Kapan tes IELTS Anda?" : "When is your IELTS test?"}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {id ? "Dengan tanggal tes, rencana mingguan dan hitung mundur menyesuaikan waktu yang tersisa." : "With a test date, your weekly plan and countdown fit the time you have left."}
-      </p>
-      <form
-        className="mt-4 flex flex-wrap items-end gap-3"
-        onSubmit={(e) => { e.preventDefault(); if (date) onSave(date, band); }}
-      >
-        <label className="grid gap-1 text-sm">
-          <span>{id ? "Tanggal tes" : "Test date"}</span>
-          <input type="date" required min={min} value={date} onChange={(e) => setDate(e.target.value)} className="h-10 rounded-md border bg-background px-3" />
-        </label>
-        <label className="grid gap-1 text-sm">
-          <span>{id ? "Target band" : "Target band"}</span>
-          <select value={band} onChange={(e) => setBand(e.target.value)} className="h-10 rounded-md border bg-background px-3">
-            {["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5"].map((b) => <option key={b}>{b}</option>)}
-          </select>
-        </label>
-        <button type="submit" className="inline-flex h-10 items-center rounded-xl bg-foreground px-4 text-sm font-semibold text-background hover:opacity-90">
-          {id ? "Simpan" : "Save"}
-        </button>
-        <span className="text-sm text-muted-foreground">{id ? "Belum tahu? Lewati saja, bisa diatur nanti." : "Not booked yet? Skip it and set it later."}</span>
-      </form>
-    </section>
+    <Card className="rounded-3xl shadow-none" aria-labelledby="testdate-title">
+      <CardHeader>
+        <CardTitle id="testdate-title" className="text-xl font-semibold tracking-tight">{id ? "Kapan tes IELTS Anda?" : "When is your IELTS test?"}</CardTitle>
+        <CardDescription>
+          {id ? "Dengan tanggal tes, rencana mingguan dan hitung mundur menyesuaikan waktu yang tersisa." : "With a test date, your weekly plan and countdown fit the time you have left."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); if (date) onSave(date, band); }}>
+          <div className="grid gap-1.5">
+            <Label htmlFor="td-date">{id ? "Tanggal tes" : "Test date"}</Label>
+            <Input id="td-date" type="date" required min={min} value={date} onChange={(e) => setDate(e.target.value)} className="w-44" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="td-band">Target band</Label>
+            <Select value={band} onValueChange={setBand}>
+              <SelectTrigger id="td-band" className="w-28"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5"].map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button type="submit">{id ? "Simpan" : "Save"}</Button>
+          <span className="text-sm text-muted-foreground">{id ? "Belum tahu? Lewati saja, bisa diatur nanti." : "Not booked yet? Skip it and set it later."}</span>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

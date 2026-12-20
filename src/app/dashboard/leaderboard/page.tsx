@@ -10,6 +10,8 @@ import { isOptedIn, loadLeaderboard, setOptIn, type LeaderEntry } from "@/lib/le
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function LeaderboardPage() {
   const { user } = useAuth();
@@ -65,7 +67,7 @@ export default function LeaderboardPage() {
         </p>
       </header>
 
-      <section className="rounded-3xl border bg-card p-6">
+      <Card className="rounded-3xl p-6 shadow-none">
         <div className="flex items-start justify-between gap-4">
           <div>
             <Label htmlFor="lb-optin" className="text-base font-semibold">{id ? "Tampilkan saya di papan" : "Show me on the board"}</Label>
@@ -82,17 +84,17 @@ export default function LeaderboardPage() {
             ? `XP: ${XP_RULES.word} per kata yang diulas atau ditambah, ${XP_RULES.practice} per latihan, ${XP_RULES.lesson} per pelajaran.`
             : `XP: ${XP_RULES.word} per word reviewed or added, ${XP_RULES.practice} per practice set, ${XP_RULES.lesson} per lesson.`}
         </p>
-      </section>
+      </Card>
 
-      <section className="rounded-3xl border bg-card p-2 sm:p-4" aria-label={id ? "Peringkat" : "Rankings"}>
+      <Card className="rounded-3xl p-2 shadow-none sm:p-4" aria-label={id ? "Peringkat" : "Rankings"}>
         {entries === null ? (
           <p className="p-4 text-sm text-muted-foreground">{id ? "Memuat…" : "Loading…"}</p>
         ) : error ? (
-          <p className="p-4 text-sm text-muted-foreground">
+          <Alert className="m-2 w-auto"><AlertDescription>
             {id
               ? "Papan belum bisa dimuat. Aturan database untuk papan peringkat mungkin belum dipasang."
               : "The board couldn't load. The database rules for the leaderboard may not be deployed yet."}
-          </p>
+          </AlertDescription></Alert>
         ) : entries.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-8 text-center">
             <Trophy className="size-8 text-muted-foreground" aria-hidden />
@@ -117,7 +119,7 @@ export default function LeaderboardPage() {
             ))}
           </ol>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

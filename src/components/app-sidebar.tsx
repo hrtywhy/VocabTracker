@@ -1,70 +1,65 @@
 "use client"
 
 import * as React from "react"
-import { BookOpen, Brain, ClipboardCheck, Dumbbell, GalleryVerticalEnd, GraduationCap, LibraryBig, Settings2, SquareTerminal, CalendarDays, TrendingUp, Trophy, ShieldCheck } from "lucide-react"
+import Link from "next/link"
+import Image from "next/image"
+import {
+  BookOpen, Brain, CalendarDays, ClipboardCheck, Dumbbell, GraduationCap, LibraryBig,
+  LifeBuoy, Palette, Settings2, ShieldCheck, SquareTerminal, TrendingUp, Trophy,
+} from "lucide-react"
 
 import { useAuth } from "@/context/AuthContext"
 import { useProfile } from "@/hooks/use-profile"
-
-import { NavMain } from "@/components/nav-main"
-import { TeamSwitcher } from "@/components/team-switcher"
+import { NavMain, type NavItem } from "@/components/nav-main"
+import { NavSecondary } from "@/components/nav-secondary"
+import { NavUser } from "@/components/nav-user"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail,
-  SidebarTrigger,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useLang } from "@/hooks/use-lang"
 import { t } from "@/lib/i18n"
 
-const data = {
-  teams: [
-    {
-      name: "VocabTracker",
-      logo: GalleryVerticalEnd,
-    },
-  ],
-
-}
-
+// Layout follows shadcn/ui "sidebar-08": an inset sidebar with the brand on top,
+// main navigation, a secondary group, small help links at the bottom and the user menu in the footer.
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const lang = useLang();
-  const profile = useProfile();
-  const { user } = useAuth();
-  const [isAdmin, setIsAdmin] = React.useState(false);
+  const lang = useLang()
+  const id = lang === "id"
+  const profile = useProfile()
+  const { user } = useAuth()
+  const [isAdmin, setIsAdmin] = React.useState(false)
   React.useEffect(() => {
-    if (!user) return;
-    user.getIdTokenResult().then((r) => setIsAdmin(r.claims.admin === true)).catch(() => undefined);
-  }, [user]);
-  const navMain = [
+    if (!user) return
+    user.getIdTokenResult().then((r) => setIsAdmin(r.claims.admin === true)).catch(() => undefined)
+  }, [user])
+
+  const study: NavItem[] = [
     { title: t("dashboard", lang), url: "/dashboard", icon: SquareTerminal },
-    { title: lang === "id" ? "Kalender" : "Calendar", url: "/dashboard/calendar", icon: CalendarDays },
-    { title: lang === "id" ? "Progres" : "Progress", url: "/dashboard/progress", icon: TrendingUp },
+    { title: id ? "Kalender" : "Calendar", url: "/dashboard/calendar", icon: CalendarDays },
+    { title: id ? "Progres" : "Progress", url: "/dashboard/progress", icon: TrendingUp },
     { title: t("bankWord", lang), url: "/dashboard/bank", icon: LibraryBig, items: [
       { title: t("addNewWord", lang), url: "/dashboard/vocab/add" },
       { title: t("wordList", lang), url: "/dashboard/bank" },
       { title: t("reviewToday", lang), url: "/dashboard/review" },
-      { title: lang === "id" ? "Pengucapan" : "Pronunciation", url: "/dashboard/vocab/pronounce" },
-      { title: lang === "id" ? "Paket kata per topik" : "Topic word packs", url: "/dashboard/vocab/packs" },
+      { title: id ? "Pengucapan" : "Pronunciation", url: "/dashboard/vocab/pronounce" },
+      { title: id ? "Paket kata per topik" : "Topic word packs", url: "/dashboard/vocab/packs" },
       { title: t("mistakesBook", lang), url: "/dashboard/mistakes" },
       { title: t("bulkImport", lang), url: "/dashboard/vocab/import" },
     ]},
-    { title: t("gamification", lang), url: "/dashboard/gamification", icon: BookOpen, items: [
-      { title: t("flashcards", lang), url: "/dashboard/gamification/flashcards" },
-      { title: t("fillBlanks", lang), url: "/dashboard/gamification/fill-blanks" },
-      { title: t("matching", lang), url: "/dashboard/gamification/matching" },
-    ]},
     { title: t("learn", lang), url: "/dashboard/learn", icon: GraduationCap, items: [
       { title: "Roadmap", url: "/dashboard/learn/roadmap" },
-      { title: lang === "id" ? "Pelajaran" : "Lessons", url: "/dashboard/learn" },
-      { title: lang === "id" ? "Latihan per tipe soal" : "Question-type drills", url: "/dashboard/learn/drills" },
-      { title: lang === "id" ? "Grammar harian" : "Daily grammar", url: "/dashboard/learn/grammar" },
-      { title: lang === "id" ? "Alat AI" : "AI tools", url: "/dashboard/learn/ai" },
+      { title: id ? "Pelajaran" : "Lessons", url: "/dashboard/learn" },
+      { title: id ? "Latihan per tipe soal" : "Question-type drills", url: "/dashboard/learn/drills" },
+      { title: id ? "Grammar harian" : "Daily grammar", url: "/dashboard/learn/grammar" },
+      { title: id ? "Alat AI" : "AI tools", url: "/dashboard/learn/ai" },
       { title: "Editor's Challenge", url: "/dashboard/learn/editor" },
       { title: "Transcription", url: "/dashboard/learn/transcription" },
-      { title: lang === "id" ? "Panduan belajar" : "Study guide", url: "/dashboard/learn/guide" },
+      { title: id ? "Panduan belajar" : "Study guide", url: "/dashboard/learn/guide" },
     ]},
     { title: t("practice", lang), url: "/dashboard/practice", icon: Dumbbell, items: [
       { title: t("practiceReading", lang), url: "/dashboard/practice/reading" },
@@ -73,32 +68,53 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("practiceWriting", lang), url: "/dashboard/practice/writing" },
       { title: t("practiceSpeaking", lang), url: "/dashboard/practice/speaking" },
     ]},
-    { title: t("mockTest", lang), url: "/dashboard/mock-test", icon: ClipboardCheck },
-    { title: lang === "id" ? "Peringkat" : "Leaderboard", url: "/dashboard/leaderboard", icon: Trophy },
-    ...(isAdmin ? [{ title: "Admin", url: "/dashboard/admin", icon: ShieldCheck }] : []),
-    { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
-    { title: t("settings", lang), url: "/dashboard/settings/account", icon: Settings2, items: [
-      { title: t("accountProfile", lang), url: "/dashboard/settings/account" },
-      { title: t("themeAndLanguage", lang), url: "/dashboard/settings/appearance" },
-      { title: t("addApiKey", lang), url: "/dashboard/settings/api-key" },
+    { title: t("gamification", lang), url: "/dashboard/gamification", icon: BookOpen, items: [
+      { title: t("flashcards", lang), url: "/dashboard/gamification/flashcards" },
+      { title: t("fillBlanks", lang), url: "/dashboard/gamification/fill-blanks" },
+      { title: t("matching", lang), url: "/dashboard/gamification/matching" },
     ]},
-  ];
+    { title: t("mockTest", lang), url: "/dashboard/mock-test", icon: ClipboardCheck },
+  ]
+
+  const more = [
+    { title: id ? "Peringkat" : "Leaderboard", url: "/dashboard/leaderboard", icon: Trophy },
+    { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
+    ...(isAdmin ? [{ title: "Admin", url: "/dashboard/admin", icon: ShieldCheck }] : []),
+  ]
+
+  const help = [
+    { title: t("settings", lang), url: "/dashboard/settings/account", icon: Settings2 },
+    { title: t("themeAndLanguage", lang), url: "/dashboard/settings/appearance", icon: Palette },
+    { title: id ? "Bantuan & masukan" : "Help & feedback", url: "/contact", icon: LifeBuoy },
+  ]
 
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar variant="inset" collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={[{ name: profile.name || data.teams[0].name, logo: GalleryVerticalEnd }]} />
-        {profile?.username && <p className="px-2 pb-1 text-xs text-muted-foreground truncate">@{profile.username}</p>}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild>
+              <Link href="/dashboard">
+                <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-sidebar-primary/10">
+                  <Image src="/logo-transparent.png" alt="" width={28} height={28} />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">VocabTracker</span>
+                  <span className="truncate text-xs text-muted-foreground">IELTS · {profile.name}</span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navMain} />
+        <NavMain label={id ? "Belajar" : "Study"} items={study} />
+        <NavSecondary label={id ? "Lainnya" : "More"} items={more} />
+        <NavSecondary items={help} size="sm" className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <div className="flex items-center justify-end p-2 group-data-[collapsible=icon]:justify-center">
-          <SidebarTrigger />
-        </div>
+        <NavUser user={{ name: profile.name, email: user?.email ?? "", avatar: user?.photoURL ?? "" }} />
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   )
 }

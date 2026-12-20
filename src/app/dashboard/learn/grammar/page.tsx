@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { dailyGrammarSet, GRAMMAR_CATEGORIES, type GrammarCategory, type GrammarQ } from "@/content/grammar-bank";
 import { getExtras, logActivity, saveExtras, todayKey } from "@/lib/study-store";
 import { LearnNav } from "@/components/learn/learn-nav";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const missedKey = (uid: string) => `vt_grammar_missed_${uid}`;
 function readMissed(uid: string): string[] {
@@ -115,29 +116,27 @@ export default function DailyGrammarPage() {
               const isRight = k === q.answer;
               const chosen = answered?.pick === k;
               return (
-                <button
+                <Button
                   key={o}
                   type="button"
+                  variant="outline"
                   disabled={!!answered || k === removed}
                   onClick={() => pick(k)}
                   className={cn(
-                    "rounded-xl border p-3 text-left text-sm transition-colors",
-                    !answered && k !== removed && "hover:bg-muted",
-                    k === removed && "opacity-40 line-through",
+                    "h-auto justify-start whitespace-normal rounded-xl p-3 text-left font-normal disabled:opacity-100",
+                    k === removed && "!opacity-40 line-through",
                     answered && isRight && "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30",
                     answered && chosen && !isRight && "border-red-400 bg-red-50 dark:bg-red-950/30",
                   )}
                 >
                   {o}
-                </button>
+                </Button>
               );
             })}
           </div>
 
           {hinted && !answered && (
-            <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-              <span className="font-semibold">{id ? "Aturan: " : "Rule: "}</span>{q.rule}
-            </p>
+            <Alert className="mt-4"><Lightbulb /><AlertDescription><span className="font-semibold text-foreground">{id ? "Aturan: " : "Rule: "}</span>{q.rule}</AlertDescription></Alert>
           )}
 
           {answered && (

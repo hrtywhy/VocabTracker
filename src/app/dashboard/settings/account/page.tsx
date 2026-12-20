@@ -1,5 +1,7 @@
 "use client";
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteUser, EmailAuthProvider, reauthenticateWithCredential, signOut, updatePassword, updateProfile } from "firebase/auth";
@@ -288,10 +290,13 @@ export default function AccountSettingsPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="focus">{t("studyFocus", lang)}</Label>
-            <select id="focus" value={profile.studyFocus} onChange={(e) => setProfile((p) => ({ ...p, studyFocus: e.target.value as UserProfile["studyFocus"] }))} className="w-full rounded-md border bg-background px-3 py-2 text-sm">
-              <option value="ielts">IELTS</option>
-              <option value="general">{t("generalEnglish", lang)}</option>
-            </select>
+            <Select value={profile.studyFocus} onValueChange={(v) => setProfile((p) => ({ ...p, studyFocus: v as UserProfile["studyFocus"] }))}>
+              <SelectTrigger id="focus" className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ielts">IELTS</SelectItem>
+                <SelectItem value="general">{t("generalEnglish", lang)}</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <Button onClick={() => void saveProfileAll()} disabled={busy === "save"} className="bg-indigo-600 hover:bg-indigo-700">
             <Save className="mr-2 h-4 w-4" />{busy === "save" ? t("saving", lang) : t("saveProfile", lang)}
@@ -312,9 +317,10 @@ export default function AccountSettingsPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="targetBand">{t("targetBand", lang)}</Label>
-              <select id="targetBand" value={plan.targetBand} onChange={(e) => setPlan((p) => ({ ...p, targetBand: e.target.value }))} className="w-full rounded-md border bg-background px-3 py-2 text-sm">
-                {BANDS.map((band) => <option key={band} value={band}>{band}</option>)}
-              </select>
+              <Select value={plan.targetBand} onValueChange={(v) => setPlan((p) => ({ ...p, targetBand: v }))}>
+                <SelectTrigger id="targetBand" className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>{BANDS.map((band) => <SelectItem key={band} value={band}>{band}</SelectItem>)}</SelectContent>
+              </Select>
             </div>
           </div>
           <div className="space-y-2 max-w-xs">

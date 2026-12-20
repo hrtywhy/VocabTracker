@@ -10,7 +10,8 @@ import { WORD_PACKS, type WordPack } from "@/content/word-packs";
 import { logActivity } from "@/lib/study-store";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card } from "@/components/ui/card";
 
 export default function WordPacksPage() {
   const { user } = useAuth();
@@ -73,22 +74,13 @@ export default function WordPacksPage() {
         </p>
       </header>
 
-      <div role="tablist" className="flex flex-wrap gap-2">
-        {WORD_PACKS.map((p) => (
-          <button
-            key={p.id}
-            role="tab"
-            type="button"
-            aria-selected={open === p.id}
-            onClick={() => setOpen(p.id)}
-            className={cn("rounded-full border px-4 py-2 text-sm font-medium", open === p.id ? "border-foreground bg-foreground text-background" : "hover:bg-muted")}
-          >
-            {id ? p.title_id : p.title}
-          </button>
-        ))}
-      </div>
+      <Tabs value={open} onValueChange={setOpen}>
+        <TabsList className="h-auto flex-wrap">
+          {WORD_PACKS.map((p) => <TabsTrigger key={p.id} value={p.id}>{id ? p.title_id : p.title}</TabsTrigger>)}
+        </TabsList>
+      </Tabs>
 
-      <section role="tabpanel" className="rounded-3xl border bg-card p-6">
+      <Card className="rounded-3xl p-6 shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold tracking-tight">{id ? pack.title_id : pack.title}</h2>
           <Button onClick={() => addPack(pack)} disabled={!have || missingCount === 0 || adding !== null}>
@@ -114,7 +106,7 @@ export default function WordPacksPage() {
             );
           })}
         </ul>
-      </section>
+      </Card>
 
       <Link href="/dashboard/review" className="text-sm font-medium underline underline-offset-4">{id ? "Ke Review hari ini" : "Go to today's review"}</Link>
     </div>

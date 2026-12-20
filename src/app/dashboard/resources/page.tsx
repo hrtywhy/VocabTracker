@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 
@@ -215,27 +217,28 @@ export default function ResourcesPage() {
         />
         <div className="flex flex-wrap gap-2">
           {allTypes.map((t) => (
-            <button
+            <Button
               key={t}
               type="button"
+              size="sm"
+              variant={activeType === t ? "default" : "outline"}
+              aria-pressed={activeType === t}
               onClick={() => setActiveType(t)}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                activeType === t
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background text-foreground hover:bg-muted"
-              }`}
+              className="h-8 rounded-full"
             >
               {t === "All" ? tAll : t}
-            </button>
+            </Button>
           ))}
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant={freeOnly ? "default" : "outline"}
             aria-pressed={freeOnly}
             onClick={() => setFreeOnly((v) => !v)}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${freeOnly ? "border-emerald-600 bg-emerald-600 text-white" : "bg-background hover:bg-muted"}`}
+            className="h-8 rounded-full"
           >
             {lang === "id" ? "Hanya gratis" : "Free only"}
-          </button>
+          </Button>
         </div>
         <p className="text-xs text-muted-foreground">{LAST_CHECKED_NOTE} · {filtered.length} {filtered.length === 1 ? t("resourceShown", lang) : t("resourcesShown", lang)}</p>
       </div>
@@ -260,9 +263,7 @@ export default function ResourcesPage() {
                     </a>
                     <div className="flex shrink-0 flex-wrap justify-end gap-1">
                       {r.types.map((t) => (
-                        <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                          {t}
-                        </span>
+                        <Badge key={t} variant="secondary">{t}</Badge>
                       ))}
                     </div>
                   </div>

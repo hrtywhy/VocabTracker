@@ -21,7 +21,10 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
   const { user } = useAuth();
   const lang = useLang();
   const day = todayKey();
-  const words = useMemo(() => getDailyWords(day, 5), [day]);
+  // A wide pool for the day; words already in the bank are skipped so the card
+  // only ever shows words you haven't learned yet.
+  const pool = useMemo(() => getDailyWords(day, 60), [day]);
+  const [have, setHave] = useState<Set<string> | null>(null);
   const [added, setAdded] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -29,18 +32,16 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
   useEffect(() => {
     if (!user || typeof window === "undefined") return;
     setDone(localStorage.getItem(doneKey(user.uid, day)) === "1");
-    (async () => {
-      try {
-        const existing = await getVocabularies(user.uid);
-        const have = new Set(existing.map((v) => v.word.trim().toLowerCase()));
-        const next: Record<string, boolean> = {};
-        for (const w of words) next[w.word] = have.has(w.word.toLowerCase());
-        setAdded(next);
-      } catch {
-        // ignore: user can still add manually
-      }
-    })();
-  }, [user, day, words]);
+    getVocabularies(user.uid)
+      .then((existing) => setHave(new Set(existing.map((v) => v.word.trim().toLowerCase()))))
+      .catch(() => setHave(new Set()));
+  }, [user, day]);
+
+  // Today's five are fixed once the bank has loaded, so adding one removes it instead of pulling in a new one.
+  const words = useMemo(
+    () => (have ? pool.filter((w) => !have.has(w.word.toLowerCase())).slice(0, 5) : []),
+    [pool, have],
+  );
 
   const addOne = async (word: (typeof words)[number]) => {
     if (!user || added[word.word] || busy) return;
@@ -108,7 +109,17 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
     toast.success(t("dailyWordsDoneToast", lang));
   };
 
-  const allAdded = words.every((w) => added[w.word]);
+  const visible = words.filter((w) => !added[w.word]);
+
+  // Nothing left to learn today (all added, or marked done): the card goes away.
+  useEffect(() => {
+    if (!user || !have || done || words.length === 0 || visible.length > 0) return;
+    localStorage.setItem(doneKey(user.uid, day), "1");
+    setDone(true);
+    onDone?.();
+  }, [user, have, done, words.length, visible.length, day, onDone]);
+
+  if (!have || done || visible.length === 0) return null;
 
   return (
     <Card className="rounded-3xl border bg-card shadow-none">
@@ -124,7 +135,7 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-2">
-          {words.map((word) => (
+          {visible.map((word) => (
             <div key={word.word} className="flex items-start justify-between gap-3 rounded-lg border bg-background/70 p-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -137,28 +148,27 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
               </div>
               <Button
                 size="sm"
-                variant={added[word.word] ? "secondary" : "outline"}
-                disabled={!!added[word.word] || busy !== null}
+                variant="outline"
+                disabled={busy !== null}
                 onClick={() => void addOne(word)}
               >
                 <BookPlus className="mr-1 h-3.5 w-3.5" />
-                {added[word.word] ? t("added", lang) : t("add", lang)}
+                {t("add", lang)}
               </Button>
             </div>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" disabled={allAdded || busy !== null} onClick={() => void addAll()}>
+          <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void addAll()}>
             {t("addAllToBank", lang)}
           </Button>
           <Button
             size="sm"
             className="bg-green-700 hover:bg-green-800"
-            disabled={done}
             onClick={markDone}
           >
             <CheckCircle2 className="mr-1 h-4 w-4" />
-            {done ? t("doneForToday", lang) : t("doneLearningToday", lang)}
+            {t("doneLearningToday", lang)}
           </Button>
         </div>
       </CardContent>

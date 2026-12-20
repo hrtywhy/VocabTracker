@@ -20,6 +20,7 @@ import { t } from "@/lib/i18n";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PronouncePractice, speakWord } from "@/components/vocab/pronounce-practice";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type Mode = "recall" | "choose" | "fill" | "type" | "listen";
 type Setting = "mixed" | "cards";
@@ -208,19 +209,12 @@ export default function ReviewPage() {
           <p className="text-sm text-muted-foreground">{t("reviewDesc", lang)}</p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="group" aria-label={id ? "Jenis latihan" : "Review style"} className="inline-flex rounded-full border p-0.5 text-xs">
-            {(["mixed", "cards"] as Setting[]).map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={setting === s}
-                onClick={() => changeSetting(s)}
-                className={cn("rounded-full px-3 py-1 font-medium", setting === s ? "bg-primary text-primary-foreground" : "text-muted-foreground")}
-              >
-                {s === "mixed" ? (id ? "Campuran" : "Mixed") : (id ? "Kartu saja" : "Cards only")}
-              </button>
-            ))}
-          </div>
+          <Tabs value={setting} onValueChange={(v) => changeSetting(v as Setting)}>
+            <TabsList aria-label={id ? "Jenis latihan" : "Review style"}>
+              <TabsTrigger value="mixed">{id ? "Campuran" : "Mixed"}</TabsTrigger>
+              <TabsTrigger value="cards">{id ? "Kartu saja" : "Cards only"}</TabsTrigger>
+            </TabsList>
+          </Tabs>
           {total > 0 && <Badge variant="secondary">{Math.min(index, total)} / {total}</Badge>}
         </div>
       </div>
@@ -318,20 +312,20 @@ export default function ReviewPage() {
                   const isRight = o === current.meaning;
                   const picked = result?.given === o;
                   return (
-                    <button
+                    <Button
                       key={o}
                       type="button"
+                      variant="outline"
                       disabled={!!result}
                       onClick={() => check(o)}
                       className={cn(
-                        "rounded-xl border p-3 text-left text-sm transition-colors",
-                        !result && "hover:bg-muted",
+                        "h-auto justify-start whitespace-normal rounded-xl p-3 text-left font-normal disabled:opacity-100",
                         result && isRight && "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30",
                         result && picked && !isRight && "border-red-400 bg-red-50 dark:bg-red-950/30",
                       )}
                     >
                       {o}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

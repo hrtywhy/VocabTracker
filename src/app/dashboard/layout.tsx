@@ -4,6 +4,7 @@ import {
     SidebarProvider,
     SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { Separator } from "@/components/ui/separator"
 import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb"
 import { AuthGate } from "@/components/auth-gate"
 import { VerifyEmailBanner } from "@/components/verify-email-banner"
@@ -24,10 +25,14 @@ export default function DashboardLayout({
         <SidebarProvider>
             <AppSidebar />
             <SidebarInset>
-                <header className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-2 border-b border-border/60 bg-background/85 px-2 pt-[env(safe-area-inset-top)] backdrop-blur md:min-h-16 md:px-4">
-                    <SidebarTrigger className="shrink-0 md:hidden" />
-                    <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
-                        <DashboardBreadcrumb />
+                {/* shadcn sidebar-08 header: trigger, divider, breadcrumb */}
+                <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 rounded-t-xl bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+                    <div className="flex min-w-0 items-center gap-2 px-4">
+                        <SidebarTrigger className="-ml-1" />
+                        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+                        <div className="min-w-0 overflow-x-auto">
+                            <DashboardBreadcrumb />
+                        </div>
                     </div>
                 </header>
                 <VerifyEmailBanner />
