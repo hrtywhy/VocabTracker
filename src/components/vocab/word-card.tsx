@@ -7,6 +7,7 @@ import { Volume2, CheckCircle2, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
+import { STAGES, stageLabel } from "@/lib/srs";
 
 interface WordCardProps {
     word: Vocabulary;
@@ -78,7 +79,7 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
                             onToggleMastery(word.id, word.mastery);
                         }}
                         className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
                             isMastered
                                 ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
                                 : "border-slate-200 bg-white text-slate-500 hover:border-emerald-200 hover:text-emerald-700 dark:border-border dark:bg-card dark:text-muted-foreground"
@@ -96,6 +97,29 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
             <div className="text-slate-700 dark:text-foreground font-medium leading-relaxed">
                 {word.meaning}
             </div>
+
+            {/* Stage: New, Learning, Strong, Mastered */}
+            <div className="flex items-center gap-2" aria-label={`${lang === "id" ? "Tahap" : "Stage"}: ${stageLabel(word.mastery, lang)}`}>
+                <div className="flex gap-1" aria-hidden>
+                    {STAGES.map((st, i) => (
+                        <span
+                            key={st}
+                            className={cn(
+                                "h-1.5 w-6 rounded-full",
+                                i <= STAGES.indexOf(word.mastery) ? "bg-emerald-500" : "bg-slate-200 dark:bg-muted",
+                            )}
+                        />
+                    ))}
+                </div>
+                <span className="text-xs text-muted-foreground">{stageLabel(word.mastery, lang)}</span>
+            </div>
+
+            {(word.collocations?.length || word.wordForms?.length) ? (
+                <div className="space-y-0.5 text-xs text-muted-foreground">
+                    {word.collocations && word.collocations.length > 0 && <p>{word.collocations.join(" · ")}</p>}
+                    {word.wordForms && word.wordForms.length > 0 && <p>{word.wordForms.join(", ")}</p>}
+                </div>
+            ) : null}
 
             {/* Example Sentence */}
             <div className="mt-auto pt-2">

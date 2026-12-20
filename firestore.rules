@@ -22,6 +22,25 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == userId;
     }
 
+    // Weekly XP leaderboard (opt-in). Anyone signed in can read the board;
+    // each person can only write or remove their own entry, with bounded fields.
+    match /leaderboard/{week}/entries/{userId} {
+      allow read: if signedIn();
+      allow delete: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'xp', 'updatedAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 20000;
+    }
+
+    // Site content managed from the admin page. Everyone signed in reads it;
+    // only accounts with the admin custom claim can change it.
+    match /site/{docId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.token.admin == true;
+    }
+
     // Default deny.
     match /{document=**} {
       allow read, write: if false;

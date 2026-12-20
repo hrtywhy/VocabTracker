@@ -41,6 +41,13 @@ const LABEL_KEY: Record<string, DictKey> = {
 function label(seg: string, lang: "en" | "id") {
   const key = LABEL_KEY[seg];
   if (key) return t(key, lang);
+  const extra: Record<string, [string, string]> = {
+    ai: ["AI tools", "Alat AI"],
+    packs: ["Word packs", "Paket kata"],
+    pronounce: ["Pronunciation", "Pengucapan"],
+    grammar: ["Grammar", "Grammar"],
+  };
+  if (extra[seg]) return extra[seg][lang === "id" ? 1 : 0];
   return seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
@@ -86,6 +93,8 @@ export function DashboardBreadcrumb() {
       const own: Record<string, string> = {
         calendar: lang === "id" ? "Kalender" : "Calendar",
         progress: lang === "id" ? "Progres" : "Progress",
+        leaderboard: lang === "id" ? "Peringkat" : "Leaderboard",
+        admin: "Admin",
       };
       crumbs.push({ label: own[second] ?? label(second, lang) });
     } else if (!third) {

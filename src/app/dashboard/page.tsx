@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Check, Flame, Hourglass, Target, TrendingUp, Sparkles } from "lucide-react";
+import { CalendarDays, Check, Flame, Hourglass, Snowflake, Target, TrendingUp, Trophy, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/hooks/use-lang";
 import { getVocabularies } from "@/services/vocabService";
@@ -17,7 +17,9 @@ import {
 } from "@/lib/skill-insights";
 import { learnLessons } from "@/content/ielts";
 import { getDailyWords } from "@/content/daily-words";
-import { todayKey } from "@/lib/study-store";
+import { getExtras, todayKey } from "@/lib/study-store";
+import { freezesAvailable, maintainStreak, weekXp } from "@/lib/xp-store";
+import { toast } from "sonner";
 import { IeltsStudyPlanner } from "@/components/study/ielts-study-planner";
 import { DailyWordsCard } from "@/components/study/daily-words-card";
 import { ActivityHeatmap } from "@/components/study/activity-heatmap";
@@ -93,6 +95,11 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
+    if (user) {
+      const r = maintainStreak(user.uid);
+      if (r.used) toast(id ? "Pembeku streak dipakai untuk kemarin. Streak Anda aman." : "A streak freeze covered yesterday. Your streak is safe.");
+      if (r.earned) toast(id ? "7 hari beruntun: Anda dapat 1 pembeku streak." : "7 days in a row: you earned a streak freeze.");
+    }
     refresh();
     if (!user) return;
     getVocabularies(user.uid).then(setVocabs).catch(() => setVocabs([]));
@@ -121,7 +128,9 @@ export default function Dashboard() {
   const criteria = writingCriteria ?? speakingCriteria;
   const lastFeedback = scores.find((s) => (s.kind === "writing" || s.kind === "speaking") && s.note);
   const daysLeft = plan ? getDaysToExam(plan) : null;
-  const streak = getStreak(activity);
+  const streak = user ? getStreak(activity, getExtras(user.uid).frozen) : 0;
+  const freezes = user ? freezesAvailable(user.uid) : 0;
+  const xpWeek = weekXp(activity);
   const name = profile.name.split(" ")[0] || (id ? "teman" : "there");
   const wordOfDay = getDailyWords(todayKey(), 1)[0];
   const mastered = vocabs?.filter((v) => v.mastery === "mastered").length ?? 0;
@@ -160,9 +169,21 @@ export default function Dashboard() {
             <TrendingUp className="size-4 text-muted-foreground" aria-hidden />
             {id ? "Sekarang sekitar" : "Now about"} <strong className="font-semibold">{overall !== null ? overall.toFixed(1) : "–"}</strong>
           </li>
-          <li className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5">
+          <li className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5" title={id ? `${freezes} pembeku streak tersedia` : `${freezes} streak ${freezes === 1 ? "freeze" : "freezes"} available`}>
             <Flame className={cn("size-4", streak > 0 ? "text-orange-500" : "text-muted-foreground")} aria-hidden />
             {streak}{id ? " hari beruntun" : "-day streak"}
+            {freezes > 0 && (
+              <span className="inline-flex items-center gap-0.5 text-sky-600 dark:text-sky-400">
+                <Snowflake className="size-3.5" aria-hidden />{freezes}
+                <span className="sr-only">{id ? "pembeku streak" : "streak freezes"}</span>
+              </span>
+            )}
+          </li>
+          <li>
+            <Link href="/dashboard/leaderboard" className="inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5 hover:bg-muted">
+              <Trophy className="size-4 text-muted-foreground" aria-hidden />
+              {xpWeek} XP {id ? "minggu ini" : "this week"}
+            </Link>
           </li>
         </ul>
       </header>

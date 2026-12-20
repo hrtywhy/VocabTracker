@@ -100,9 +100,9 @@ export default function PracticePage() {
         const currentWord = reviews[currentIndex];
 
         // Update SRS
-        const { nextDate, mastery } = determineNextReview(rating, currentWord);
+        const { nextDate, mastery, ease, interval, lapses } = determineNextReview(rating, currentWord);
         try {
-            await updateMastery(currentWord.id, mastery, nextDate);
+            await updateMastery(currentWord.id, mastery, nextDate, { ease, interval, lapses });
         } catch (err) {
             console.error("Failed to update mastery:", err);
         }

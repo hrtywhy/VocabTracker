@@ -91,6 +91,8 @@ export const LIMITS = {
     speaking: 10,
     dailyWords: 20,
     reminderEmail: 3,
+    aiTools: 30,
+    bulkImport: 5,
 } as const;
 
 export const DAY = 86400;

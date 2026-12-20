@@ -1,6 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { getVocabularies, markMissed } from "@/services/vocabService";
+import type { Vocabulary } from "@/types";
+
+function escapeRe(x: string) {
+    return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Turn saved words with a usable example sentence into gap-fill questions. */
+function ownQuestions(words: Vocabulary[]): Question[] {
+    const out: Question[] = [];
+    for (const w of words) {
+        if (!w.contextUse || w.word.includes(" ")) continue;
+        const m = new RegExp(`\\b(${escapeRe(w.word)})\\b`, "i").exec(w.contextUse);
+        if (!m) continue;
+        out.push({
+            id: 1000 + out.length,
+            vocabId: w.id,
+            part1: w.contextUse.slice(0, m.index).trim(),
+            part2: w.contextUse.slice(m.index + m[0].length).trim(),
+            answer: m[1],
+            hint: w.meaning,
+        });
+        if (out.length >= 8) break;
+    }
+    return out;
+}
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -13,13 +40,14 @@ import { t } from "@/lib/i18n";
 
 type Question = {
     id: number;
+    vocabId?: string;
     part1: string;
     part2: string;
     answer: string;
     hint: string;
 };
 
-const QUESTIONS: Question[] = [
+const STATIC_QUESTIONS: Question[] = [
     {
         id: 1,
         part1: "Smartphones have become",
@@ -94,6 +122,19 @@ const QUESTIONS: Question[] = [
 
 export default function FillBlanksPage() {
     const lang = useLang();
+    const { user } = useAuth();
+    const [QUESTIONS, setQuestions] = useState<Question[]>(STATIC_QUESTIONS);
+    const [ownCount, setOwnCount] = useState(0);
+
+    useEffect(() => {
+        if (!user) return;
+        getVocabularies(user.uid).then((words) => {
+            const due = [...words].sort((a, b) => (a.mastery === "mastered" ? 1 : 0) - (b.mastery === "mastered" ? 1 : 0));
+            const own = ownQuestions(due);
+            setOwnCount(own.length);
+            setQuestions([...own, ...STATIC_QUESTIONS].slice(0, Math.max(10, own.length)));
+        }).catch(() => undefined);
+    }, [user]);
     const [answers, setAnswers] = useState<Record<number, string>>({});
     const [submitted, setSubmitted] = useState(false);
     const [score, setScore] = useState(0);
@@ -121,6 +162,9 @@ export default function FillBlanksPage() {
             const userAns = (answers[q.id] || "").trim().toLowerCase();
             if (userAns === q.answer.toLowerCase()) {
                 newScore++;
+            } else if (q.vocabId) {
+                // Missed one of your own words: bring it back in today's review.
+                markMissed(q.vocabId).catch(() => undefined);
             }
         });
         setScore(newScore);
@@ -171,6 +215,11 @@ export default function FillBlanksPage() {
                                 {t("vocabMasteryFill", lang)}
                             </h1>
                             <p className="text-slate-500 dark:text-muted-foreground mt-1 font-medium text-sm">{t("completeSentences", lang)}</p>
+                            {ownCount > 0 && (
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    {lang === "id" ? `${ownCount} soal dari kata Anda sendiri. Yang salah masuk ke Review hari ini.` : `${ownCount} from your own words. Misses go into today's review.`}
+                                </p>
+                            )}
                         </div>
                     </div>
 

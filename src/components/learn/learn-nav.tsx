@@ -13,6 +13,8 @@ export function LearnNav() {
     { href: "/dashboard/learn/roadmap", label: "Roadmap" },
     { href: "/dashboard/learn", label: id ? "Pelajaran" : "Lessons" },
     { href: "/dashboard/learn/drills", label: id ? "Latihan per tipe soal" : "Question-type drills" },
+    { href: "/dashboard/learn/grammar", label: id ? "Grammar harian" : "Daily grammar" },
+    { href: "/dashboard/learn/ai", label: id ? "Alat AI" : "AI tools" },
     { href: "/dashboard/learn/editor", label: "Editor's Challenge" },
     { href: "/dashboard/learn/transcription", label: "Transcription" },
     { href: "/dashboard/learn/guide", label: id ? "Panduan" : "Study guide" },

@@ -63,6 +63,26 @@ export function setStudyChangeHandler(handler: ChangeHandler | null) {
 function notify(uid: string) {
   if (changeHandler) changeHandler(uid);
 }
+export const notifyStudyChange = notify;
+
+/** Streak freezes, leaderboard opt-in and grammar strength. Synced with the rest. */
+export type Extras = {
+  freezeEarned: number;
+  frozen: string[];
+  grantedOn: string[];
+  leaderboard?: { on: boolean; at: string };
+  grammar: Record<string, { right: number; total: number }>;
+  grammarDays: string[];
+};
+const extrasKey = (uid: string) => `vt_extras_${uid}`;
+const EMPTY_EXTRAS: Extras = { freezeEarned: 0, frozen: [], grantedOn: [], grammar: {}, grammarDays: [] };
+export function getExtras(uid: string): Extras {
+  return { ...EMPTY_EXTRAS, ...readJson<Partial<Extras>>(extrasKey(uid), {}) };
+}
+export function saveExtras(uid: string, extras: Extras) {
+  writeJson(extrasKey(uid), extras);
+  notify(uid);
+}
 
 export function todayKey(d: Date = new Date()): string {
   const y = d.getFullYear();
@@ -120,9 +140,12 @@ export function logActivity(uid: string, delta: Partial<DayActivity>) {
 }
 
 /** Consecutive days with any activity, counting back from today (or yesterday if today is empty). */
-export function getStreak(log: ActivityLog): number {
+export function getStreak(log: ActivityLog, frozen: string[] = []): number {
+  const covered = new Set(frozen);
   const has = (d: Date) => {
-    const day = log[todayKey(d)];
+    const k = todayKey(d);
+    if (covered.has(k)) return true;
+    const day = log[k];
     return !!day && day.words + day.practice + day.lessons > 0;
   };
   const cursor = new Date();
@@ -256,6 +279,7 @@ export function exportStudyData(uid: string) {
     mistakes: getMistakes(uid),
     done: getDone(uid),
     profile,
+    extras: getExtras(uid),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -305,6 +329,25 @@ export function mergeStudyData(uid: string, remote: Partial<StudyPayload> | null
   if (Array.isArray(remoteDone)) {
     const merged = Array.from(new Set([...getDone(uid), ...remoteDone.filter((x): x is string => typeof x === "string")]));
     writeJson(doneKey(uid), merged.slice(0, 1000));
+  }
+  const remoteExtras = (remote as { extras?: Partial<Extras> }).extras;
+  if (remoteExtras && typeof remoteExtras === "object") {
+    const local = getExtras(uid);
+    const uni = (a: string[] = [], b: unknown) => Array.from(new Set([...a, ...(Array.isArray(b) ? b.filter((x): x is string => typeof x === "string") : [])]));
+    const grammar = { ...local.grammar };
+    for (const [k, v] of Object.entries(remoteExtras.grammar ?? {})) {
+      if (!grammar[k] || (v && v.total > grammar[k].total)) grammar[k] = v;
+    }
+    const lb = remoteExtras.leaderboard && (!local.leaderboard || newer(remoteExtras.leaderboard.at, local.leaderboard.at))
+      ? remoteExtras.leaderboard : local.leaderboard;
+    writeJson(extrasKey(uid), {
+      freezeEarned: Math.max(local.freezeEarned, Number(remoteExtras.freezeEarned) || 0),
+      frozen: uni(local.frozen, remoteExtras.frozen).slice(-100),
+      grantedOn: uni(local.grantedOn, remoteExtras.grantedOn).slice(-100),
+      leaderboard: lb,
+      grammar,
+      grammarDays: uni(local.grammarDays, remoteExtras.grammarDays).slice(-400),
+    } satisfies Extras);
   }
   const remoteProfile = (remote as { profile?: Partial<UserProfile> | null }).profile;
   if (remoteProfile && typeof remoteProfile === "object") {

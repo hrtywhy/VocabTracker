@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { BookOpen, Brain, ClipboardCheck, Dumbbell, GalleryVerticalEnd, GraduationCap, LibraryBig, Settings2, SquareTerminal, CalendarDays, TrendingUp } from "lucide-react"
+import { BookOpen, Brain, ClipboardCheck, Dumbbell, GalleryVerticalEnd, GraduationCap, LibraryBig, Settings2, SquareTerminal, CalendarDays, TrendingUp, Trophy } from "lucide-react"
 
 import { useProfile } from "@/hooks/use-profile"
 
@@ -39,6 +39,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("addNewWord", lang), url: "/dashboard/vocab/add" },
       { title: t("wordList", lang), url: "/dashboard/bank" },
       { title: t("reviewToday", lang), url: "/dashboard/review" },
+      { title: lang === "id" ? "Pengucapan" : "Pronunciation", url: "/dashboard/vocab/pronounce" },
+      { title: lang === "id" ? "Paket kata per topik" : "Topic word packs", url: "/dashboard/vocab/packs" },
       { title: t("mistakesBook", lang), url: "/dashboard/mistakes" },
       { title: t("bulkImport", lang), url: "/dashboard/vocab/import" },
     ]},
@@ -51,6 +53,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: "Roadmap", url: "/dashboard/learn/roadmap" },
       { title: lang === "id" ? "Pelajaran" : "Lessons", url: "/dashboard/learn" },
       { title: lang === "id" ? "Latihan per tipe soal" : "Question-type drills", url: "/dashboard/learn/drills" },
+      { title: lang === "id" ? "Grammar harian" : "Daily grammar", url: "/dashboard/learn/grammar" },
+      { title: lang === "id" ? "Alat AI" : "AI tools", url: "/dashboard/learn/ai" },
       { title: "Editor's Challenge", url: "/dashboard/learn/editor" },
       { title: "Transcription", url: "/dashboard/learn/transcription" },
       { title: lang === "id" ? "Panduan belajar" : "Study guide", url: "/dashboard/learn/guide" },
@@ -63,6 +67,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("practiceSpeaking", lang), url: "/dashboard/practice/speaking" },
     ]},
     { title: t("mockTest", lang), url: "/dashboard/mock-test", icon: ClipboardCheck },
+    { title: lang === "id" ? "Peringkat" : "Leaderboard", url: "/dashboard/leaderboard", icon: Trophy },
     { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
     { title: t("settings", lang), url: "/dashboard/settings/account", icon: Settings2, items: [
       { title: t("accountProfile", lang), url: "/dashboard/settings/account" },

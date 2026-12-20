@@ -21,8 +21,12 @@ function normalize(data: unknown, word: string) {
     const contextUse = (contextUseRaw.trim() || `Example sentence with "${word}".`).slice(0, 500);
     const synonyms = Array.isArray(d.synonyms) ? d.synonyms.filter((s): s is string => typeof s === "string").slice(0, 5).map(s => s.slice(0, 60)) : [];
     const antonyms = Array.isArray(d.antonyms) ? d.antonyms.filter((s): s is string => typeof s === "string").slice(0, 5).map(s => s.slice(0, 60)) : [];
+    const list = (v: unknown, n: number) => Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, n).map(x => x.slice(0, 60)) : [];
+    const collocations = list(d.collocations, 4);
+    const wordForms = list(d.wordForms, 5);
+    const phonetic = typeof d.phonetic === "string" ? d.phonetic.slice(0, 60) : "";
     if (!meaning) throw new Error("AI response missing meaning");
-    return { partOfSpeech, meaning, contextUse, synonyms, antonyms, topic, level };
+    return { partOfSpeech, meaning, contextUse, synonyms, antonyms, topic, level, collocations, wordForms, phonetic };
 }
 
 export async function POST(req: Request) {
@@ -53,7 +57,10 @@ Return ONLY a valid JSON object (no markdown formatting) with the following fiel
 - synonyms: array of strings (max 3)
 - antonyms: array of strings (max 3)
 - topic: string (Best fit: "General", "Education", "Technology", "Environment", "Health", "Society")
-- level: string (Best fit CEFR level: "A1", "A2", "B1", "B2", "C1", "C2")`;
+- level: string (Best fit CEFR level: "A1", "A2", "B1", "B2", "C1", "C2")
+- collocations: array of strings (max 4, common word partners useful in IELTS writing, e.g. "make a decision")
+- wordForms: array of strings (max 5, related forms with part of speech, e.g. "decide (v)", "decisive (adj)")
+- phonetic: string (British IPA, e.g. "/dɪˈsɪʒ.ən/")`;
 
         const models = ["gemini-2.0-flash-exp", "gemini-2.5-flash", "gemini-2.0-flash"];
         let lastError = "No model succeeded";

@@ -13,6 +13,7 @@ import { db } from "@/lib/firebase";
 import { exportStudyData, mergeStudyData, setStudyChangeHandler } from "@/lib/study-store";
 import { setProfileChangeHandler } from "@/lib/profile-store";
 import { setReminderChangeHandler } from "@/lib/study-reminder";
+import { pushLeaderboard } from "@/lib/leaderboard";
 
 export type SyncState = "idle" | "syncing" | "synced" | "error";
 
@@ -65,6 +66,8 @@ async function pushNow(uid: string) {
     const payload = JSON.parse(JSON.stringify(exportStudyData(uid)));
     await setDoc(studyDoc(uid), payload, { merge: true });
     setState("synced");
+    // The weekly board is best effort; a refused write must not mark sync as failed.
+    pushLeaderboard(uid).catch(() => undefined);
   } catch {
     setState("error");
   }

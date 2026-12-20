@@ -36,6 +36,8 @@ export default function AddVocabPage() {
         level: "B2",
     });
 
+    const [extra, setExtra] = useState<{ collocations: string[]; wordForms: string[]; phonetic: string }>({ collocations: [], wordForms: [], phonetic: "" });
+
     const generateDetails = async () => {
         if (!formData.word) return;
 
@@ -72,6 +74,11 @@ export default function AddVocabPage() {
                 topic: data.topic || "General",
                 level: data.level || "B2"
             }));
+            setExtra({
+                collocations: Array.isArray(data.collocations) ? data.collocations : [],
+                wordForms: Array.isArray(data.wordForms) ? data.wordForms : [],
+                phonetic: typeof data.phonetic === "string" ? data.phonetic : "",
+            });
 
         } catch (error) {
             console.error("Failed to generate details", error);
@@ -106,6 +113,9 @@ export default function AddVocabPage() {
                 level: formData.level as "A1" | "A2" | "B1" | "B2" | "C1" | "C2",
                 createdBy: user.uid,
                 mastery: "new",
+                ...(extra.collocations.length ? { collocations: extra.collocations } : {}),
+                ...(extra.wordForms.length ? { wordForms: extra.wordForms } : {}),
+                ...(extra.phonetic ? { phonetic: extra.phonetic } : {}),
             });
             router.push("/dashboard");
         } catch (error) {
@@ -242,6 +252,14 @@ export default function AddVocabPage() {
                                     rows={2}
                                 />
                             </div>
+
+                            {(extra.collocations.length > 0 || extra.wordForms.length > 0) && (
+                                <div className="mt-4 space-y-1 rounded-xl border bg-muted/40 p-3 text-sm">
+                                    {extra.phonetic && <p className="text-muted-foreground">{extra.phonetic}</p>}
+                                    {extra.collocations.length > 0 && <p><span className="font-medium">Collocations:</span> {extra.collocations.join(", ")}</p>}
+                                    {extra.wordForms.length > 0 && <p><span className="font-medium">Word forms:</span> {extra.wordForms.join(", ")}</p>}
+                                </div>
+                            )}
 
                             {/* Synonyms & Antonyms */}
                             <div className="grid grid-cols-2 gap-4 mt-4">

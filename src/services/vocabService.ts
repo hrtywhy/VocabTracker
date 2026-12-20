@@ -35,9 +35,15 @@ export const getVocabularies = async (userId: string) => {
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vocabulary));
 };
 
-export const updateMastery = async (id: string, mastery: MasteryLevel, nextReviewDate: Date) => {
+export const updateMastery = async (
+    id: string,
+    mastery: MasteryLevel,
+    nextReviewDate: Date,
+    extra: { ease?: number; interval?: number; lapses?: number } = {},
+) => {
     const vocabRef = doc(db, COLLECTION, id);
     await updateDoc(vocabRef, {
+        ...extra,
         mastery,
         reviewCount: increment(1),
         nextReviewAt: Timestamp.fromDate(nextReviewDate),
@@ -80,4 +86,14 @@ export const updateVocab = async (id: string, vocab: Partial<Omit<Vocabulary, "i
 export const deleteVocab = async (id: string) => {
     const vocabRef = doc(db, COLLECTION, id);
     await deleteDoc(vocabRef);
+};
+
+/** Put a word back at the front of the review queue after a miss in a game or drill. */
+export const markMissed = async (id: string) => {
+    const vocabRef = doc(db, COLLECTION, id);
+    await updateDoc(vocabRef, {
+        mastery: "learning" as MasteryLevel,
+        nextReviewAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+    });
 };
