@@ -227,7 +227,7 @@ export default function Dashboard() {
             {id ? "Ambil mock test" : "Take a mock test"}
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {bands.map((b) => (
             <BandCard key={b.skill} band={b} target={target} focus={b.skill === step.skill || (!step.skill && b.skill === weakest)} lang={lang} />
           ))}
@@ -238,7 +238,7 @@ export default function Dashboard() {
         </p>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-2">
         {/* Criteria */}
         <section className="rounded-3xl border bg-card p-6" aria-labelledby="criteria-title">
           {criteria && criteriaSkill ? (
@@ -314,7 +314,7 @@ export default function Dashboard() {
         </section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-2">
         {/* Recent practice */}
         <section className="rounded-3xl border bg-card p-6" aria-labelledby="recent-title">
           <div className="flex items-baseline justify-between">
