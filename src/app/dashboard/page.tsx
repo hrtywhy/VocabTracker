@@ -98,161 +98,164 @@ export default function Dashboard() {
 
   const name = user?.displayName?.split(" ")[0] || (lang === "id" ? "teman" : "friend");
   const actions = [
+    { href: "/dashboard/mr-campbell", icon: GraduationCap, label: "Mr. Campbell", tone: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" },
     { href: "/dashboard/practice/reading", icon: BookOpen, label: lang === "id" ? "Latihan Reading" : "Reading practice", tone: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300" },
     { href: "/dashboard/practice/listening", icon: Headphones, label: lang === "id" ? "Latihan Listening" : "Listening practice", tone: "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300" },
     { href: "/dashboard/practice/writing", icon: PenLine, label: lang === "id" ? "Latihan Writing" : "Writing practice", tone: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" },
     { href: "/dashboard/practice/speaking", icon: Mic, label: lang === "id" ? "Latihan Speaking" : "Speaking practice", tone: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
     { href: "/dashboard/mock-test", icon: ClipboardCheck, label: lang === "id" ? "Ambil Mock Test" : "Take a mock test", tone: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
-    { href: "/dashboard/bank", icon: Brain, label: lang === "id" ? "Bank Kata" : "Word bank", tone: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" },
   ];
 
   return (
-    <div className="flex flex-1 flex-col gap-5">
-      <section className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-amber-50 p-5 sm:p-7 dark:border-indigo-950/50 dark:from-indigo-950/30 dark:via-background dark:to-amber-950/10">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <Badge className="mb-3 rounded-full bg-white text-indigo-700 hover:bg-white dark:bg-slate-900 dark:text-indigo-300">{lang === "id" ? "Ruang belajar" : "Study space"}</Badge>
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              {lang === "id" ? `Mau belajar apa hari ini, ${name}?` : `What do you want to learn today, ${name}?`}
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6">
+      <section className="rounded-2xl border bg-card p-6 sm:p-7">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">{lang === "id" ? "Ruang belajar" : "Study space"}</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              {lang === "id" ? `Halo, ${name}` : `Welcome back, ${name}`}
             </h1>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {lang === "id" ? "Pilih satu langkah kecil: ulangi kata, latihan skill, atau coba mock test." : "Pick one small step: review words, practice a skill, or try a mock test."}
+            <p className="text-sm leading-6 text-muted-foreground">
+              {lang === "id" ? "Pilih satu hal untuk dikerjakan sekarang. Progress kecil tetap dihitung." : "Pick one thing to work on now. Small progress still counts."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button asChild className="rounded-full bg-indigo-600 hover:bg-indigo-700"><Link href="/dashboard/review">{t("startReview", lang)} <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
-            <Button asChild variant="outline" className="rounded-full"><Link href="/dashboard/learn">{t("learn", lang)}</Link></Button>
-            <Button asChild variant="outline" className="rounded-full"><Link href="/dashboard/learn/guide">{lang === "id" ? "Panduan belajar" : "Study guide"}</Link></Button>
+            <Button asChild className="bg-indigo-600 text-white hover:bg-indigo-700"><Link href="/dashboard/review">{t("startReview", lang)} <ChevronRight className="ml-1 h-4 w-4" /></Link></Button>
+            <Button asChild variant="outline"><Link href="/dashboard/learn/guide">{lang === "id" ? "Panduan belajar" : "Study guide"}</Link></Button>
           </div>
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {actions.map((a) => (
-            <Link key={a.href} href={a.href} className="group flex items-center gap-3 rounded-2xl border border-white/80 bg-white/80 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/70">
-              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${a.tone}`}>
+            <Link key={a.href} href={a.href} className="group flex items-center gap-3 rounded-xl border bg-background/60 p-4 transition-colors duration-150 hover:border-indigo-200 hover:bg-indigo-50/50 dark:hover:border-indigo-900/60 dark:hover:bg-indigo-950/20">
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${a.tone}`}>
                 <a.icon className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-slate-900 dark:text-slate-100">{a.label}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{lang === "id" ? "Buka" : "Open"}</p>
+                <p className="text-sm font-medium text-foreground">{a.label}</p>
+                <p className="text-xs text-muted-foreground">{lang === "id" ? "Buka" : "Open"}</p>
               </div>
-              <ChevronRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5" />
+              <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400" />
             </Link>
           ))}
         </div>
       </section>
 
-      {needsSetup && (
-        <Card className="rounded-2xl border-indigo-200 bg-indigo-50/60 dark:border-indigo-900/60 dark:bg-indigo-950/20">
-          <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-semibold">{lang === "id" ? "Atur target belajarmu" : "Set your study goal"}</p>
-              <p className="text-sm text-muted-foreground">{lang === "id" ? "Pilih tanggal ujian, target band, dan target harian. Kamu bisa ubah kapan saja." : "Pick your exam date, target band, and daily goal. You can change it anytime."}</p>
-            </div>
-            <Button asChild className="bg-indigo-600 hover:bg-indigo-700"><Link href="/dashboard/settings/account#study-plan">{lang === "id" ? "Atur sekarang" : "Set it up"}</Link></Button>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="rounded-2xl">
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300"><CalendarClock className="h-4 w-4" /></div>
-            <div>
-              <p className="font-semibold">{lang === "id" ? "Pengingat belajar 35 menit" : "35-minute study reminder"}</p>
-              <p className="text-sm text-muted-foreground">{lang === "id" ? "Default jam 14:00. Tambahkan ke Google Calendar atau kirim undangan ke emailmu." : "Default 14:00. Add it to Google Calendar or send an invite to your email."}</p>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {needsSetup ? (
+          <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-5 dark:border-indigo-900/50 dark:bg-indigo-950/10">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">{lang === "id" ? "Atur target belajarmu" : "Set your study goal"}</p>
+                <p className="text-sm text-muted-foreground">{lang === "id" ? "Pilih tanggal ujian, target band, dan target harian." : "Pick your exam date, target band, and daily goal."}</p>
+              </div>
+              <Button asChild size="sm" className="bg-indigo-600 text-white hover:bg-indigo-700"><Link href="/dashboard/settings/account#study-plan">{lang === "id" ? "Atur sekarang" : "Set it up"}</Link></Button>
             </div>
           </div>
-          <Button asChild variant="outline"><Link href="/dashboard/settings/account#study-reminder">{lang === "id" ? "Atur pengingat" : "Set reminder"}</Link></Button>
-        </CardContent>
-      </Card>
+        ) : null}
+        <div className={`rounded-2xl border bg-card p-5 ${needsSetup ? "" : "lg:col-span-2"}`}>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                <CalendarClock className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">{lang === "id" ? "Pengingat belajar 35 menit" : "35-minute study reminder"}</p>
+                <p className="text-sm text-muted-foreground">{lang === "id" ? "Default 14:00. Tambah ke Google Calendar atau kirim undangan ke email." : "Default 14:00. Add to Google Calendar or send an invite by email."}</p>
+              </div>
+            </div>
+            <Button asChild size="sm" variant="outline"><Link href="/dashboard/settings/account#study-reminder">{lang === "id" ? "Atur" : "Set up"}</Link></Button>
+          </div>
+        </div>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="rounded-2xl">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("reviewToday", lang)}</CardTitle>
-            <BookOpen className="h-4 w-4 text-indigo-600" />
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="text-3xl font-bold">{study.due}</div>
-            <p className="text-xs text-muted-foreground">{study.due === 0 ? t("noReviewsDue", lang) : t("wordsDueToday", lang)}</p>
-            <Button size="sm" asChild className="bg-indigo-600 hover:bg-indigo-700"><Link href="/dashboard/review">{study.due === 0 ? t("openReview", lang) : t("startReview", lang)}</Link></Button>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-2xl">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("streak", lang)}</CardTitle>
-            <Flame className="h-4 w-4 text-orange-500" />
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="text-3xl font-bold">{study.streak} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
+        <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
+          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
             <div className="space-y-1">
-              <Progress value={Math.min(100, (study.wordsToday / Math.max(1, study.goal)) * 100)} />
-              <p className="text-xs text-muted-foreground">{study.wordsToday} / {study.goal} {t("wordsToday", lang)}</p>
+              <CardTitle className="text-sm font-medium text-muted-foreground">{t("reviewToday", lang)}</CardTitle>
+              <div className="text-3xl font-semibold tracking-tight">{study.due}</div>
             </div>
+            <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"><BookOpen className="h-4 w-4" /></div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs text-muted-foreground">{study.due === 0 ? t("noReviewsDue", lang) : t("wordsDueToday", lang)}</p>
+            <Button size="sm" variant={study.due > 0 ? "default" : "outline"} asChild className={study.due > 0 ? "bg-indigo-600 text-white hover:bg-indigo-700" : ""}><Link href="/dashboard/review">{study.due === 0 ? t("openReview", lang) : t("startReview", lang)}</Link></Button>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{lang === "id" ? "Target & Skor" : "Goal & score"}</CardTitle>
-            <Target className="h-4 w-4 text-indigo-500" />
+        <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
+          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
+            <div className="space-y-1">
+              <CardTitle className="text-sm font-medium text-muted-foreground">{t("streak", lang)}</CardTitle>
+              <div className="text-3xl font-semibold tracking-tight">{study.streak} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
+            </div>
+            <div className="rounded-lg bg-orange-50 p-2 text-orange-600 dark:bg-orange-950/30 dark:text-orange-400"><Flame className="h-4 w-4" /></div>
           </CardHeader>
           <CardContent className="space-y-2">
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <p className="text-xs text-muted-foreground">{t("targetBand", lang)}</p>
-                <p className="text-2xl font-bold">{study.targetBand}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-muted-foreground">{lang === "id" ? "Skor sekarang" : "Current score"}</p>
-                <p className="text-2xl font-bold">{currentBand ?? "—"}</p>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">{t("dailyGoal", lang)}: {study.goal} {t("words", lang).toLowerCase()}</p>
-            <Button size="sm" variant="outline" asChild><Link href="/dashboard/settings/account#study-plan">{t("editGoal", lang)}</Link></Button>
+            <Progress value={Math.min(100, (study.wordsToday / Math.max(1, study.goal)) * 100)} className="h-1.5" />
+            <p className="text-xs text-muted-foreground">{study.wordsToday} / {study.goal} {t("wordsToday", lang)}</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("examCountdown", lang)}</CardTitle>
-            <CalendarClock className="h-4 w-4 text-indigo-500" />
+        <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
+          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
+            <div className="space-y-1">
+              <CardTitle className="text-sm font-medium text-muted-foreground">{lang === "id" ? "Target & Skor" : "Goal & score"}</CardTitle>
+              <div className="text-3xl font-semibold tracking-tight">{study.targetBand}</div>
+            </div>
+            <div className="rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><Target className="h-4 w-4" /></div>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{lang === "id" ? "Skor sekarang" : "Current score"}</span>
+              <span className="font-medium text-foreground">{currentBand ?? "—"}</span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{t("dailyGoal", lang)}</span>
+              <span className="font-medium text-foreground">{study.goal} {t("words", lang).toLowerCase()}</span>
+            </div>
+            <Button size="sm" variant="ghost" asChild className="h-8 px-0 text-indigo-600 hover:bg-transparent hover:text-indigo-700 dark:text-indigo-400"><Link href="/dashboard/settings/account#study-plan">{t("editGoal", lang)} <ChevronRight className="ml-1 h-3.5 w-3.5" /></Link></Button>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl border bg-card shadow-none transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-900/50">
+          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
+            <div className="space-y-1">
+              <CardTitle className="text-sm font-medium text-muted-foreground">{t("examCountdown", lang)}</CardTitle>
+              <div className="text-3xl font-semibold tracking-tight">{study.daysLeft === null ? "—" : Math.max(0, study.daysLeft)} {study.daysLeft !== null && <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span>}</div>
+            </div>
+            <div className="rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><CalendarClock className="h-4 w-4" /></div>
           </CardHeader>
           <CardContent className="space-y-3">
-            {study.daysLeft === null ? (
-              <p className="text-sm text-muted-foreground">{t("noExamDate", lang)}</p>
-            ) : (
-              <div className="text-3xl font-bold">{Math.max(0, study.daysLeft)} <span className="text-sm font-normal text-muted-foreground">{t("days", lang)}</span></div>
-            )}
-            <Button size="sm" variant="outline" asChild><Link href="/dashboard/settings/account#study-plan">{t("setExamDate", lang)}</Link></Button>
+            <p className="text-xs text-muted-foreground">{study.daysLeft === null ? t("noExamDate", lang) : (lang === "id" ? "sampai hari ujian" : "until exam day")}</p>
+            <Button size="sm" variant="ghost" asChild className="h-8 px-0 text-indigo-600 hover:bg-transparent hover:text-indigo-700 dark:text-indigo-400"><Link href="/dashboard/settings/account#study-plan">{t("setExamDate", lang)} <ChevronRight className="ml-1 h-3.5 w-3.5" /></Link></Button>
           </CardContent>
         </Card>
       </div>
 
       <DailyWordsCard onDone={refreshStudy} />
 
-      <Card className="rounded-2xl">
-        <CardHeader className="pb-2">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <CardTitle className="text-base">{lang === "id" ? "Target Minggu Ini" : "Goals of the Week"}</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">{lang === "id" ? "Persentase hari kamu belajar minggu ini (Senin–Minggu)." : "Percent of days you studied this week (Mon–Sun)."}</p>
+      <Card className="rounded-2xl border bg-card shadow-none">
+        <CardHeader className="pb-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1">
+              <CardTitle className="text-base font-semibold">{lang === "id" ? "Target minggu ini" : "Goals of the week"}</CardTitle>
+              <p className="text-sm text-muted-foreground">{lang === "id" ? "Persentase belajar per hari (Senin–Minggu)." : "Your study progress by day (Mon–Sun)."}</p>
             </div>
-            <div className="text-right">
-              <p className="text-2xl font-bold text-indigo-600">{weekPct}%</p>
-              <p className="text-xs text-muted-foreground">{weekDays.filter((d)=>d.percent>=100).length}/7 {lang === "id" ? "hari target" : "goal days"}</p>
+            <div className="sm:text-right">
+              <p className="text-2xl font-semibold tracking-tight text-foreground">{weekPct}<span className="text-base font-normal text-muted-foreground">%</span></p>
+              <p className="text-xs text-muted-foreground">{weekDays.filter((d)=>d.percent>=100).length}/7 {lang === "id" ? "hari mencapai target" : "days reached goal"}</p>
             </div>
           </div>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <Progress value={weekPct} />
+        <CardContent className="space-y-4">
+          <Progress value={weekPct} className="h-1.5" />
           <div className="grid grid-cols-7 gap-2">
             {weekDays.map((d) => (
-              <div key={d.key} className={`rounded-xl border p-2 text-center ${d.percent >= 100 ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/20" : d.isToday ? "border-indigo-200 bg-indigo-50 dark:border-indigo-900/50 dark:bg-indigo-950/20" : "bg-muted/30"}`}>
+              <div key={d.key} className={`rounded-lg border px-1 py-3 text-center transition-colors ${d.percent >= 100 ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/50 dark:bg-emerald-950/20" : d.isToday ? "border-indigo-200 bg-indigo-50/50 dark:border-indigo-900/50 dark:bg-indigo-950/20" : "border-transparent bg-muted/40 hover:bg-muted/70"}`}>
                 <p className="text-[11px] font-medium text-muted-foreground">{d.label}</p>
-                <p className={`mt-1 text-sm font-semibold ${d.percent >= 100 ? "text-emerald-700 dark:text-emerald-300" : d.percent > 0 ? "text-indigo-700 dark:text-indigo-300" : "text-foreground"}`}>{d.percent}%</p>
+                <p className={`mt-1.5 text-sm font-semibold tabular-nums ${d.percent >= 100 ? "text-emerald-700 dark:text-emerald-300" : d.percent > 0 ? "text-foreground" : "text-muted-foreground"}`}>{d.percent}%</p>
               </div>
             ))}
           </div>
@@ -262,56 +265,51 @@ export default function Dashboard() {
 
       {activity && <ActivityHeatmap log={activity} />}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="rounded-2xl">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <div>
-              <CardTitle className="text-base">{lang === "id" ? "Progres singkat" : "Quick progress"}</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">{lang === "id" ? "Gambaran belajarmu saat ini." : "A small snapshot of your study."}</p>
-            </div>
-            <Dumbbell className="h-4 w-4 text-indigo-600" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="rounded-2xl border bg-card shadow-none">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">{lang === "id" ? "Ringkasan" : "Overview"}</CardTitle>
+            <p className="text-sm text-muted-foreground">{lang === "id" ? "Angka penting dari progres belajarmu." : "Key numbers from your progress."}</p>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-muted/50 p-4">
+            <div className="rounded-xl border bg-muted/20 p-4 transition-colors hover:bg-muted/40">
               <p className="text-xs text-muted-foreground">{t("totalWords", lang)}</p>
-              <p className="mt-1 text-2xl font-bold">{vocabs.length}</p>
+              <p className="mt-2 text-2xl font-semibold tracking-tight">{vocabs.length}</p>
             </div>
-            <div className="rounded-xl bg-muted/50 p-4">
+            <div className="rounded-xl border bg-muted/20 p-4 transition-colors hover:bg-muted/40">
               <p className="text-xs text-muted-foreground">{lang === "id" ? "Kata hari ini" : "Words today"}</p>
-              <p className="mt-1 text-2xl font-bold">{study.wordsToday}</p>
+              <p className="mt-2 text-2xl font-semibold tracking-tight">{study.wordsToday}</p>
             </div>
-            <div className="rounded-xl bg-muted/50 p-4">
+            <div className="rounded-xl border bg-muted/20 p-4 transition-colors hover:bg-muted/40">
               <p className="text-xs text-muted-foreground">{lang === "id" ? "Streak" : "Streak"}</p>
-              <p className="mt-1 text-2xl font-bold">{study.streak}</p>
+              <p className="mt-2 text-2xl font-semibold tracking-tight">{study.streak}<span className="ml-1 text-sm font-normal text-muted-foreground">{t("days", lang)}</span></p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <div>
-              <CardTitle className="text-base">{lang === "id" ? "Lanjutkan belajar" : "Continue learning"}</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">{lang === "id" ? "Jalur cepat ke fitur yang paling sering dipakai." : "Quick paths to the things you use most."}</p>
-            </div>
-            <GraduationCap className="h-4 w-4 text-indigo-600" />
+        <Card className="rounded-2xl border bg-card shadow-none">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">{lang === "id" ? "Aksi cepat" : "Quick actions"}</CardTitle>
+            <p className="text-sm text-muted-foreground">{lang === "id" ? "Jalan pintas ke hal yang sering dipakai." : "Shortcuts to the things you use most."}</p>
           </CardHeader>
-          <CardContent className="grid gap-2">
+          <CardContent className="grid gap-2 sm:grid-cols-2">
             {[
-              { href: "/dashboard/learn", label: t("learn", lang), icon: GraduationCap },
-              { href: "/dashboard/practice", label: t("practice", lang), icon: Dumbbell },
-              { href: "/dashboard/mock-test", label: t("mockTest", lang), icon: ClipboardCheck },
+              { href: "/dashboard/vocab/add", label: t("addNewWord", lang) },
+              { href: "/dashboard/practice/reading", label: "Reading" },
+              { href: "/dashboard/practice/listening", label: "Listening" },
+              { href: "/dashboard/learn/guide", label: lang === "id" ? "Panduan belajar" : "Study guide" },
             ].map((item) => (
-              <Link key={item.href} href={item.href} className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium hover:bg-muted/50">
-                <span className="flex items-center gap-2"><item.icon className="h-4 w-4 text-muted-foreground" />{item.label}</span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              <Link key={item.href} href={item.href} className="group flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm text-foreground transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 dark:hover:border-indigo-900/50 dark:hover:bg-indigo-950/20">
+                <span>{item.label}</span>
+                <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400" />
               </Link>
             ))}
           </CardContent>
         </Card>
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Clock className="h-3.5 w-3.5" />
+      <div className="flex items-center gap-2 rounded-xl border border-dashed px-4 py-3 text-xs text-muted-foreground">
+        <Clock className="h-3.5 w-3.5 shrink-0" />
         <span>{lang === "id" ? "Tips: sedikit tapi rutin. 10 kata per hari sudah bagus." : "Tip: small and steady wins. 10 words a day is enough."}</span>
       </div>
     </div>

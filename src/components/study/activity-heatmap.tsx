@@ -76,10 +76,13 @@ export function ActivityHeatmap({ log, weeks = 26 }: { log: ActivityLog; weeks?:
   }, [log, weeks, lang]);
 
   return (
-    <Card className="bg-muted/50 border-0 shadow-none">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{t("activityTitle", lang)}</CardTitle>
-        <p className="text-xs text-muted-foreground">
+    <Card className="rounded-2xl border bg-card shadow-none">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-3">
+        <div className="space-y-1">
+          <CardTitle className="text-base font-semibold">{t("activityTitle", lang)}</CardTitle>
+          <p className="text-sm text-muted-foreground">{lang === "id" ? "Aktivitas belajarmu dari waktu ke waktu." : "Your study activity over time."}</p>
+        </div>
+        <p className="text-xs text-muted-foreground tabular-nums">
           {activeDays} {t("activeDays", lang)} · {totalDays} {t("activities", lang)}
         </p>
       </CardHeader>

@@ -57,7 +57,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("fillBlanks", lang), url: "/dashboard/gamification/fill-blanks" },
       { title: t("matching", lang), url: "/dashboard/gamification/matching" },
     ]},
-    { title: t("learn", lang), url: "/dashboard/learn", icon: GraduationCap, items: [
+    { title: "Mr. Campbell", url: "/dashboard/mr-campbell", icon: GraduationCap, items: [
+      { title: lang === "id" ? "Ringkasan" : "Dashboard", url: "/dashboard/mr-campbell" },
+      { title: lang === "id" ? "Kalender" : "Calendar", url: "/dashboard/mr-campbell?tab=calendar" },
+      { title: lang === "id" ? "Kurikulum" : "Curriculum", url: "/dashboard/mr-campbell?tab=curriculum" },
+    ]},
+    { title: t("learn", lang), url: "/dashboard/learn", icon: BookOpen, items: [
       { title: lang === "id" ? "Panduan belajar" : "Study guide", url: "/dashboard/learn/guide" },
     ]},
     { title: t("practice", lang), url: "/dashboard/practice", icon: Dumbbell, items: [
