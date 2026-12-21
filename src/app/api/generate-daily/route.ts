@@ -40,7 +40,6 @@ export async function GET(req: Request) {
         }
 
         console.log(`Generating daily vocab for mode: ${mode}`);
-        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
         let prompt = "";
 
@@ -73,12 +72,23 @@ export async function GET(req: Request) {
              Strict JSON.`;
         }
 
-        const result = await Promise.race([
-            model.generateContent(prompt),
-            new Promise<never>((_, reject) => setTimeout(() => reject(new Error("AI timeout")), 15000)),
-        ]);
-        const response = await result.response;
-        let text = response.text();
+        // Try a second model when the first is overloaded (503) or slow.
+        let text = "";
+        let lastError: unknown = null;
+        for (const name of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
+            try {
+                const model = genAI.getGenerativeModel({ model: name });
+                const result = await Promise.race([
+                    model.generateContent(prompt),
+                    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("AI timeout")), 12000)),
+                ]);
+                text = result.response.text();
+                break;
+            } catch (e) {
+                lastError = e;
+            }
+        }
+        if (!text) throw lastError ?? new Error("AI returned nothing");
 
         text = text.replace(/```json/g, "").replace(/```/g, "").trim();
         const start = text.indexOf("[");
