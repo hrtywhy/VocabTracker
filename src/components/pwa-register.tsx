@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { listenForInstallPrompt } from "@/lib/install-prompt";
 
 export function PwaRegister() {
   useEffect(() => {
-    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    if (typeof window === "undefined") return;
+    listenForInstallPrompt();
+    if (!("serviceWorker" in navigator)) return;
     const register = () => {
       navigator.serviceWorker.register("/sw.js").catch(() => {
         // Offline support is a bonus; ignore registration failures.

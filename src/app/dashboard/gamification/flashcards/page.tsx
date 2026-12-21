@@ -306,11 +306,11 @@ export default function PracticePage() {
     // Calculate progress for the progress bar (completed / total)
     // Assuming 'currentIndex' represents the number of cards "active" in session, but technically 'studied' means finished.
     // For this UI, let's use currentIndex as "studied" count for the progress bar visual.
-    const progressPercentage = Math.round(((currentIndex) / reviews.length) * 100);
+    const progressPercentage = reviews.length ? Math.round((currentIndex / reviews.length) * 100) : 0;
 
     return (
-        <div className="min-h-screen bg-[#F8F9FC] p-3 sm:p-4 md:p-8 font-sans text-slate-800 dark:text-foreground">
-            <div className="max-w-3xl mx-auto space-y-8">
+        <div className="mx-auto w-full max-w-3xl py-2 font-sans text-slate-800 dark:text-foreground sm:py-4">
+            <div className="space-y-6">
 
                 {/* 1️⃣ Progress Card */}
                 {!loading && !finished && (
@@ -322,7 +322,7 @@ export default function PracticePage() {
 
                         <div className="w-full md:w-1/2 flex flex-col gap-2">
                             <div className="flex justify-between items-center text-sm font-bold">
-                                <span className="text-indigo-600">{currentIndex} / {reviews.length} {t("studied", lang)}</span>
+                                <span className="text-indigo-600 dark:text-indigo-400">{currentIndex} / {reviews.length} {t("studied", lang)}</span>
                                 <span className="text-slate-400 dark:text-muted-foreground">{progressPercentage}% {t("complete", lang)}</span>
                             </div>
                             <div className="h-3 w-full bg-slate-100 dark:bg-muted rounded-full overflow-hidden">
@@ -337,13 +337,13 @@ export default function PracticePage() {
 
                 {/* 2️⃣ Flashcard Main Area & 3️⃣ Navigation & 4️⃣ Footer */}
                 {loading ? (
-                    <div className="flex justify-center py-20"><Loader2 className="animate-spin text-indigo-600 h-10 w-10" /></div>
+                    <div className="flex justify-center py-20"><Loader2 className="animate-spin text-indigo-600 h-10 w-10 dark:text-indigo-400" /></div>
                 ) : finished ? (
                     <div className="bg-white dark:bg-card rounded-3xl p-12 text-center shadow-lg border border-slate-100 dark:border-border animate-in fade-in slide-in-from-bottom-4">
                         <CheckCircle className="h-24 w-24 text-emerald-500 mx-auto mb-6" />
                         <h2 className="text-3xl font-black text-slate-800 dark:text-foreground mb-2">{t("allCaughtUp", lang)}</h2>
                         <p className="text-slate-500 dark:text-muted-foreground mb-8 text-lg">{t("reviewedAll", lang)}</p>
-                        <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8 py-6 text-lg font-bold shadow-xl shadow-indigo-200">
+                        <Button onClick={() => router.push("/dashboard")} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-8 py-6 text-lg font-bold shadow-xl shadow-indigo-200 dark:shadow-none">
                             {t("backToDashboard", lang)}
                         </Button>
                     </div>
@@ -393,7 +393,7 @@ export default function PracticePage() {
                                                 {/* Pronounce Button */}
                                                 <Button
                                                     onClick={(e) => { e.stopPropagation(); speak(currentWord.word); }}
-                                                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-bold shadow-lg shadow-indigo-200 gap-2 sm:gap-3 transition-transform active:scale-95"
+                                                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-6 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-bold shadow-lg shadow-indigo-200 gap-2 sm:gap-3 transition-transform active:scale-95 dark:shadow-none"
                                                 >
                                                     <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" />
                                                     {t("pronounce", lang) ?? "Pronounce"}
@@ -419,13 +419,13 @@ export default function PracticePage() {
                                                     </div>
 
                                                     <div className="text-left space-y-4">
-                                                        <div className="pl-3 sm:pl-4 border-l-2 sm:border-l-4 border-indigo-200 italic text-slate-600 dark:text-muted-foreground text-sm sm:text-base md:text-lg">
+                                                        <div className="pl-3 sm:pl-4 border-l-2 sm:border-l-4 border-indigo-200 italic text-slate-600 dark:text-muted-foreground text-sm sm:text-base md:text-lg dark:border-indigo-900/60">
                                                             &quot;{currentWord.contextUse}&quot;
                                                         </div>
                                                         {currentWord.synonyms.length > 0 && (
                                                             <div className="flex flex-wrap gap-2 mt-4">
                                                                 {currentWord.synonyms.map(syn => (
-                                                                    <span key={syn} className="px-3 py-1 bg-slate-100 text-slate-600 dark:text-muted-foreground rounded-lg text-xs font-bold uppercase">{syn}</span>
+                                                                    <span key={syn} className="px-3 py-1 bg-slate-100 text-slate-600 dark:text-muted-foreground rounded-lg text-xs font-bold uppercase dark:bg-muted">{syn}</span>
                                                                 ))}
                                                             </div>
                                                         )}
@@ -434,15 +434,15 @@ export default function PracticePage() {
 
                                                 {/* RATING ACTIONS - Integrated at bottom of back card */}
                                                 <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-slate-100 dark:border-border w-full">
-                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-red-100 dark:border-red-900/40 bg-red-50 dark:bg-red-950/30 text-red-600 hover:bg-red-100 hover:border-red-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('fail')}>
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-red-100 dark:border-red-900/40 bg-red-50 dark:bg-red-950/30 text-red-600 hover:bg-red-100 hover:border-red-200 flex flex-col gap-0.5 sm:gap-1 dark:text-red-400 dark:hover:bg-red-900/40 dark:hover:border-red-900/60" onClick={() => handleRate('fail')}>
                                                         <span className="font-black text-base sm:text-lg">1</span>
                                                         <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">{t("fail", lang)}</span>
                                                     </Button>
-                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-amber-100 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-950/30 text-amber-600 hover:bg-amber-100 hover:border-amber-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('hard')}>
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-amber-100 dark:border-amber-900/40 bg-amber-50 dark:bg-amber-950/30 text-amber-600 hover:bg-amber-100 hover:border-amber-200 flex flex-col gap-0.5 sm:gap-1 dark:text-amber-400 dark:hover:bg-amber-900/40 dark:hover:border-amber-900/60" onClick={() => handleRate('hard')}>
                                                         <span className="font-black text-base sm:text-lg">2</span>
                                                         <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">{t("hard", lang)}</span>
                                                     </Button>
-                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-emerald-100 dark:border-emerald-900/40 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 hover:bg-emerald-100 hover:border-emerald-200 flex flex-col gap-0.5 sm:gap-1" onClick={() => handleRate('easy')}>
+                                                    <Button variant="outline" className="h-auto py-2 sm:py-3 px-1 sm:px-2 border-emerald-100 dark:border-emerald-900/40 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 hover:bg-emerald-100 hover:border-emerald-200 flex flex-col gap-0.5 sm:gap-1 dark:text-emerald-400 dark:hover:bg-emerald-900/40 dark:hover:border-emerald-900/60" onClick={() => handleRate('easy')}>
                                                         <span className="font-black text-base sm:text-lg">3</span>
                                                         <span className="text-[8px] sm:text-[10px] uppercase font-bold tracking-wider">{t("easy", lang)}</span>
                                                     </Button>
@@ -462,7 +462,7 @@ export default function PracticePage() {
                                         variant="outline"
                                         onClick={prevCard}
                                         disabled={currentIndex === 0}
-                                        className="rounded-full border-slate-200 dark:border-border text-slate-500 dark:text-muted-foreground dark:text-muted-foreground hover:text-indigo-600 hover:border-indigo-200 w-10 h-10 sm:w-12 sm:h-12 p-0"
+                                        className="rounded-full border-slate-200 dark:border-border text-slate-500 dark:text-muted-foreground dark:text-muted-foreground hover:text-indigo-600 hover:border-indigo-200 w-10 h-10 sm:w-12 sm:h-12 p-0 dark:hover:text-indigo-400 dark:hover:border-indigo-900/60"
                                     >
                                         <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </Button>
@@ -478,7 +478,7 @@ export default function PracticePage() {
                                         // Wait, 'nextCard' logic in this file increments index. 
                                         // The user might want to SKIP rating? 
                                         // For now, let's allow navigation.
-                                        className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white w-10 h-10 sm:w-12 sm:h-12 p-0 shadow-lg shadow-indigo-200"
+                                        className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white w-10 h-10 sm:w-12 sm:h-12 p-0 shadow-lg shadow-indigo-200 dark:shadow-none"
                                     >
                                         <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </Button>
@@ -491,7 +491,7 @@ export default function PracticePage() {
                                 <div className="p-8 md:p-12 w-full max-w-xl mx-auto flex flex-col items-center justify-center flex-1">
                                     {/* Quiz Header */}
                                     <div className="text-center space-y-2 mb-8">
-                                        <span className="uppercase text-xs font-bold text-indigo-500 tracking-widest bg-indigo-50 px-3 py-1 rounded-full">
+                                        <span className="uppercase text-xs font-bold text-indigo-500 tracking-widest bg-indigo-50 px-3 py-1 rounded-full dark:bg-indigo-950/40">
 {t("question", lang)} • {quizStep + 1}/3
                                         </span>
                                         <h3 className="text-2xl font-black text-slate-800 dark:text-foreground tracking-tight mt-4">
@@ -504,7 +504,7 @@ export default function PracticePage() {
                                     {/* Q1: Multiple Choice */}
                                     {quizStep === 0 && quizData && (
                                         <div className="w-full space-y-6">
-                                            <div className="text-center text-3xl font-black text-indigo-600 py-6">
+                                            <div className="text-center text-3xl font-black text-indigo-600 py-6 dark:text-indigo-400">
                                                 &quot;{currentWord.word}&quot;
                                             </div>
                                             <div className="grid gap-3 w-full">
@@ -515,9 +515,9 @@ export default function PracticePage() {
                                                             "w-full p-4 rounded-xl text-left font-medium transition-all duration-200 border-2",
                                                             "hover:border-indigo-200 hover:bg-indigo-50",
                                                             quizSelection === option && quizFeedback === "correct"
-                                                                ? "bg-emerald-50 border-emerald-500 text-emerald-700 hover:bg-emerald-50"
+                                                                ? "bg-emerald-50 border-emerald-500 text-emerald-700 hover:bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
                                                                 : quizSelection === option && quizFeedback === "wrong"
-                                                                    ? "bg-red-50 border-red-500 text-red-700 hover:bg-red-50"
+                                                                    ? "bg-red-50 border-red-500 text-red-700 hover:bg-red-50 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/40"
                                                                     : "bg-white dark:bg-card border-slate-100 dark:border-border text-slate-600 dark:text-muted-foreground"
                                                         )}
                                                         onClick={() => handleQuizOption(option)}
@@ -548,7 +548,7 @@ export default function PracticePage() {
                                                         quizFeedback === "wrong" && "border-red-500 bg-red-50 text-red-700"
                                                     )}
                                                 />
-                                                <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-14 text-lg rounded-xl shadow-lg shadow-indigo-200">
+                                                <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-14 text-lg rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none">
                                                     {t("check", lang)}
                                                 </Button>
                                             </div>
@@ -568,9 +568,9 @@ export default function PracticePage() {
                                                     className={cn(
                                                         "h-20 text-xl font-bold rounded-2xl border-2 transition-all duration-200",
                                                         quizSelection === "true" && quizFeedback === "correct"
-                                                            ? "bg-emerald-50 border-emerald-500 text-emerald-700"
+                                                            ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
                                                             : quizSelection === "true" && quizFeedback === "wrong"
-                                                                ? "bg-red-50 border-red-500 text-red-700"
+                                                                ? "bg-red-50 border-red-500 text-red-700 dark:bg-red-950/40 dark:text-red-400"
                                                                 : "bg-white dark:bg-card border-slate-100 dark:border-border text-slate-700 dark:text-foreground hover:bg-slate-50 dark:hover:bg-muted hover:border-slate-200 dark:hover:border-border"
                                                     )}
                                                     onClick={() => handleTF(true)}
@@ -581,9 +581,9 @@ export default function PracticePage() {
                                                     className={cn(
                                                         "h-20 text-xl font-bold rounded-2xl border-2 transition-all duration-200",
                                                         quizSelection === "false" && quizFeedback === "correct"
-                                                            ? "bg-emerald-50 border-emerald-500 text-emerald-700"
+                                                            ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
                                                             : quizSelection === "false" && quizFeedback === "wrong"
-                                                                ? "bg-red-50 border-red-500 text-red-700"
+                                                                ? "bg-red-50 border-red-500 text-red-700 dark:bg-red-950/40 dark:text-red-400"
                                                                 : "bg-white dark:bg-card border-slate-100 dark:border-border text-slate-700 dark:text-foreground hover:bg-slate-50 dark:hover:bg-muted hover:border-slate-200 dark:hover:border-border"
                                                     )}
                                                     onClick={() => handleTF(false)}
@@ -598,7 +598,7 @@ export default function PracticePage() {
                         )}
 
                         {/* 4️⃣ Footer Hint Section */}
-                        <div className="mt-6 sm:mt-8 bg-slate-100/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center border border-slate-200/50 flex items-center justify-center gap-2 text-slate-400 dark:text-muted-foreground text-xs sm:text-sm font-medium">
+                        <div className="mt-6 sm:mt-8 bg-slate-100/50 rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center border border-slate-200/50 flex items-center justify-center gap-2 text-slate-400 dark:text-muted-foreground text-xs sm:text-sm font-medium dark:bg-muted/50 dark:border-border">
                             <Volume2 className="w-4 h-4 opacity-50" />
                             {t("speakerHint", lang)}
                         </div>

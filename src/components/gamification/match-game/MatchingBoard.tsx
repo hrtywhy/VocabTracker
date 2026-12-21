@@ -109,7 +109,7 @@ export function MatchingBoard({
                     }}
                 >
                     {activeItem ? (
-                        <div className="p-4 rounded-xl shadow-2xl bg-indigo-600 text-white font-bold text-lg w-[var(--radix-item-width)] cursor-grabbing transform scale-105 -rotate-2 ring-4 ring-indigo-200 text-center flex items-center justify-center">
+                        <div className="p-4 rounded-xl shadow-2xl bg-indigo-600 text-white font-bold text-lg w-[var(--radix-item-width)] cursor-grabbing transform scale-105 -rotate-2 ring-4 ring-indigo-200 text-center flex items-center justify-center dark:ring-indigo-900">
                             {activeItem.en}
                         </div>
                     ) : null}

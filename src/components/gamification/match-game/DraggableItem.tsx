@@ -54,7 +54,7 @@ export function DraggableItem({
             {!isMatched && audioEnabled && (
                 <button
                     type="button"
-                    className="p-2 ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-muted text-slate-400 dark:text-muted-foreground hover:text-indigo-600 transition-colors"
+                    className="p-2 ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-muted text-slate-400 dark:text-muted-foreground hover:text-indigo-600 transition-colors dark:hover:text-indigo-400"
                     onPointerDown={(e) => {
                         e.preventDefault();
                         e.stopPropagation();

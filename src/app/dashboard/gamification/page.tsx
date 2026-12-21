@@ -2,74 +2,71 @@
 
 import React from "react";
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
 import { Timer, HelpCircle, Layers, Sparkles, ArrowRight, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 
-
+// Tinted cards with a corner shape, in the same style as the dashboard cards.
+const TONES = {
+  sky: { card: "bg-sky-50 dark:bg-sky-950/30", shape: "bg-sky-200 dark:bg-sky-800/60 rounded-full -right-8 -top-8 size-28", icon: "bg-sky-100 text-sky-600 dark:bg-sky-900/60 dark:text-sky-300" },
+  pink: { card: "bg-pink-50 dark:bg-pink-950/30", shape: "bg-pink-200 dark:bg-pink-800/60 rounded-tl-[2.5rem] rounded-br-[2.5rem] -right-3 -top-3 size-20 rotate-12", icon: "bg-pink-100 text-pink-600 dark:bg-pink-900/60 dark:text-pink-300" },
+  indigo: { card: "bg-indigo-50 dark:bg-indigo-950/30", shape: "bg-indigo-200 dark:bg-indigo-800/60 rounded-bl-full -right-1 -top-1 size-24", icon: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300" },
+} as const;
 
 export default function GamificationPage() {
-    const lang = useLang();
-    const challenges = [
-      { title: t("flashcards", lang), description: t("flashcards.desc", lang), icon: BookOpen, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950/30", href: "/dashboard/gamification/flashcards", stats: [{ label: t("questions", lang), value: "-" }, { label: t("timeLimit", lang), value: "-" }] },
-      { title: t("matching", lang), description: t("matching.desc", lang), icon: Layers, color: "text-indigo-500", bg: "bg-indigo-50 dark:bg-indigo-950/30", href: "/dashboard/gamification/matching", stats: [{ label: t("questions", lang), value: "15" }, { label: t("timeLimit", lang), value: "60s" }] },
-      { title: t("fillBlanks", lang), description: t("fillBlanks.desc", lang), icon: Sparkles, color: "text-pink-500", bg: "bg-pink-50 dark:bg-pink-950/30", href: "/dashboard/gamification/fill-blanks", stats: [{ label: t("questions", lang), value: "10" }, { label: t("timeLimit", lang), value: "-" }] },
-    ];
-    return (
-        <div className="mx-auto w-full max-w-5xl space-y-6 py-2 sm:py-4">
-            {/* Header */}
-            <div className="space-y-2 py-2 sm:py-4">
-                <h1 className="text-3xl font-black tracking-tight text-slate-800 dark:text-foreground sm:text-4xl">
-                    {t("chooseChallenge", lang)}
-                </h1>
-                <p className="max-w-2xl text-sm font-medium text-slate-500 dark:text-muted-foreground sm:text-base">
-                    {t("challengeSubtitle", lang)}
-                </p>
-            </div>
+  const lang = useLang();
+  const id = lang === "id";
+  // Same order as the Games menu in the sidebar.
+  const challenges = [
+    { title: t("flashcards", lang), description: t("flashcards.desc", lang), icon: BookOpen, tone: TONES.sky, href: "/dashboard/gamification/flashcards", stats: [id ? "Kata yang jatuh tempo" : "Your due words", id ? "Tanpa batas" : "No limit"] },
+    { title: t("fillBlanks", lang), description: t("fillBlanks.desc", lang), icon: Sparkles, tone: TONES.pink, href: "/dashboard/gamification/fill-blanks", stats: ["10", id ? "Tanpa batas" : "No limit"] },
+    { title: t("matching", lang), description: t("matching.desc", lang), icon: Layers, tone: TONES.indigo, href: "/dashboard/gamification/matching", stats: ["12", "60s"] },
+  ];
 
-            {/* Grid */}
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
-                {challenges.map((challenge, idx) => (
-                    <Card key={idx} className="group relative flex h-full flex-col overflow-hidden border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md dark:border-border dark:bg-card">
-                        <div className="flex h-full flex-col p-5 sm:p-6">
-                            {/* Icon & Title */}
-                            <div className="space-y-4">
-                                <div className={cn("flex h-12 w-12 items-center justify-center rounded-2xl transition-transform group-hover:scale-105", challenge.bg)}>
-                                    <challenge.icon className={cn("h-6 w-6", challenge.color)} />
-                                </div>
-                                <div className="space-y-1">
-                                    <h3 className="text-xl font-bold text-slate-800 dark:text-foreground">{challenge.title}</h3>
-                                    <p className="text-sm font-medium text-slate-500 dark:text-muted-foreground min-h-[2.5rem]">{challenge.description}</p>
-                                </div>
-                            </div>
+  return (
+    <div className="mx-auto w-full max-w-5xl space-y-6 py-2 sm:py-4">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("chooseChallenge", lang)}</h1>
+        <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">{t("challengeSubtitle", lang)}</p>
+      </header>
 
-                            {/* Stats */}
-                            <div className="mt-5 space-y-3 border-t border-slate-100 pt-4 dark:border-border">
-                                {challenge.stats.map((stat, i) => (
-                                    <div key={i} className="flex items-center justify-between gap-3 text-sm">
-                                        <span className="flex items-center gap-2 font-medium text-slate-400 dark:text-muted-foreground">
-                                            {i === 0 ? <HelpCircle className="h-4 w-4 shrink-0" /> : <Timer className="h-4 w-4 shrink-0" />}
-                                            {stat.label}
-                                        </span>
-                                        <span className="font-semibold text-slate-700 dark:text-foreground tabular-nums">{stat.value}</span>
-                                    </div>
-                                ))}
-                            </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        {challenges.map((c) => (
+          <article
+            key={c.href}
+            className={cn("group relative flex h-full flex-col overflow-hidden rounded-3xl p-6 transition-all hover:-translate-y-0.5 hover:shadow-md", c.tone.card)}
+          >
+            <span className={cn("pointer-events-none absolute", c.tone.shape)} aria-hidden />
+            <div className="relative flex flex-1 flex-col">
+              <div className={cn("flex size-12 items-center justify-center rounded-2xl transition-transform group-hover:scale-105", c.tone.icon)}>
+                <c.icon className="size-6" aria-hidden />
+              </div>
+              <h2 className="mt-4 text-xl font-semibold tracking-tight">{c.title}</h2>
+              <p className="mb-5 mt-1 text-sm text-muted-foreground">{c.description}</p>
 
-                            {/* Action */}
-                            <Link
-                                href={challenge.href}
-                                className={cn(buttonVariants({ variant: "default" }), "mt-6 h-11 w-full rounded-xl bg-slate-900 font-semibold text-white hover:bg-indigo-600 dark:bg-primary dark:text-primary-foreground dark:hover:bg-indigo-500")}
-                            >
-                                {t("startQuiz", lang)} <ArrowRight className="ml-2 h-4 w-4" />
-                            </Link>
-                        </div>
-                    </Card>
+              <dl className="mt-auto space-y-2 border-t border-foreground/10 pt-4 text-sm">
+                {[t("questions", lang), t("timeLimit", lang)].map((label, i) => (
+                  <div key={label} className="flex items-center justify-between gap-3">
+                    <dt className="flex items-center gap-2 text-muted-foreground">
+                      {i === 0 ? <HelpCircle className="size-4 shrink-0" aria-hidden /> : <Timer className="size-4 shrink-0" aria-hidden />}
+                      {label}
+                    </dt>
+                    <dd className="font-semibold tabular-nums">{c.stats[i]}</dd>
+                  </div>
                 ))}
+              </dl>
+
+              <Link
+                href={c.href}
+                className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-foreground font-semibold text-background transition-opacity hover:opacity-90"
+              >
+                {t("startQuiz", lang)} <ArrowRight className="size-4" aria-hidden />
+              </Link>
             </div>
-        </div>
-    );
+          </article>
+        ))}
+      </div>
+    </div>
+  );
 }

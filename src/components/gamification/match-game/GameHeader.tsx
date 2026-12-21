@@ -44,10 +44,10 @@ export function GameHeader({
     };
 
     return (
-        <div className="bg-white dark:bg-card rounded-[2.5rem] p-8 shadow-sm border border-indigo-50 dark:border-border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div className="bg-white dark:bg-card rounded-3xl p-5 sm:p-6 shadow-sm border border-indigo-50 dark:border-border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
 
             {/* Decor Background */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
+            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none dark:bg-indigo-950/40"></div>
 
             {/* Left: Title & Info */}
             <div className="flex items-center gap-6 z-10 w-full md:w-auto">
@@ -56,7 +56,7 @@ export function GameHeader({
                 </Link>
                 <div className="text-center md:text-left">
                     <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                        <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                        <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider dark:bg-indigo-900/40 dark:text-indigo-400">
                             {t("level", lang)} {level}
                         </span>
                         {/* Audio Toggle inline with level or below? Inline helps access. */}
@@ -87,10 +87,10 @@ export function GameHeader({
                 </div>
 
                 {/* Score Circle */}
-                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-indigo-50 border-2 border-indigo-100 relative">
+                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-indigo-50 border-2 border-indigo-100 relative dark:bg-indigo-950/40 dark:border-indigo-900/60">
                     <div className="flex flex-col items-center">
                         <span className="text-xs font-bold text-indigo-300 uppercase leading-none">{t("score", lang)}</span>
-                        <span className="text-xl font-black text-indigo-600 leading-none">{score}/{total}</span>
+                        <span className="text-xl font-black text-indigo-600 leading-none dark:text-indigo-400">{score}/{total}</span>
                     </div>
                 </div>
 
@@ -98,7 +98,7 @@ export function GameHeader({
                 <Button
                     variant="outline"
                     size="icon"
-                    className="rounded-full h-12 w-12 border-2 hover:bg-white dark:hover:bg-muted hover:text-indigo-600 hover:border-indigo-200 transition-all ml-2"
+                    className="rounded-full h-12 w-12 border-2 hover:bg-white dark:hover:bg-muted hover:text-indigo-600 hover:border-indigo-200 transition-all ml-2 dark:hover:text-indigo-400 dark:hover:border-indigo-900/60"
                     onClick={onReset}
                     title={t("resetLevel", lang)}
                 >

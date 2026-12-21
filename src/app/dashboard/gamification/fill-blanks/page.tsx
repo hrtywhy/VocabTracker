@@ -190,11 +190,11 @@ export default function FillBlanksPage() {
     const allFilled = QUESTIONS.every(q => (answers[q.id] || "").trim().length > 0);
 
     return (
-        <div className="mx-auto w-full max-w-3xl p-1 sm:p-2 md:p-4 font-sans">
-            <div className="max-w-4xl mx-auto space-y-8">
+        <div className="mx-auto w-full max-w-3xl py-2 font-sans sm:py-4">
+            <div className="space-y-6">
 
                 {/* Header Box */}
-                <div className="bg-white dark:bg-card rounded-[2.5rem] p-8 shadow-sm border border-indigo-50 dark:border-border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+                <div className="bg-white dark:bg-card rounded-3xl p-5 sm:p-6 shadow-sm border border-indigo-50 dark:border-border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
 
                     {/* Decor Background */}
                     <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 dark:bg-indigo-950/20 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50 blur-3xl pointer-events-none"></div>
@@ -225,10 +225,10 @@ export default function FillBlanksPage() {
 
                     {/* Right: Score */}
                     <div className="flex items-center justify-center gap-4 z-10">
-                        <div className="flex items-center justify-center w-20 h-20 rounded-full bg-indigo-50 border-2 border-indigo-100 relative">
+                        <div className="flex items-center justify-center w-20 h-20 rounded-full bg-indigo-50 border-2 border-indigo-100 relative dark:bg-indigo-950/40 dark:border-indigo-900/60">
                             <div className="flex flex-col items-center">
                                 <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase leading-none mb-1">{t("score", lang)}</span>
-                                <span className={cn("text-2xl font-black leading-none", score === QUESTIONS.length ? "text-green-600" : "text-indigo-600")}>
+                                <span className={cn("text-2xl font-black leading-none", score === QUESTIONS.length ? "text-green-600 dark:text-green-400" : "text-indigo-600 dark:text-indigo-400")}>
                                     {score}/{QUESTIONS.length}
                                 </span>
                             </div>
@@ -237,7 +237,7 @@ export default function FillBlanksPage() {
                 </div>
 
                 {/* Instructions */}
-                <Card className="p-6 bg-indigo-600 text-white shadow-xl shadow-indigo-200 overflow-hidden relative border-none">
+                <Card className="p-6 bg-indigo-600 text-white shadow-xl shadow-indigo-200 overflow-hidden relative border-none dark:shadow-none">
                     <div className="relative z-10">
                         <h2 className="text-xl font-bold flex items-center gap-2 mb-2">
                             <HelpCircle className="h-5 w-5 opacity-80" />
@@ -263,8 +263,8 @@ export default function FillBlanksPage() {
                                 key={q.id}
                                 className={cn(
                                     "p-6 transition-all duration-300 border-2",
-                                    isCorrect ? "border-green-400 bg-green-50/50" :
-                                        isWrong ? "border-red-200 bg-red-50/50" :
+                                    isCorrect ? "border-green-400 bg-green-50/50 dark:bg-green-950/40" :
+                                        isWrong ? "border-red-200 bg-red-50/50 dark:border-red-900/60 dark:bg-red-950/40" :
                                             "border-transparent hover:border-indigo-100 hover:shadow-md"
                                 )}
                             >
@@ -288,8 +288,8 @@ export default function FillBlanksPage() {
                                                         onChange={(e) => handleInputChange(q.id, e.target.value)}
                                                         className={cn(
                                                             "h-8 border-0 border-b-2 rounded-none px-1 py-0 focus-visible:ring-0 text-center font-bold bg-transparent transition-colors w-full",
-                                                            isCorrect ? "border-green-500 text-green-700 pointer-events-none" :
-                                                                isWrong ? "border-red-400 text-red-600" :
+                                                            isCorrect ? "border-green-500 text-green-700 pointer-events-none dark:text-green-400" :
+                                                                isWrong ? "border-red-400 text-red-600 dark:text-red-400" :
                                                                     "border-slate-300 dark:border-border focus:border-indigo-500 text-indigo-900 dark:text-foreground placeholder:text-slate-300"
                                                         )}
                                                         placeholder={t("typeHere", lang)}
@@ -304,12 +304,12 @@ export default function FillBlanksPage() {
                                                 {!hintsVisible[q.id] ? (
                                                     <button
                                                         onClick={() => toggleHint(q.id)}
-                                                        className="text-indigo-500 hover:text-indigo-600 font-semibold flex items-center gap-1.5 transition-colors focus:outline-none"
+                                                        className="text-indigo-500 hover:text-indigo-600 font-semibold flex items-center gap-1.5 transition-colors focus:outline-none dark:hover:text-indigo-400"
                                                     >
                                                         <Lightbulb className="h-4 w-4" /> {t("hint", lang)}
                                                     </button>
                                                 ) : (
-                                                    <div className="text-slate-500 dark:text-muted-foreground italic flex items-start gap-2 bg-indigo-50/50 p-2 rounded-lg animate-in fade-in slide-in-from-top-1">
+                                                    <div className="text-slate-500 dark:text-muted-foreground italic flex items-start gap-2 bg-indigo-50/50 p-2 rounded-lg animate-in fade-in slide-in-from-top-1 dark:bg-indigo-950/40">
                                                         <Lightbulb className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
                                                         <span>Hint: {q.hint}</span>
                                                     </div>
@@ -320,7 +320,7 @@ export default function FillBlanksPage() {
                                             {submitted && (
                                                 <div className="animate-in fade-in slide-in-from-top-2 pt-2">
                                                     {isCorrect && (
-                                                        <div className="flex items-center gap-2 text-green-600 font-bold text-sm">
+                                                        <div className="flex items-center gap-2 text-green-600 font-bold text-sm dark:text-green-400">
                                                             <CheckCircle2 className="h-4 w-4" />
                                                             Correct!
                                                         </div>
@@ -332,7 +332,7 @@ export default function FillBlanksPage() {
                                                                 Incorrect
                                                             </div>
                                                             <div className="text-sm text-slate-600 dark:text-muted-foreground font-medium bg-white/50 dark:bg-muted/50 px-2 py-1 rounded-md border border-slate-100 dark:border-border inline-block">
-                                                                ✅ Correct answer: <span className="font-bold text-green-600">{q.answer}</span>
+                                                                ✅ Correct answer: <span className="font-bold text-green-600 dark:text-green-400">{q.answer}</span>
                                                             </div>
                                                         </div>
                                                     )}
@@ -355,7 +355,7 @@ export default function FillBlanksPage() {
                                 "w-full max-w-md h-14 text-lg font-bold shadow-xl transition-all",
                                 allFilled
                                     ? "bg-indigo-600 hover:bg-indigo-700 hover:scale-105"
-                                    : "bg-slate-300 text-slate-500 dark:text-muted-foreground cursor-not-allowed"
+                                    : "bg-slate-300 text-slate-500 dark:text-muted-foreground cursor-not-allowed dark:bg-slate-600"
                             )}
                             disabled={!allFilled}
                             onClick={checkAnswers}

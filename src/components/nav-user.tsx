@@ -2,6 +2,7 @@
 
 import {
     ChevronsUpDown,
+    Download,
     KeyRound,
     LogOut,
     Palette,
@@ -104,6 +105,10 @@ export function NavUser({
                         <DropdownMenuItem onClick={() => router.push('/dashboard/settings/api-key')}>
                             <KeyRound className="mr-2 h-4 w-4" />
                             {t("addApiKey", lang)}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => router.push('/dashboard/settings/install')}>
+                            <Download className="mr-2 h-4 w-4" />
+                            {t("installApp", lang)}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={handleLogout}>

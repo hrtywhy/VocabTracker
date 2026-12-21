@@ -34,6 +34,7 @@ const LABEL_KEY: Record<string, DictKey> = {
   account: "accountProfile",
   "study-plan": "studyPlan",
   "api-key": "addApiKey",
+  install: "installApp",
   "update-antonyms": "dashboard",
   "guide": "learn",
 };

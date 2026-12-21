@@ -280,8 +280,8 @@ export default function MatchingGamePage() {
     const isComplete = matchedIds.length > 0 && matchedIds.length === words.length;
 
     return (
-        <div className="mx-auto w-full max-w-6xl p-1 sm:p-2 md:p-4 font-sans">
-            <div className="max-w-5xl mx-auto space-y-6 relative">
+        <div className="mx-auto w-full max-w-5xl py-2 font-sans sm:py-4">
+            <div className="relative space-y-6">
 
                 <GameHeader
                     level={level}
@@ -324,19 +324,19 @@ export default function MatchingGamePage() {
                             {!isReady && !loading && (
                                 <div className="absolute inset-0 z-30 flex items-center justify-center">
                                     <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl animate-in zoom-in-95 bg-white dark:bg-card border-2 border-indigo-50 dark:border-border">
-                                        <div className="mx-auto w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-4 ring-8 ring-indigo-50">
-                                            <Play className="h-8 w-8 text-indigo-600 ml-1 fill-indigo-600" />
+                                        <div className="mx-auto w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-4 ring-8 ring-indigo-50 dark:bg-indigo-900/40 dark:ring-indigo-900">
+                                            <Play className="h-8 w-8 text-indigo-600 ml-1 fill-indigo-600 dark:text-indigo-400" />
                                         </div>
                                         <div className="space-y-2">
                                             <h2 className="text-3xl font-black text-slate-800 dark:text-foreground tracking-tight">{t("level", lang)} {level}</h2>
                                             <p className="text-slate-500 dark:text-muted-foreground font-medium">{t("topic", lang)}: {config.topic}</p>
-                                            <p className="text-indigo-600 font-bold text-sm bg-indigo-50 inline-block px-3 py-1 rounded-full">
+                                            <p className="text-indigo-600 font-bold text-sm bg-indigo-50 inline-block px-3 py-1 rounded-full dark:text-indigo-400 dark:bg-indigo-950/40">
                                                 {words.length} {t("words", lang)} • 60 {t("seconds", lang)}
                                             </p>
                                         </div>
                                         <Button
                                             size="lg"
-                                            className="w-full text-lg font-bold bg-indigo-600 hover:bg-indigo-700 h-14 rounded-xl shadow-lg shadow-indigo-200 transition-transform active:scale-95"
+                                            className="w-full text-lg font-bold bg-indigo-600 hover:bg-indigo-700 h-14 rounded-xl shadow-lg shadow-indigo-200 transition-transform active:scale-95 dark:shadow-none"
                                             onClick={startGame}
                                         >
                                             {t("startGame", lang)}
@@ -361,8 +361,8 @@ export default function MatchingGamePage() {
                             {isComplete && (
                                 <div className="absolute inset-0 z-30 flex items-center justify-center">
                                     <Card className="max-w-md w-full p-8 text-center space-y-6 shadow-2xl border-none bg-white dark:bg-card">
-                                        <div className="mx-auto w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mb-6 animate-bounce ring-8 ring-yellow-50">
-                                            <Trophy className="h-10 w-10 text-yellow-600 fill-yellow-600" />
+                                        <div className="mx-auto w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mb-6 animate-bounce ring-8 ring-yellow-50 dark:bg-yellow-900/40 dark:ring-yellow-900">
+                                            <Trophy className="h-10 w-10 text-yellow-600 fill-yellow-600 dark:text-yellow-400" />
                                         </div>
                                         <div>
                                             <h2 className="text-3xl font-black text-slate-800 dark:text-foreground">{t("awesome", lang)}</h2>
