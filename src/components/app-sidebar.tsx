@@ -116,7 +116,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavSecondary items={help} size="sm" className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={{ name: profile.name, email: user?.email ?? "", avatar: user?.photoURL ?? "" }} />
+        <NavUser user={{ name: profile.name, email: user?.email ?? "", avatar: profile.avatarDataUrl || user?.photoURL || "" }} />
       </SidebarFooter>
     </Sidebar>
   )

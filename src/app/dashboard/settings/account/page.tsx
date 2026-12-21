@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { deleteUser, EmailAuthProvider, reauthenticateWithCredential, signOut, updatePassword, updateProfile } from "firebase/auth";
+import { deleteUser, EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, signOut, updatePassword, updateProfile } from "firebase/auth";
 import { deleteDoc, doc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
@@ -19,14 +19,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarPicker } from "@/components/avatar-picker";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { setOptIn } from "@/lib/leaderboard";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { Download, LogOut, Save, Trash2 } from "lucide-react";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
 
-const ACCENTS: UserProfile["accent"][] = ["indigo", "emerald", "rose", "amber", "sky"];
 const BANDS = ["5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0"];
 
 export default function AccountSettingsPage() {
@@ -43,6 +44,9 @@ export default function AccountSettingsPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteText, setDeleteText] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
 
   useEffect(() => {
     if (!user) return;
@@ -150,38 +154,10 @@ export default function AccountSettingsPage() {
     }
   };
 
-  const onAvatar = async (file: File | null) => {
-    if (!file) return;
-    if (file.size > 500000) { toast.error(t("imageTooLarge", lang)); return; }
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("read failed"));
-      reader.readAsDataURL(file);
-    });
-    const img = document.createElement("img");
-    img.src = dataUrl;
-    await img.decode().catch(() => undefined);
-    const canvas = document.createElement("canvas");
-    const size = 128;
-    canvas.width = size; canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      const scale = Math.max(size / img.width, size / img.height);
-      const w = img.width * scale; const h = img.height * scale;
-      ctx.fillStyle = "#e5e7eb";
-      ctx.fillRect(0, 0, size, size);
-      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-      setProfile((p) => ({ ...p, avatarDataUrl: canvas.toDataURL("image/jpeg", 0.82) }));
-    } else {
-      setProfile((p) => ({ ...p, avatarDataUrl: dataUrl }));
-    }
-  };
-
   const handleUpdatePassword = async () => {
     if (!user || !user.email) return;
     if (newPassword !== confirmPassword) { toast.error(t("passwordsDoNotMatch", lang)); return; }
-    if (newPassword.length < 6) { toast.error(t("passwordTooShort", lang)); return; }
+    if (newPassword.length < 8) { toast.error(lang === "id" ? "Kata sandi minimal 8 karakter." : "Use at least 8 characters for your password."); return; }
     setBusy("password");
     try {
       const credential = EmailAuthProvider.credential(user.email, currentPassword);
@@ -191,7 +167,10 @@ export default function AccountSettingsPage() {
       setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
     } catch (error: unknown) {
       const code = (error as { code?: string }).code;
-      toast.error(code === "auth/invalid-credential" ? t("incorrectCurrentPassword", lang) : t("updateFailed", lang));
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password") toast.error(t("incorrectCurrentPassword", lang));
+      else if (code === "auth/too-many-requests") toast.error(lang === "id" ? "Terlalu banyak percobaan. Coba lagi beberapa menit lagi." : "Too many attempts. Try again in a few minutes.");
+      else if (code === "auth/weak-password") toast.error(lang === "id" ? "Kata sandi terlalu lemah." : "That password is too weak.");
+      else toast.error(t("updateFailed", lang));
     } finally {
       setBusy(null);
     }
@@ -212,23 +191,33 @@ export default function AccountSettingsPage() {
     } catch { toast.error(t("exportFailed", lang)); } finally { setBusy(null); }
   };
 
+  const usesPassword = !!user?.providerData.some((p) => p.providerId === "password");
   const deleteAccount = async () => {
     if (!user) return;
-    const ok = window.confirm(t("deleteAccountConfirm", lang)); if (!ok) return;
-    const typed = window.prompt(t("deleteAccountType", lang)); if (typed !== "DELETE") return;
+    if (deleteText !== "DELETE") return;
     setBusy("delete");
     try {
+      // Confirm it's really them first, so Firebase never refuses with "log in again".
+      if (usesPassword) {
+        if (!user.email || !deletePassword) { toast.error(t("incorrectCurrentPassword", lang)); setBusy(null); return; }
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, deletePassword));
+      } else {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      }
       const words = await getVocabularies(user.uid);
       for (const word of words) await deleteVocab(word.id);
       await deleteDoc(doc(db, "users", user.uid, "vocab", "study_data")).catch(() => undefined);
       await deleteDoc(doc(db, "users", user.uid, "vocab", "profile")).catch(() => undefined);
+      await setOptIn(user.uid, false).catch(() => undefined);
       try { localStorage.clear(); } catch { /* ignore */ }
       await deleteUser(user);
       await signOut(auth).catch(() => undefined);
       router.push("/login");
     } catch (e) {
       const code = (e as { code?: string })?.code;
-      if (code === "auth/requires-recent-login") toast.error(t("deleteNeedsRecentLogin", lang));
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password") toast.error(t("incorrectCurrentPassword", lang));
+      else if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") { /* they closed it */ }
+      else if (code === "auth/requires-recent-login") toast.error(t("deleteNeedsRecentLogin", lang));
       else toast.error(t("deleteAccountFailed", lang));
     } finally { setBusy(null); }
   };
@@ -252,17 +241,19 @@ export default function AccountSettingsPage() {
           <CardDescription>{t("profileDesc", lang)}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16 rounded-xl">
-              <AvatarImage src={profile.avatarDataUrl || user.photoURL || ""} alt={profile.displayName} />
-              <AvatarFallback className="rounded-xl">{fallback}</AvatarFallback>
-            </Avatar>
-            <div className="space-y-2">
-              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void onAvatar(e.target.files?.[0] ?? null)} />
-              <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>{t("changePhoto", lang)}</Button>
-              {profile.avatarDataUrl && <Button type="button" variant="ghost" size="sm" onClick={() => setProfile((p) => ({ ...p, avatarDataUrl: "" }))}>{t("remove", lang)}</Button>}
-            </div>
-          </div>
+          <AvatarPicker
+            value={profile.avatarDataUrl}
+            googlePhoto={user.photoURL}
+            fallback={fallback}
+            lang={lang}
+            onChange={(avatarDataUrl) => {
+              const next = { ...profile, avatarDataUrl };
+              setProfile(next);
+              saveProfile(user.uid, next);
+              toast.success(lang === "id" ? "Foto profil diperbarui." : "Profile photo updated.");
+            }}
+            onError={(m) => toast.error(m)}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="displayName">{t("displayName", lang)}</Label>
@@ -277,16 +268,6 @@ export default function AccountSettingsPage() {
           <div className="space-y-2">
             <Label htmlFor="email">{t("email", lang)}</Label>
             <Input id="email" value={email} disabled />
-          </div>
-          <div className="space-y-2">
-            <Label>{t("accentColor", lang)}</Label>
-            <div className="flex flex-wrap gap-2">
-              {ACCENTS.map((accent) => (
-                <button key={accent} type="button" aria-label={accent} onClick={() => setProfile((p) => ({ ...p, accent }))}
-                  className={`h-8 w-8 rounded-full border-2 ${profile.accent === accent ? "border-foreground" : "border-transparent"}`}
-                  style={{ backgroundColor: accent === "indigo" ? "#4f46e5" : accent === "emerald" ? "#10b981" : accent === "rose" ? "#f43f5e" : accent === "amber" ? "#f59e0b" : "#0ea5e9" }} />
-              ))}
-            </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="focus">{t("studyFocus", lang)}</Label>
@@ -419,6 +400,7 @@ export default function AccountSettingsPage() {
             </Button>
           </div>
           <Separator />
+          {usesPassword ? (
           <div className="space-y-3">
             <p className="text-sm font-medium">{t("password", lang)}</p>
             <div className="grid gap-3">
@@ -432,6 +414,11 @@ export default function AccountSettingsPage() {
               {busy === "password" ? t("updating", lang) : t("updatePassword", lang)}
             </Button>
           </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {lang === "id" ? "Kamu masuk dengan Google, jadi kata sandi diatur di akun Google-mu." : "You sign in with Google, so your password is managed in your Google account."}
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -453,9 +440,37 @@ export default function AccountSettingsPage() {
           <CardDescription>{t("deleteAccountDesc", lang)}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button variant="destructive" onClick={() => void deleteAccount()} disabled={busy === "delete"}>
+          <Button variant="destructive" onClick={() => { setDeleteText(""); setDeletePassword(""); setDeleteOpen(true); }} disabled={busy === "delete"}>
             <Trash2 className="mr-2 h-4 w-4" />{t("deleteAccount", lang)}
           </Button>
+          <Dialog open={deleteOpen} onOpenChange={(o) => { if (busy !== "delete") setDeleteOpen(o); }}>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="text-red-600">{t("deleteAccount", lang)}</DialogTitle>
+                <DialogDescription>{t("deleteAccountConfirm", lang)}</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3">
+                {usesPassword ? (
+                  <div className="space-y-2">
+                    <Label htmlFor="del-pass">{t("currentPassword", lang)}</Label>
+                    <Input id="del-pass" type="password" autoComplete="current-password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} />
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{lang === "id" ? "Kamu akan diminta masuk Google sekali lagi untuk konfirmasi." : "You'll be asked to sign in with Google once more to confirm."}</p>
+                )}
+                <div className="space-y-2">
+                  <Label htmlFor="del-type">{lang === "id" ? "Ketik DELETE untuk konfirmasi" : "Type DELETE to confirm"}</Label>
+                  <Input id="del-type" value={deleteText} onChange={(e) => setDeleteText(e.target.value)} placeholder="DELETE" autoComplete="off" />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={busy === "delete"}>{lang === "id" ? "Batal" : "Cancel"}</Button>
+                <Button variant="destructive" onClick={() => void deleteAccount()} disabled={busy === "delete" || deleteText !== "DELETE" || (usesPassword && !deletePassword)}>
+                  {busy === "delete" ? (lang === "id" ? "Menghapus…" : "Deleting…") : t("deleteAccount", lang)}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
     </div>
