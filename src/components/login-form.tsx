@@ -65,6 +65,11 @@ function friendlyError(err: unknown): string {
             return ""
         case "auth/popup-blocked":
             return "Your browser blocked the Google window. Allow pop-ups and try again."
+        case "auth/unauthorized-domain":
+        case "auth/operation-not-allowed":
+            return "Google sign-in isn't switched on for this site yet. Please use email for now."
+        case "auth/account-exists-with-different-credential":
+            return "This email already has an account. Log in with email and password."
         case "auth/network-request-failed":
             return "No connection. Check your internet and try again."
         default:
@@ -116,6 +121,7 @@ export function LoginForm({
             } else if (mode === "signup") {
                 const cred = await createUserWithEmailAndPassword(auth, email.trim(), password)
                 await sendEmailVerification(cred.user).catch(() => undefined)
+                try { localStorage.setItem(`vt_verify_once_${cred.user.uid}`, "1") } catch {}
                 router.push(`/dashboard?welcome=1`)
             } else {
                 await sendPasswordResetEmail(auth, email.trim()).catch((err) => {
@@ -136,7 +142,9 @@ export function LoginForm({
         setError("")
         setLoading(true)
         try {
-            await signInWithPopup(auth, new GoogleAuthProvider())
+            const provider = new GoogleAuthProvider()
+            provider.setCustomParameters({ prompt: "select_account" })
+            await signInWithPopup(auth, provider)
             router.push(next)
         } catch (err: unknown) {
             setError(friendlyError(err))

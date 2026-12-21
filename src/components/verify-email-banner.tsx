@@ -1,19 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sendEmailVerification } from "firebase/auth";
 import { MailWarning, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 
-/** Shown to email/password users who haven't clicked their verification link yet. */
+/** Shown once, right after an email/password sign-up, until dismissed or the page is left. */
 export function VerifyEmailBanner() {
   const { user } = useAuth();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [hidden, setHidden] = useState(false);
+  const [justSignedUp, setJustSignedUp] = useState(false);
+
+  // The sign-up form sets this flag; read it once and clear it so the banner never comes back.
+  useEffect(() => {
+    if (!user) return;
+    const key = `vt_verify_once_${user.uid}`;
+    try {
+      if (localStorage.getItem(key)) {
+        localStorage.removeItem(key);
+        setJustSignedUp(true);
+      }
+    } catch {}
+  }, [user]);
 
   const usesPassword = user?.providerData.some((p) => p.providerId === "password");
-  if (!user || user.emailVerified || !usesPassword || hidden) return null;
+  if (!user || !justSignedUp || user.emailVerified || !usesPassword || hidden) return null;
 
   const resend = async () => {
     setState("sending");
