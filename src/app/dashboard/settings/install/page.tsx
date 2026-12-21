@@ -13,7 +13,7 @@ type Steps = { en: string; id: string }[];
 
 const GUIDES: Record<Platform, { label: [string, string]; browser: [string, string]; steps: Steps }> = {
   ios: {
-    label: ["iPhone / iPad", "iPhone / iPad"],
+    label: ["iPhone", "iPhone"],
     browser: ["Use Safari (on iOS 16.4+ Chrome works too).", "Pakai Safari (di iOS 16.4+ Chrome juga bisa)."],
     steps: [
       { en: "Open vocabtracker.pages.dev in Safari.", id: "Buka vocabtracker.pages.dev di Safari." },
@@ -35,8 +35,8 @@ const GUIDES: Record<Platform, { label: [string, string]; browser: [string, stri
     ],
   },
   desktop: {
-    label: ["Windows / Chrome / Edge", "Windows / Chrome / Edge"],
-    browser: ["Use Chrome or Edge. Firefox can't install web apps.", "Pakai Chrome atau Edge. Firefox tidak bisa memasang aplikasi web."],
+    label: ["Computer", "Komputer"],
+    browser: ["Windows, Mac or Linux with Chrome or Edge. Firefox can't install web apps.", "Windows, Mac atau Linux dengan Chrome atau Edge. Firefox tidak bisa memasang aplikasi web."],
     steps: [
       { en: "Open vocabtracker.pages.dev in Chrome or Edge.", id: "Buka vocabtracker.pages.dev di Chrome atau Edge." },
       { en: "Click the “Install app” button on this page, or the install icon (a screen with an arrow) at the right of the address bar.", id: "Klik tombol “Pasang aplikasi” di halaman ini, atau ikon instal (layar dengan panah) di kanan bilah alamat." },
@@ -45,7 +45,7 @@ const GUIDES: Record<Platform, { label: [string, string]; browser: [string, stri
     ],
   },
   "mac-safari": {
-    label: ["Mac (Safari)", "Mac (Safari)"],
+    label: ["Mac Safari", "Mac Safari"],
     browser: ["Needs Safari 17 (macOS Sonoma) or newer.", "Butuh Safari 17 (macOS Sonoma) atau lebih baru."],
     steps: [
       { en: "Open vocabtracker.pages.dev in Safari.", id: "Buka vocabtracker.pages.dev di Safari." },
@@ -136,7 +136,7 @@ export default function InstallAppPage() {
           <Tabs value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
             <TabsList className="grid h-auto w-full grid-cols-2 sm:grid-cols-4">
               {(Object.keys(GUIDES) as Platform[]).map((p) => (
-                <TabsTrigger key={p} value={p} className="gap-1.5 text-xs sm:text-sm">
+                <TabsTrigger key={p} value={p} className="min-w-0 gap-1.5 truncate text-xs sm:text-sm">
                   {p === "ios" || p === "android" ? <Smartphone className="size-3.5" aria-hidden /> : <Laptop className="size-3.5" aria-hidden />}
                   {GUIDES[p].label[id ? 1 : 0]}
                 </TabsTrigger>
