@@ -76,7 +76,8 @@ export function ActivityHeatmap({ log, weeks = 26 }: { log: ActivityLog; weeks?:
   }, [log, weeks, lang]);
 
   return (
-    <Card className="rounded-3xl border bg-card shadow-none">
+    <Card className="relative overflow-hidden rounded-3xl border-0 bg-emerald-50 shadow-none transition-shadow hover:shadow-md dark:bg-emerald-950/30 [&>*:not([data-shape])]:relative">
+      <span data-shape className="pointer-events-none absolute bg-emerald-200 dark:bg-emerald-800/60 rounded-tl-[2.5rem] rounded-br-[2.5rem] -right-3 -top-3 size-20 rotate-12" aria-hidden />
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-3">
         <div className="space-y-1">
           <CardTitle className="text-xl font-semibold tracking-tight">{t("activityTitle", lang)}</CardTitle>

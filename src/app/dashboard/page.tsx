@@ -43,6 +43,31 @@ const TONE: Record<SkillId, { card: string; shape: string; dot: string; pill: st
   writing: { card: "bg-amber-50 dark:bg-amber-950/30", shape: "bg-amber-200 dark:bg-amber-800/60", dot: "bg-amber-500", pill: "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200", ring: "ring-amber-500" },
   speaking: { card: "bg-rose-50 dark:bg-rose-950/30", shape: "bg-rose-200 dark:bg-rose-800/60", dot: "bg-rose-500", pill: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200", ring: "ring-rose-500" },
 };
+// Tinted card + corner shape for the rest of the dashboard, in the same style as the band cards.
+const CARD_BASE = "relative overflow-hidden rounded-3xl p-6 transition-shadow hover:shadow-md [&>*:not([data-shape])]:relative";
+const CARD_TONE = {
+  violet: { card: "bg-violet-50 dark:bg-violet-950/30", shape: "bg-violet-200 dark:bg-violet-800/60" },
+  indigo: { card: "bg-indigo-50 dark:bg-indigo-950/30", shape: "bg-indigo-200 dark:bg-indigo-800/60" },
+  lime: { card: "bg-lime-50 dark:bg-lime-950/30", shape: "bg-lime-200 dark:bg-lime-800/60" },
+  cyan: { card: "bg-cyan-50 dark:bg-cyan-950/30", shape: "bg-cyan-200 dark:bg-cyan-800/60" },
+  fuchsia: { card: "bg-fuchsia-50 dark:bg-fuchsia-950/30", shape: "bg-fuchsia-200 dark:bg-fuchsia-800/60" },
+  orange: { card: "bg-orange-50 dark:bg-orange-950/30", shape: "bg-orange-200 dark:bg-orange-800/60" },
+} as const;
+const CARD_SHAPE = {
+  violet: "rounded-full -right-8 -top-8 size-28",
+  indigo: "rounded-bl-full -right-1 -top-1 size-20",
+  lime: "rounded-tl-[2.5rem] rounded-br-[2.5rem] -right-3 -top-3 size-20 rotate-12",
+  cyan: "rounded-full -right-6 -top-6 size-24",
+  fuchsia: "rounded-md -right-4 -top-4 size-16 rotate-12",
+  orange: "rounded-bl-full -right-1 -top-1 size-20",
+} as const;
+function cardCls(tone: keyof typeof CARD_TONE, extra = "") {
+  return cn(CARD_BASE, CARD_TONE[tone].card, extra);
+}
+function CardShape({ tone }: { tone: keyof typeof CARD_TONE }) {
+  return <span data-shape className={cn("pointer-events-none absolute", CARD_TONE[tone].shape, CARD_SHAPE[tone])} aria-hidden />;
+}
+
 // A different corner shape per skill, so the cards read apart even without colour.
 const SHAPE: Record<SkillId, string> = {
   listening: "rounded-full -right-6 -top-6 size-20",
@@ -234,7 +259,8 @@ export default function Dashboard() {
       )}
 
       {/* Today's step */}
-      <section className="relative overflow-hidden rounded-3xl border bg-card p-6 sm:p-8">
+      <section className={cardCls("violet", "sm:p-8")}>
+        <CardShape tone="violet" />
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
             <p className="text-sm font-medium text-muted-foreground">
@@ -317,7 +343,8 @@ export default function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Criteria */}
-        <section className="rounded-3xl border bg-card p-6" aria-labelledby="criteria-title">
+        <section className={cardCls("indigo")} aria-labelledby="criteria-title">
+          <CardShape tone="indigo" />
           {criteria && criteriaSkill ? (
             <>
               <h2 id="criteria-title" className="flex items-center gap-3 text-xl font-semibold tracking-tight">
@@ -362,7 +389,8 @@ export default function Dashboard() {
         </section>
 
         {/* This week */}
-        <section className="rounded-3xl border bg-lime-50/70 p-6 dark:bg-lime-950/20" aria-labelledby="week-title">
+        <section className={cardCls("lime")} aria-labelledby="week-title">
+          <CardShape tone="lime" />
           <div className="flex items-baseline justify-between">
             <h2 id="week-title" className="text-xl font-semibold tracking-tight">{id ? "Minggu ini" : "This week"}</h2>
             <span className="text-sm text-muted-foreground">{week.filter((w) => w.done).length} {id ? "dari" : "of"} {week.length}</span>
@@ -393,7 +421,8 @@ export default function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Recent practice */}
-        <section className="rounded-3xl border bg-card p-6" aria-labelledby="recent-title">
+        <section className={cardCls("cyan")} aria-labelledby="recent-title">
+          <CardShape tone="cyan" />
           <div className="flex items-baseline justify-between">
             <h2 id="recent-title" className="text-xl font-semibold tracking-tight">{id ? "Latihan terakhir" : "Recent practice"}</h2>
             <Link href="/dashboard/practice" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{id ? "Semua latihan" : "All practice"}</Link>
@@ -426,18 +455,19 @@ export default function Dashboard() {
 
         <div className="flex flex-col gap-6">
           {/* Words */}
-          <section className="rounded-3xl border bg-card p-6" aria-labelledby="words-title">
+          <section className={cardCls("fuchsia")} aria-labelledby="words-title">
+            <CardShape tone="fuchsia" />
             <h2 id="words-title" className="text-xl font-semibold tracking-tight">{id ? "Bank kata" : "Word bank"}</h2>
             <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-2xl bg-muted/60 p-3">
+              <div className="rounded-2xl bg-background/60 p-3">
                 <dt className="text-xs font-medium text-muted-foreground">{id ? "Perlu diulang" : "Due now"}</dt>
                 <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{vocabs ? due : "–"}</dd>
               </div>
-              <div className="rounded-2xl bg-muted/60 p-3">
+              <div className="rounded-2xl bg-background/60 p-3">
                 <dt className="text-xs font-medium text-muted-foreground">{id ? "Total kata" : "Saved"}</dt>
                 <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{vocabs ? vocabs.length : "–"}</dd>
               </div>
-              <div className="rounded-2xl bg-muted/60 p-3">
+              <div className="rounded-2xl bg-background/60 p-3">
                 <dt className="text-xs font-medium text-muted-foreground">{id ? "Dikuasai" : "Mastered"}</dt>
                 <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{vocabs ? mastered : "–"}</dd>
               </div>
@@ -449,7 +479,8 @@ export default function Dashboard() {
           </section>
 
           {/* Learn */}
-          <section className="rounded-3xl border bg-card p-6" aria-labelledby="learn-title">
+          <section className={cardCls("orange")} aria-labelledby="learn-title">
+            <CardShape tone="orange" />
             <div className="flex items-baseline justify-between">
               <h2 id="learn-title" className="text-xl font-semibold tracking-tight">{id ? "Roadmap belajar" : "Study roadmap"}</h2>
               <Link href="/dashboard/learn/roadmap" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{id ? "Buka" : "Open"}</Link>
@@ -534,7 +565,8 @@ function TestDateCard({ lang, target, onSave }: { lang: "en" | "id"; target: str
   const [band, setBand] = useState(target);
   const min = new Date().toISOString().slice(0, 10);
   return (
-    <Card className="rounded-3xl shadow-none" aria-labelledby="testdate-title">
+    <Card className={cardCls("violet", "p-0 border-0 shadow-none")} aria-labelledby="testdate-title">
+      <CardShape tone="violet" />
       <CardHeader>
         <CardTitle id="testdate-title" className="text-xl font-semibold tracking-tight">{id ? "Kapan tes IELTS Anda?" : "When is your IELTS test?"}</CardTitle>
         <CardDescription>

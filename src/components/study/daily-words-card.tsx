@@ -122,7 +122,8 @@ export function DailyWordsCard({ onDone }: { onDone?: () => void }) {
   if (!have || done || visible.length === 0) return null;
 
   return (
-    <Card className="rounded-3xl border bg-card shadow-none">
+    <Card className="relative overflow-hidden rounded-3xl border-0 bg-sky-50 shadow-none transition-shadow hover:shadow-md dark:bg-sky-950/30 [&>*:not([data-shape])]:relative">
+      <span data-shape className="pointer-events-none absolute bg-sky-200 dark:bg-sky-800/60 rounded-full -right-6 -top-6 size-24" aria-hidden />
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-3">
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2 text-xl font-semibold tracking-tight">
