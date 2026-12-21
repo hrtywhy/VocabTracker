@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { getDueReviews, updateMastery } from "@/services/vocabService";
-import { determineNextReview } from "@/lib/srs";
+import { determineNextReview, sortByPriority } from "@/lib/srs";
+import { logActivity } from "@/lib/study-store";
+import { speak as sayWord } from "@/lib/speech";
 import { Vocabulary } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, CheckCircle, HelpCircle, Volume2, ChevronLeft, ChevronRight } from "lucide-react";
@@ -47,7 +49,7 @@ export default function PracticePage() {
         if (user) {
             getDueReviews(user.uid)
                 .then(data => {
-                    setReviews(data);
+                    setReviews(sortByPriority(data));
                     setLoading(false);
                 })
                 .catch((err) => {
@@ -87,13 +89,7 @@ export default function PracticePage() {
         setFailCount(0);
     };
 
-    const speak = (text: string) => {
-        if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'en-US'; // Default to English, adjust if needed
-            window.speechSynthesis.speak(utterance);
-        }
-    };
+    const speak = (text: string) => sayWord(text);
 
     // Rating Logic -> Triggers Quiz
     const handleRate = async (rating: "fail" | "hard" | "easy") => {
@@ -103,6 +99,7 @@ export default function PracticePage() {
         const { nextDate, mastery, ease, interval, lapses } = determineNextReview(rating, currentWord);
         try {
             await updateMastery(currentWord.id, mastery, nextDate, { ease, interval, lapses });
+            if (user) logActivity(user.uid, { words: 1 });
         } catch (err) {
             console.error("Failed to update mastery:", err);
         }

@@ -1,4 +1,5 @@
 "use client";
+import { speak } from "@/lib/speech";
 
 import React from "react";
 import { Vocabulary } from "@/types";
@@ -20,11 +21,7 @@ export function WordCard({ word, onToggleMastery }: WordCardProps) {
 
     const playAudio = (e: React.MouseEvent) => {
         e.stopPropagation();
-        if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(word.word);
-            utterance.lang = 'en-US';
-            window.speechSynthesis.speak(utterance);
-        }
+        speak(word.word);
     };
 
     const getLevelColor = (level: string) => {

@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { getVocabularies, updateMastery } from "@/services/vocabService";
 import type { Vocabulary } from "@/types";
-import { determineNextReview, stageLabel, type Rating } from "@/lib/srs";
+import { determineNextReview, sortByPriority, stageLabel, type Rating } from "@/lib/srs";
 import { logActivity } from "@/lib/study-store";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -109,9 +109,8 @@ export default function ReviewPage() {
       .then((words) => {
         setAll(words);
         const now = Date.now();
-        const due = words
-          .filter((w) => dueTime(w) <= now)
-          .sort((a, b) => dueTime(a) - dueTime(b))
+        // Hardest and most overdue first (see reviewPriority).
+        const due = sortByPriority(words.filter((w) => dueTime(w) <= now), now)
           .slice(0, 40)
           .map((w) => w.id);
         setQueue(due);

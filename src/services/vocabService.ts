@@ -58,6 +58,8 @@ export const getDueReviews = async (userId: string) => {
         collection(db, COLLECTION),
         where("createdBy", "==", userId),
         where("nextReviewAt", "<=", now),
+        // Oldest due first, so the 20 picked are the most overdue (same index as the filter).
+        orderBy("nextReviewAt", "asc"),
         limit(20)
     );
     try {

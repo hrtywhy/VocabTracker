@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, Play, Square, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { speak } from "@/lib/speech";
 
 type Lang = "en" | "id";
 
@@ -26,12 +27,7 @@ function getRecognition(): RecognitionLike | null {
 }
 
 export function speakWord(text: string, rate = 0.9) {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-GB";
-  u.rate = rate;
-  window.speechSynthesis.speak(u);
+  speak(text, { rate });
 }
 
 const clean = (s: string) => s.toLowerCase().replace(/[^a-z' -]/g, "").trim();

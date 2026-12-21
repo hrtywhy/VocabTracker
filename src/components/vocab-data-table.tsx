@@ -1,5 +1,6 @@
 "use client"
 
+import { speak as sayWord } from "@/lib/speech";
 import * as React from "react"
 import {
     ColumnDef,
@@ -143,11 +144,7 @@ export function VocabDataTable({ data: initialData }: { data: Vocabulary[] }) {
         }
     }
 
-    const speak = (text: string | null | undefined) => {
-        if (!text) return;
-        const utterance = new SpeechSynthesisUtterance(text);
-        window.speechSynthesis.speak(utterance);
-    }
+    const speak = (text: string | null | undefined) => sayWord(text);
 
     const columns: ColumnDef<Vocabulary>[] = [
         {

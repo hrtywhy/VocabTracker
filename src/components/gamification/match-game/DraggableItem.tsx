@@ -13,6 +13,8 @@ interface DraggableItemProps {
     isShaking: boolean;
     audioEnabled: boolean;
     onPlayAudio?: (text: string) => void;
+    isSelected?: boolean;
+    onSelect?: (id: string) => void;
 }
 
 export function DraggableItem({
@@ -22,6 +24,8 @@ export function DraggableItem({
     isShaking,
     audioEnabled,
     onPlayAudio,
+    isSelected = false,
+    onSelect,
 }: DraggableItemProps) {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: id,
@@ -40,10 +44,18 @@ export function DraggableItem({
             style={style}
             {...listeners}
             {...attributes}
+            role="button"
+            aria-pressed={isSelected}
+            aria-disabled={isMatched}
+            onClick={() => !isMatched && onSelect?.(id)}
+            onKeyDown={(e) => {
+                if (!isMatched && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onSelect?.(id); }
+            }}
             className={cn(
                 "cursor-grab active:cursor-grabbing p-4 rounded-xl shadow-sm border-b-4 transition-all duration-200 flex items-center justify-between min-h-[72px] bg-white dark:bg-card border-indigo-200 dark:border-indigo-900/50 hover:border-indigo-300 dark:hover:border-indigo-700 hover:scale-[1.02] hover:shadow-md",
                 isMatched && "bg-green-100 border-green-500 text-green-700 cursor-default opacity-80",
                 isDragging && "opacity-0",
+                isSelected && !isMatched && "ring-4 ring-indigo-400 border-indigo-500 dark:ring-indigo-500/60",
                 isShaking && "animate-shake bg-red-50 border-red-300"
             )}
         >
@@ -54,6 +66,8 @@ export function DraggableItem({
             {!isMatched && audioEnabled && (
                 <button
                     type="button"
+                    aria-label={`Play ${text}`}
+                    onClick={(e) => e.stopPropagation()}
                     className="p-2 ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-muted text-slate-400 dark:text-muted-foreground hover:text-indigo-600 transition-colors dark:hover:text-indigo-400"
                     onPointerDown={(e) => {
                         e.preventDefault();

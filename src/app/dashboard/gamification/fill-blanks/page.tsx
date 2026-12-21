@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { getVocabularies, markMissed } from "@/services/vocabService";
+import { logActivity } from "@/lib/study-store";
+import { speak } from "@/lib/speech";
 import type { Vocabulary } from "@/types";
 
 function escapeRe(x: string) {
@@ -31,7 +33,7 @@ function ownQuestions(words: Vocabulary[]): Question[] {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, CheckCircle2, XCircle, RefreshCcw, HelpCircle, Lightbulb } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle, RefreshCcw, HelpCircle, Lightbulb, Volume2 } from "lucide-react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
 import { cn } from "@/lib/utils";
@@ -168,6 +170,7 @@ export default function FillBlanksPage() {
             }
         });
         setScore(newScore);
+        if (!submitted && user) logActivity(user.uid, { practice: 1 });
         setSubmitted(true);
 
         if (newScore === QUESTIONS.length) {
@@ -311,18 +314,25 @@ export default function FillBlanksPage() {
                                                 ) : (
                                                     <div className="text-slate-500 dark:text-muted-foreground italic flex items-start gap-2 bg-indigo-50/50 p-2 rounded-lg animate-in fade-in slide-in-from-top-1 dark:bg-indigo-950/40">
                                                         <Lightbulb className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
-                                                        <span>Hint: {q.hint}</span>
+                                                        <span>{lang === "id" ? "Petunjuk" : "Hint"}: {q.hint}</span>
                                                     </div>
                                                 )}
                                             </div>
 
                                             {/* Logic Feedback */}
                                             {submitted && (
-                                                <div className="animate-in fade-in slide-in-from-top-2 pt-2">
+                                                <div className="animate-in fade-in slide-in-from-top-2 pt-2 space-y-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => speak(`${q.part1} ${q.answer} ${q.part2}`)}
+                                                        className="flex items-center gap-1.5 text-sm font-semibold text-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400"
+                                                    >
+                                                        <Volume2 className="h-4 w-4" /> {lang === "id" ? "Dengarkan kalimat" : "Hear the sentence"}
+                                                    </button>
                                                     {isCorrect && (
                                                         <div className="flex items-center gap-2 text-green-600 font-bold text-sm dark:text-green-400">
                                                             <CheckCircle2 className="h-4 w-4" />
-                                                            Correct!
+                                                            {lang === "id" ? "Benar!" : "Correct!"}
                                                         </div>
                                                     )}
                                                     {isWrong && (

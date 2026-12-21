@@ -11,6 +11,8 @@ interface DroppableItemProps {
     type: "text" | "emoji";
     isMatched: boolean;
     isWrong: boolean;
+    selectable?: boolean;
+    onSelect?: (id: string) => void;
 }
 
 export function DroppableItem({
@@ -20,6 +22,8 @@ export function DroppableItem({
     type,
     isMatched,
     isWrong,
+    selectable = false,
+    onSelect,
 }: DroppableItemProps) {
     const { setNodeRef, isOver } = useDroppable({
         id: id,
@@ -29,6 +33,13 @@ export function DroppableItem({
     return (
         <div
             ref={setNodeRef}
+            role="button"
+            tabIndex={isMatched ? -1 : 0}
+            aria-disabled={isMatched}
+            onClick={() => !isMatched && onSelect?.(id)}
+            onKeyDown={(e) => {
+                if (!isMatched && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onSelect?.(id); }
+            }}
             className={cn(
                 "rounded-xl border-2 border-dashed transition-all duration-300 flex flex-col items-center justify-center min-h-[80px] relative overflow-hidden p-4",
                 isMatched
@@ -36,6 +47,7 @@ export function DroppableItem({
                     : isOver
                         ? "bg-indigo-50 border-indigo-400 scale-[1.05] shadow-lg dark:bg-indigo-950/40"
                         : "bg-slate-50 dark:bg-muted border-slate-200 dark:border-border",
+                selectable && !isMatched && "cursor-pointer hover:border-indigo-400",
                 isWrong && "animate-shake bg-red-50 border-red-300"
             )}
         >

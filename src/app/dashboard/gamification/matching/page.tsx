@@ -9,8 +9,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowRight, Trophy, Play } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { auth, db } from "@/lib/firebase";
-import { collection, getDocs, limit, query } from "firebase/firestore";
+import { auth } from "@/lib/firebase";
+import { getVocabularies, markMissed } from "@/services/vocabService";
+import { logActivity } from "@/lib/study-store";
+import { speak as sayWord } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/hooks/use-lang";
 import { t } from "@/lib/i18n";
@@ -47,6 +49,11 @@ export default function MatchingGamePage() {
     const [shakeId, setShakeId] = useState<string | null>(null);
     const [wrongTargetId, setWrongTargetId] = useState<string | null>(null);
     const [dragActiveId, setDragActiveId] = useState<string | null>(null);
+    // Tap-to-match: tap a word, then tap its meaning (works without dragging, and with the keyboard).
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    // True when level 1 uses the learner's own words, so misses can go back into their review queue.
+    const [fromBank, setFromBank] = useState(false);
+    const missedRef = useRef<Set<string>>(new Set());
 
     // Settings
     const [audioEnabled, setAudioEnabled] = useState(true);
@@ -137,28 +144,28 @@ export default function MatchingGamePage() {
             // If user wants NEW words on reset, and we use Bank, we might be stuck with same 12.
             // But for now, let's assume Bank is stable. If fallback to API, we use refresh=true).
 
-            if (lvl === 1 && user?.uid && !forceRefresh) { // If refreshing, maybe try API? Or just re-shuffle bank?
-                // For simplicity, reset on Lvl1 re-fetches bank (maybe same words) but API below handles fallback.
+            let usedBank = false;
+            // Level 1 uses the learner's own Word Bank (a random 12 each round) when they have at least 5 words.
+            if (lvl === 1 && user?.uid) {
                 try {
-                    const q = query(collection(db, "users", user.uid, "vocab"), limit(13));
-                    const snapshot = await getDocs(q);
-                    const docs = snapshot.docs.filter((doc) => doc.id !== "study_data").slice(0, 12);
-                    if (docs.length >= 5) {
-                        newWords = docs.map(doc => {
-                            const d = doc.data();
-                            return {
-                                id: doc.id,
-                                en: d.word || d.en,
-                                targetVal: d.meaning || d.id_text || d.targetVal,
-                                type: 'text'
-                            };
-                        });
+                    const mine = (await getVocabularies(user.uid)).filter((v) => v.word && v.meaning);
+                    if (mine.length >= 5) {
+                        newWords = [...mine].sort(() => Math.random() - 0.5).slice(0, 12).map((v) => ({
+                            id: v.id,
+                            en: v.word,
+                            targetVal: v.meaning,
+                            type: "text" as const,
+                        }));
+                        usedBank = true;
                     }
                 } catch (err) { console.warn(err); }
             }
+            setFromBank(usedBank);
+            missedRef.current = new Set();
+            setSelectedId(null);
 
             // If needed, use API
-            if (newWords.length < 5 || (lvl > 1) || (lvl === 1 && forceRefresh)) { // If forceRefresh on Lvl 1, use API to get fresh words? Or keep bank? Matches "Reset changes words".
+            if (!usedBank) { // If forceRefresh on Lvl 1, use API to get fresh words? Or keep bank? Matches "Reset changes words".
                 const config = LEVEL_CONFIG[lvl as keyof typeof LEVEL_CONFIG];
                 let url = `/api/generate-daily?mode=${config.mode}`;
                 if (forceRefresh) url += '&refresh=true';
@@ -236,9 +243,7 @@ export default function MatchingGamePage() {
 
     const speak = (text: string) => {
         if (!audioEnabled) return;
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "en-US";
-        window.speechSynthesis.speak(utterance);
+        sayWord(text);
     };
 
     const handleDragStart = (e: DragStartEvent) => {
@@ -248,32 +253,51 @@ export default function MatchingGamePage() {
         speak(e.active.data.current?.text);
     };
 
-    const handleDragEnd = (e: DragEndEvent) => {
-        const { active, over } = e;
-        setDragActiveId(null);
-
-        if (!over) return;
-
-        if (active.id === over.id) {
-            const newMatched = [...matchedIds, active.id as string];
+    const tryMatch = (wordId: string, targetId: string) => {
+        setSelectedId(null);
+        if (wordId === targetId) {
+            if (matchedIds.includes(wordId)) return;
+            const newMatched = [...matchedIds, wordId];
             setMatchedIds(newMatched);
 
             if (newMatched.length === words.length) {
                 setGameActive(false);
+                if (user) logActivity(user.uid, { practice: 1 });
                 confetti({ particleCount: 150, spread: 80, colors: ['#4ade80', '#60a5fa'] });
-                if (audioEnabled) {
-                    const msg = new SpeechSynthesisUtterance(t("goodJob", lang));
-                    window.speechSynthesis.speak(msg);
-                }
+                if (audioEnabled) sayWord(t("goodJob", lang), { lang: lang === "id" ? "id-ID" : undefined });
             }
         } else {
-            setShakeId(active.id as string);
-            setWrongTargetId(over.id as string);
+            setShakeId(wordId);
+            setWrongTargetId(targetId);
+            // A miss on one of your own words brings it back to the front of your review queue.
+            if (fromBank && !missedRef.current.has(wordId)) {
+                missedRef.current.add(wordId);
+                markMissed(wordId).catch(() => undefined);
+            }
             setTimeout(() => {
                 setShakeId(null);
                 setWrongTargetId(null);
             }, 500);
         }
+    };
+
+    const handleDragEnd = (e: DragEndEvent) => {
+        const { active, over } = e;
+        setDragActiveId(null);
+        if (!over) return;
+        tryMatch(active.id as string, over.id as string);
+    };
+
+    const handleSelectWord = (id: string) => {
+        if (matchedIds.includes(id)) return;
+        setSelectedId((cur) => (cur === id ? null : id));
+        const w = words.find((x) => x.id === id);
+        if (w) speak(w.en);
+    };
+
+    const handleSelectTarget = (id: string) => {
+        if (!selectedId || matchedIds.includes(id)) return;
+        tryMatch(selectedId, id);
     };
 
     const config = LEVEL_CONFIG[level as keyof typeof LEVEL_CONFIG];
@@ -318,6 +342,9 @@ export default function MatchingGamePage() {
                                     onDragEnd={handleDragEnd}
                                     audioEnabled={audioEnabled}
                                     onPlayAudio={speak}
+                                    selectedId={selectedId}
+                                    onSelectWord={handleSelectWord}
+                                    onSelectTarget={handleSelectTarget}
                                 />
                             </div>
 

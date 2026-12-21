@@ -65,3 +65,23 @@ export const determineNextReview = (
         lapses,
     };
 };
+
+function dueMs(v: Pick<Vocabulary, "nextReviewAt">): number {
+    const value = v.nextReviewAt as unknown as { toDate?: () => Date } | null;
+    return value && typeof value.toDate === "function" ? value.toDate().getTime() : 0;
+}
+
+/**
+ * Which due word to show first. Words that are long overdue, that you often
+ * forget (lapses) or that feel hard (low ease) come first, so a short session
+ * spends its time where it helps most.
+ */
+export function reviewPriority(v: Pick<Vocabulary, "nextReviewAt" | "lapses" | "ease">, now: number = Date.now()): number {
+    const overdueDays = Math.max(0, (now - dueMs(v)) / 86_400_000);
+    return Math.min(overdueDays, 30) + (v.lapses ?? 0) * 2 + (2.5 - (v.ease ?? 2.5)) * 4;
+}
+
+/** Sort due words hardest/most overdue first (does not change the input). */
+export function sortByPriority<T extends Pick<Vocabulary, "nextReviewAt" | "lapses" | "ease">>(words: T[], now: number = Date.now()): T[] {
+    return [...words].sort((a, b) => reviewPriority(b, now) - reviewPriority(a, now));
+}

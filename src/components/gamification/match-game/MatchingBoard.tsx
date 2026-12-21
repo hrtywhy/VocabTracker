@@ -34,6 +34,9 @@ interface MatchingBoardProps {
     onDragEnd: (e: DragEndEvent) => void;
     audioEnabled: boolean;
     onPlayAudio: (text: string) => void;
+    selectedId?: string | null;
+    onSelectWord?: (id: string) => void;
+    onSelectTarget?: (id: string) => void;
 }
 
 export function MatchingBoard({
@@ -47,10 +50,14 @@ export function MatchingBoard({
     onDragEnd,
     audioEnabled,
     onPlayAudio,
+    selectedId = null,
+    onSelectWord,
+    onSelectTarget,
 }: MatchingBoardProps) {
 
     const sensors = useSensors(
-        useSensor(MouseSensor),
+        // A small move threshold so a plain click/tap selects instead of starting a drag.
+        useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
         useSensor(TouchSensor, {
             activationConstraint: {
                 delay: 100,
@@ -80,6 +87,8 @@ export function MatchingBoard({
                             isShaking={shakeId === item.id}
                             audioEnabled={audioEnabled}
                             onPlayAudio={onPlayAudio}
+                            isSelected={selectedId === item.id}
+                            onSelect={onSelectWord}
                         />
                     ))}
                 </div>
@@ -95,6 +104,8 @@ export function MatchingBoard({
                             type={item.type}
                             isMatched={matchedIds.includes(item.id)}
                             isWrong={wrongTargetId === item.id}
+                            selectable={!!selectedId}
+                            onSelect={onSelectTarget}
                         />
                     ))}
                 </div>
