@@ -166,14 +166,19 @@ export default function PracticePage() {
 
         // SMART MASKING for Q2
         // Try to match word + suffix (e.g. Run -> Running)
-        const maskRegex = new RegExp(`\\b${word.word}\\w*\\b`, 'gi');
-        const match = word.contextUse.match(maskRegex);
+        // Escape the word (it may contain symbols) and cope with words saved without an example sentence.
+        const safeWord = word.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const maskRegex = new RegExp(`\\b${safeWord}\\w*\\b`, 'gi');
+        const context = word.contextUse || "";
+        const match = context.match(maskRegex);
         const correctForm = match ? match[0] : word.word; // The actual word from sentence (e.g. "Running")
 
         setQuizData({
             q1: { question: `What is the meaning of "${word.word}"?`, options: q1Options, answer: word.meaning },
             q2: {
-                question: word.contextUse.replace(maskRegex, "_______"),
+                question: match
+                    ? context.replace(maskRegex, "_______")
+                    : `_______ = ${word.meaning}`,
                 answer: correctForm,
                 baseAnswer: word.word
             },
@@ -416,12 +421,14 @@ export default function PracticePage() {
                                                     </div>
 
                                                     <div className="text-left space-y-4">
-                                                        <div className="pl-3 sm:pl-4 border-l-2 sm:border-l-4 border-indigo-200 italic text-slate-600 dark:text-muted-foreground text-sm sm:text-base md:text-lg dark:border-indigo-900/60">
-                                                            &quot;{currentWord.contextUse}&quot;
-                                                        </div>
-                                                        {currentWord.synonyms.length > 0 && (
+                                                        {currentWord.contextUse && (
+                                                            <div className="pl-3 sm:pl-4 border-l-2 sm:border-l-4 border-indigo-200 italic text-slate-600 dark:text-muted-foreground text-sm sm:text-base md:text-lg dark:border-indigo-900/60">
+                                                                &quot;{currentWord.contextUse}&quot;
+                                                            </div>
+                                                        )}
+                                                        {(currentWord.synonyms?.length ?? 0) > 0 && (
                                                             <div className="flex flex-wrap gap-2 mt-4">
-                                                                {currentWord.synonyms.map(syn => (
+                                                                {(currentWord.synonyms ?? []).map(syn => (
                                                                     <span key={syn} className="px-3 py-1 bg-slate-100 text-slate-600 dark:text-muted-foreground rounded-lg text-xs font-bold uppercase dark:bg-muted">{syn}</span>
                                                                 ))}
                                                             </div>
