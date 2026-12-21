@@ -6,23 +6,24 @@ import { MailWarning, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 
-/** Shown once, right after an email/password sign-up, until dismissed or the page is left. */
+/** Shown once, right after an email/password sign-up; it never comes back after that visit. */
 export function VerifyEmailBanner() {
   const { user } = useAuth();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [hidden, setHidden] = useState(false);
   const [justSignedUp, setJustSignedUp] = useState(false);
 
-  // The sign-up form sets this flag; read it once and clear it so the banner never comes back.
+  // Show once, on the first dashboard visit of a brand-new account (made in the last 10 minutes).
   useEffect(() => {
     if (!user) return;
-    const key = `vt_verify_once_${user.uid}`;
+    const created = Date.parse(user.metadata.creationTime ?? "");
+    if (!created || Date.now() - created > 10 * 60 * 1000) return;
+    const key = `vt_verify_shown_${user.uid}`;
     try {
-      if (localStorage.getItem(key)) {
-        localStorage.removeItem(key);
-        setJustSignedUp(true);
-      }
-    } catch {}
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch { /* storage blocked: still show it this once */ }
+    setJustSignedUp(true);
   }, [user]);
 
   const usesPassword = user?.providerData.some((p) => p.providerId === "password");

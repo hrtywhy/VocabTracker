@@ -123,7 +123,6 @@ export function LoginForm({
             } else if (mode === "signup") {
                 const cred = await createUserWithEmailAndPassword(auth, email.trim(), password)
                 await sendEmailVerification(cred.user).catch(() => undefined)
-                try { localStorage.setItem(`vt_verify_once_${cred.user.uid}`, "1") } catch {}
                 router.push(`/dashboard?welcome=1`)
             } else {
                 await sendPasswordResetEmail(auth, email.trim()).catch((err) => {
