@@ -46,7 +46,7 @@ type KV = {
     put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
 };
 
-function getKv(): KV | null {
+export function getKv(): KV | null {
     try {
         const env = getRequestContext().env as unknown as Record<string, unknown>;
         const kv = env?.RATE_LIMIT_KV as KV | undefined;

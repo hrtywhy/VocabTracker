@@ -1,8 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
-import { DAY, LIMITS, rateLimit, requireUser, tooMany } from "@/lib/server-auth";
-import { db } from "@/lib/firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { DAY, LIMITS, getKv, rateLimit, requireUser, tooMany } from "@/lib/server-auth";
 
 export const runtime = "edge";
 
@@ -28,18 +26,16 @@ export async function GET(req: Request) {
         }
         // modes: 'beginner' (Level 1), 'visual' (Level 2), 'ielts' (Level 3)
         const today = new Date().toISOString().split("T")[0];
-        const docId = `daily_${mode}_${today}`;
-        const docRef = doc(db, "daily_vocab", docId);
+        // Shared cache in Cloudflare KV (the Firestore web SDK does not work in edge workers).
+        const cacheKey = `daily:${mode}:${today}`;
+        const kv = getKv();
 
-        // Only check cache if NOT refreshing
-        if (!refresh) {
-            try {
-                const snap = await getDoc(docRef);
-                if (snap.exists()) {
-                    return NextResponse.json(snap.data());
-                }
-            } catch (error) {
-                console.warn("Firestore read failed, generating fresh:", error);
+        if (!refresh && kv) {
+            const cached = await kv.get(cacheKey).catch(() => null);
+            if (cached) {
+                try {
+                    return NextResponse.json(JSON.parse(cached));
+                } catch { /* bad cache entry: generate again */ }
             }
         }
 
@@ -77,7 +73,10 @@ export async function GET(req: Request) {
              Strict JSON.`;
         }
 
-        const result = await model.generateContent(prompt);
+        const result = await Promise.race([
+            model.generateContent(prompt),
+            new Promise<never>((_, reject) => setTimeout(() => reject(new Error("AI timeout")), 15000)),
+        ]);
         const response = await result.response;
         let text = response.text();
 
@@ -94,11 +93,8 @@ export async function GET(req: Request) {
             words: words
         };
 
-        try {
-            await setDoc(docRef, payload);
-        } catch (error) {
-            console.error("Firestore write failed:", error);
-        }
+        if (!Array.isArray(words) || words.length < 4) throw new Error("AI returned too few words");
+        if (kv) await kv.put(cacheKey, JSON.stringify(payload), { expirationTtl: 2 * DAY }).catch(() => undefined);
 
         return NextResponse.json(payload);
 
