@@ -131,6 +131,8 @@ export async function GET(req: Request) {
 
         return NextResponse.json({
             error: "Failed to generate daily vocab, using fallback",
+            // Short, non-secret cause so a failing AI call can be diagnosed from the response.
+            reason: (error instanceof Error ? error.message : String(error)).slice(0, 160),
             words: fallbackWords
         });
     }
