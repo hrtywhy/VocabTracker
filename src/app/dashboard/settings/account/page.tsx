@@ -16,6 +16,7 @@ import { CalendarDays, Mail } from "lucide-react";
 import { getPlan, savePlan, getDaysToExam, type StudyPlan } from "@/lib/study-store";
 import { getSyncState, subscribeSyncState, type SyncState } from "@/lib/study-sync";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TelegramCard } from "@/components/telegram-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -383,6 +384,8 @@ export default function AccountSettingsPage() {
           <p className="text-xs text-muted-foreground">{lang === "id" ? "Catatan: kirim email butuh RESEND_API_KEY di server. Kalau belum aktif, pakai Google Calendar atau unduh .ics." : "Note: email sending needs RESEND_API_KEY on the server. If it's not active, use Google Calendar or download the .ics."}</p>
         </CardContent>
       </Card>
+
+      <TelegramCard lang={lang} />
 
       <Card>
         <CardHeader>

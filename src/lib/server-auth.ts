@@ -41,9 +41,11 @@ export async function requireUser(req: Request): Promise<AuthResult> {
     return { uid: u.localId, email: u.email ?? null, emailVerified: Boolean(u.emailVerified), isAdmin };
 }
 
-type KV = {
+export type KV = {
     get(key: string): Promise<string | null>;
     put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
+    delete?(key: string): Promise<void>;
+    list?(opts: { prefix?: string; cursor?: string; limit?: number }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }>;
 };
 
 export function getKv(): KV | null {
@@ -95,6 +97,9 @@ export const LIMITS = {
     speaking: 10,
     dailyWords: 20,
     reminderEmail: 3,
+    telegramLink: 10,
+    telegramTest: 5,
+    telegramSync: 200,
     aiTools: 30,
     bulkImport: 5,
 } as const;

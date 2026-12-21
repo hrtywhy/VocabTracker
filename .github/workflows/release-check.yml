@@ -1,0 +1,64 @@
+name: Release check
+
+# After every push to main, wait for Cloudflare Pages to serve that commit,
+# then run the test suite against the live site. Also runs daily, so a broken
+# third-party service (AI, Firebase) shows up even without a release.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: release-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BASE_URL: https://vocabtracker.pages.dev
+      QA_EMAIL: ${{ secrets.QA_EMAIL }}
+      QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the deploy of this commit
+        if: github.event_name == 'push'
+        run: |
+          for i in $(seq 1 60); do
+            live=$(curl -fsS "$BASE_URL/api/version" | sed -n 's/.*"commit":"\([^"]*\)".*/\1/p' || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then echo "Live is $live"; exit 0; fi
+            echo "Live: ${live:-none}, waiting for $GITHUB_SHA ($i/60)"; sleep 15
+          done
+          echo "::warning::Deploy did not show this commit within 15 minutes; testing what is live."
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Test the live site
+        run: npx playwright test --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: live-test-report
+          path: test-results
+          retention-days: 7
+      - name: Open or update an issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "Live site check failed";
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `The release check against https://vocabtracker.pages.dev failed.\n\nCommit: ${context.sha}\nRun: ${run}`;
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", labels: "release-check" });
+            if (open.length) await github.rest.issues.createComment({ ...context.repo, issue_number: open[0].number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: ["release-check"] });

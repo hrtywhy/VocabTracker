@@ -62,6 +62,8 @@ export function setStudyChangeHandler(handler: ChangeHandler | null) {
 }
 function notify(uid: string) {
   if (changeHandler) changeHandler(uid);
+  // Lets other listeners (the Telegram progress sync) react without replacing the cloud sync handler.
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("vt-study-change", { detail: uid }));
 }
 export const notifyStudyChange = notify;
 

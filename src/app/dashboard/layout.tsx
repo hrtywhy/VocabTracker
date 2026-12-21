@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator"
 import { DashboardBreadcrumb } from "@/components/dashboard-breadcrumb"
 import { AuthGate } from "@/components/auth-gate"
 import { VerifyEmailBanner } from "@/components/verify-email-banner"
+import { TelegramSync } from "@/components/telegram-sync"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ export default function DashboardLayout({
                     </div>
                 </header>
                 <VerifyEmailBanner />
+                <TelegramSync />
                 <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 pt-0">
                     {children}
                 </div>

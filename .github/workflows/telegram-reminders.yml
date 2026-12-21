@@ -1,0 +1,32 @@
+name: Telegram reminders
+
+# Every hour: send the daily streak reminder to learners whose reminder hour it is
+# (only if they haven't studied that day) and, on Sunday 7 pm local, the weekly report.
+# Needs repository secret CRON_SECRET (same value as in Cloudflare Pages).
+on:
+  schedule:
+    - cron: "2 * * * *"
+  workflow_dispatch:
+    inputs:
+      setup:
+        description: "Register the bot webhook and command menu (run once after adding the token)"
+        type: boolean
+        default: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the reminder job
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SETUP: ${{ inputs.setup && '1' || '0' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET is not set; skipping."; exit 0; fi
+          url="https://vocabtracker.pages.dev/api/cron/telegram"
+          [ "$SETUP" = "1" ] && url="$url?setup=1"
+          code=$(curl -sS -o out.json -w '%{http_code}' -X POST -H "Authorization: Bearer $CRON_SECRET" "$url")
+          cat out.json; echo
+          if [ "$code" = "501" ]; then echo "Telegram is not configured on the server yet; skipping."; exit 0; fi
+          [ "$code" = "200" ]
