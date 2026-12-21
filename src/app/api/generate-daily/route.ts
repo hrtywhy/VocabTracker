@@ -44,7 +44,7 @@ export async function GET(req: Request) {
         }
 
         console.log(`Generating daily vocab for mode: ${mode}`);
-        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
         let prompt = "";
 

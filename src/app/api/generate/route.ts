@@ -62,7 +62,7 @@ Return ONLY a valid JSON object (no markdown formatting) with the following fiel
 - wordForms: array of strings (max 5, related forms with part of speech, e.g. "decide (v)", "decisive (adj)")
 - phonetic: string (British IPA, e.g. "/dɪˈsɪʒ.ən/")`;
 
-        const models = ["gemini-2.0-flash-exp", "gemini-2.5-flash", "gemini-2.0-flash"];
+        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
         let lastError = "No model succeeded";
         for (const modelName of models) {
             try {

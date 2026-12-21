@@ -148,11 +148,11 @@ export default function AddVocabPage() {
     return (
         <div className="max-w-2xl mx-auto">
             <Card className="border-slate-200 shadow-md relative">
-                <CardHeader className="bg-slate-50 border-b border-slate-100 pb-4 flex flex-row items-center justify-between">
-                    <CardTitle className="text-2xl font-bold text-slate-800">
+                <CardHeader className="bg-muted/50 border-b pb-4 flex flex-row items-center justify-between">
+                    <CardTitle className="text-2xl font-bold">
                         Add New Vocabulary
                     </CardTitle>
-                    <Button variant="ghost" size="icon" aria-label="Back to word bank" onClick={() => router.push("/dashboard/bank")} className="h-8 w-8 text-slate-500 hover:text-slate-900">
+                    <Button variant="ghost" size="icon" aria-label="Back to word bank" onClick={() => router.push("/dashboard/bank")} className="h-8 w-8 text-muted-foreground hover:text-foreground">
                         <X className="h-4 w-4" />
                     </Button>
                 </CardHeader>
@@ -178,7 +178,7 @@ export default function AddVocabPage() {
                         {/* Word Input & Auto-Generate */}
                         <div className="flex gap-4 items-end">
                             <div className="space-y-2 flex-1">
-                                <Label className="text-slate-600">Word / Phrase</Label>
+                                <Label className="text-muted-foreground">Word / Phrase</Label>
                                 <Input
                                     required
                                     value={formData.word}
@@ -205,7 +205,7 @@ export default function AddVocabPage() {
                             {/* Word & POS */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label className="text-slate-600">Part of Speech</Label>
+                                    <Label className="text-muted-foreground">Part of Speech</Label>
                                     <Select
                                         value={formData.partOfSpeech}
                                         onValueChange={(v) => handleChange("partOfSpeech", v)}
@@ -223,7 +223,7 @@ export default function AddVocabPage() {
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label className="text-slate-600">Topic</Label>
+                                    <Label className="text-muted-foreground">Topic</Label>
                                     <Select
                                         value={formData.topic}
                                         onValueChange={(v) => handleChange("topic", v)}
@@ -245,7 +245,7 @@ export default function AddVocabPage() {
 
                             {/* Meaning */}
                             <div className="space-y-2 mt-4">
-                                <Label className="text-slate-600">Meaning</Label>
+                                <Label className="text-muted-foreground">Meaning</Label>
                                 <Textarea
                                     required
                                     value={formData.meaning}
@@ -258,7 +258,7 @@ export default function AddVocabPage() {
 
                             {/* Context */}
                             <div className="space-y-2 mt-4">
-                                <Label className="text-slate-600">Example Sentences</Label>
+                                <Label className="text-muted-foreground">Example Sentences</Label>
                                 <Textarea
                                     required
                                     value={formData.contextUse}
@@ -286,7 +286,7 @@ export default function AddVocabPage() {
                             {/* Synonyms & Antonyms */}
                             <div className="grid grid-cols-2 gap-4 mt-4">
                                 <div className="space-y-2">
-                                    <Label className="text-slate-600">
+                                    <Label className="text-muted-foreground">
                                         Synonyms (comma separated)
                                     </Label>
                                     <Input
@@ -296,7 +296,7 @@ export default function AddVocabPage() {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label className="text-slate-600">Antonyms</Label>
+                                    <Label className="text-muted-foreground">Antonyms</Label>
                                     <Input
                                         value={formData.antonyms}
                                         onChange={(e) => handleChange("antonyms", e.target.value)}
@@ -309,7 +309,7 @@ export default function AddVocabPage() {
                             <div className="grid grid-cols-2 gap-4 mt-4">
 
                                 <div className="space-y-2">
-                                    <Label className="text-slate-600">CEFR Level</Label>
+                                    <Label className="text-muted-foreground">CEFR Level</Label>
                                     <Select
                                         value={formData.level}
                                         onValueChange={(v) => handleChange("level", v)}

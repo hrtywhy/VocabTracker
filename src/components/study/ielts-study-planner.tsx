@@ -326,7 +326,7 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
                   {selectedPlan.tasks.map((task) => (
                     <div key={task.id} className={`rounded-xl border p-4 transition-colors ${task.completed?"bg-muted/20":"hover:bg-muted/20"}`}>
                       <div className="flex items-start gap-3">
-                        <Checkbox checked={task.completed} onCheckedChange={()=>onToggleTask(task.id)} className="mt-1" />
+                        <Checkbox checked={task.completed} onCheckedChange={()=>onToggleTask(task.id)} className="mt-1" aria-label={task.title} />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${skillColor(task.skill).bg}`}>{task.skill}</span>
@@ -553,7 +553,7 @@ export function IeltsStudyPlanner({ view = "dashboard" }: { view?: PlannerView }
                   {selectedPlan.tasks.map((task) => (
                     <div key={task.id} className={`rounded-xl border p-4 transition-colors ${task.completed?"bg-muted/20":"hover:bg-muted/20"}`}>
                       <div className="flex items-start gap-3">
-                        <Checkbox checked={task.completed} onCheckedChange={()=>onToggleTask(task.id)} className="mt-1" />
+                        <Checkbox checked={task.completed} onCheckedChange={()=>onToggleTask(task.id)} className="mt-1" aria-label={task.title} />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${skillColor(task.skill).bg}`}>{task.skill}</span>

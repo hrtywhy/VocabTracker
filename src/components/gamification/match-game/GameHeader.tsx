@@ -51,7 +51,7 @@ export function GameHeader({
 
             {/* Left: Title & Info */}
             <div className="flex items-center gap-6 z-10 w-full md:w-auto">
-                <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 dark:hover:bg-muted h-10 w-10 text-slate-500 dark:text-muted-foreground")}>
+                <Link href="/dashboard/gamification" className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "rounded-full hover:bg-slate-100 dark:hover:bg-muted h-10 w-10 text-slate-500 dark:text-muted-foreground")} aria-label={lang === "id" ? "Kembali ke Games" : "Back to Games"}>
                     <ArrowLeft className="h-6 w-6" />
                 </Link>
                 <div className="text-center md:text-left">
@@ -63,6 +63,7 @@ export function GameHeader({
                         <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-muted px-2 py-0.5 rounded-full border border-slate-100 dark:border-border ml-2">
                             {audioEnabled ? <Volume2 className="h-3 w-3 text-indigo-500" /> : <VolumeX className="h-3 w-3 text-slate-400 dark:text-muted-foreground" />}
                             <Switch
+                                aria-label={lang === "id" ? "Suara" : "Sound"}
                                 checked={audioEnabled}
                                 onCheckedChange={setAudioEnabled}
                                 className="scale-75 origin-left"

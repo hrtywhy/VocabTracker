@@ -82,7 +82,7 @@ If the answer is very short or off-topic, cap the band at 5 and say why in impro
 
 ${transcript ? `Transcript supplied by the candidate:\n"""\n${transcript}\n"""` : ""}`;
 
-        const models = ["gemini-2.0-flash-exp", "gemini-2.5-flash", "gemini-2.0-flash"];
+        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
         let lastError = "No model succeeded";
         for (const modelName of models) {
             try {

@@ -35,7 +35,6 @@ const LABEL_KEY: Record<string, DictKey> = {
   "study-plan": "studyPlan",
   "api-key": "addApiKey",
   install: "installApp",
-  "update-antonyms": "dashboard",
   "guide": "learn",
 };
 
@@ -47,6 +46,7 @@ function label(seg: string, lang: "en" | "id") {
     packs: ["Word packs", "Paket kata"],
     pronounce: ["Pronunciation", "Pengucapan"],
     grammar: ["Grammar", "Grammar"],
+    "update-antonyms": ["Update antonyms", "Perbarui antonim"],
   };
   if (extra[seg]) return extra[seg][lang === "id" ? 1 : 0];
   return seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());

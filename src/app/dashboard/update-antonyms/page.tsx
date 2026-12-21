@@ -86,7 +86,7 @@ export default function UpdateAntonymsPage() {
                         {status === "running" ? <Loader2 className="animate-spin mr-2" /> : <Check className="mr-2" />}
                         Run Update
                     </Button>
-                    <div className="bg-slate-100 p-4 rounded text-xs font-mono h-64 overflow-y-auto">
+                    <div className="h-64 overflow-y-auto rounded bg-muted p-4 font-mono text-xs">
                         {log.map((l, i) => <div key={i}>{l}</div>)}
                     </div>
                     {status === "done" && (
