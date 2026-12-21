@@ -72,7 +72,7 @@ export function DashboardBreadcrumb() {
       practice: { label: t("practice", lang), href: "/dashboard/practice" },
       "mock-test": { label: t("mockTest", lang), href: "/dashboard/mock-test" },
       resources: { label: t("resourcesList", lang), href: "/dashboard/resources" },
-      settings: { label: t("settings", lang), href: "/dashboard/settings/account" },
+      settings: { label: t("account", lang), href: "/dashboard/settings/account" },
     };
 
     const parent = parentMap[second];

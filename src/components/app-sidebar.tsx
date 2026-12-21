@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import {
   BookOpen, Brain, CalendarDays, ClipboardCheck, Dumbbell, GraduationCap, LibraryBig,
-  LifeBuoy, Palette, Settings2, ShieldCheck, SquareTerminal, TrendingUp, Trophy,
+  LifeBuoy, ShieldCheck, SquareTerminal, TrendingUp, Trophy,
 } from "lucide-react"
 
 import { useAuth } from "@/context/AuthContext"
@@ -83,8 +83,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   ]
 
   const help = [
-    { title: t("settings", lang), url: "/dashboard/settings/account", icon: Settings2 },
-    { title: t("themeAndLanguage", lang), url: "/dashboard/settings/appearance", icon: Palette },
     { title: id ? "Bantuan & masukan" : "Help & feedback", url: "/contact", icon: LifeBuoy },
   ]
 

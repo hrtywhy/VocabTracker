@@ -2,8 +2,10 @@
 
 import {
     ChevronsUpDown,
+    KeyRound,
     LogOut,
-    Settings2,
+    Palette,
+    UserRound,
 } from "lucide-react"
 
 import {
@@ -88,10 +90,22 @@ export function NavUser({
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => router.push('/dashboard/settings/account')}>
-                            <Settings2 className="mr-2 h-4 w-4" />
+                        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                             {t("account", lang)}
+                        </DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => router.push('/dashboard/settings/account')}>
+                            <UserRound className="mr-2 h-4 w-4" />
+                            {t("profile", lang)}
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => router.push('/dashboard/settings/appearance')}>
+                            <Palette className="mr-2 h-4 w-4" />
+                            {t("themeAndLanguage", lang)}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => router.push('/dashboard/settings/api-key')}>
+                            <KeyRound className="mr-2 h-4 w-4" />
+                            {t("addApiKey", lang)}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={handleLogout}>
                             <LogOut className="mr-2 h-4 w-4" />
                             {t("logout", lang)}
