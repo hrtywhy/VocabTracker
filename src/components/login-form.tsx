@@ -58,6 +58,8 @@ function friendlyError(err: unknown): string {
             return "An account with this email already exists. Try logging in."
         case "auth/weak-password":
             return "Use at least 8 characters for your password."
+        case "auth/user-disabled":
+            return "This account has been banned. Contact support if you think this is a mistake."
         case "auth/too-many-requests":
             return "Too many attempts. Please wait a few minutes and try again."
         case "auth/popup-closed-by-user":

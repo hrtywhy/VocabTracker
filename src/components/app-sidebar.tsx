@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import {
   BookOpen, Brain, CalendarDays, ClipboardCheck, Dumbbell, GraduationCap, LibraryBig,
-  LifeBuoy, ShieldCheck, SquareTerminal, TrendingUp, Trophy,
+  LifeBuoy, Megaphone, Users, SquareTerminal, TrendingUp, Trophy,
 } from "lucide-react"
 
 import { useAuth } from "@/context/AuthContext"
@@ -79,7 +79,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const more = [
     { title: id ? "Peringkat" : "Leaderboard", url: "/dashboard/leaderboard", icon: Trophy },
     { title: t("resourcesList", lang), url: "/dashboard/resources", icon: Brain },
-    ...(isAdmin ? [{ title: "Admin", url: "/dashboard/admin", icon: ShieldCheck }] : []),
+  ]
+
+  const administrator = [
+    { title: id ? "Pengguna" : "Users", url: "/dashboard/admin/users", icon: Users },
+    { title: id ? "Pengumuman" : "Announcement", url: "/dashboard/admin/announcement", icon: Megaphone },
   ]
 
   const help = [
@@ -108,6 +112,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain label={id ? "Belajar" : "Study"} items={study} />
         <NavSecondary label={id ? "Lainnya" : "More"} items={more} />
+        {isAdmin && <NavSecondary label={id ? "Administrator" : "Administrator"} items={administrator} />}
         <NavSecondary items={help} size="sm" className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
